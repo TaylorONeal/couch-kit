@@ -1,0 +1,13 @@
+# Gitleaks rules for this repo: the default rules, plus calendar feed addresses.
+title = "couch-kit"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "calendar-feed"
+description = "A calendar iCal address works like a password"
+regex = '''(calendar\.google\.com/calendar/ical/[^\s"')]+/private-|caldav\.icloud\.com/published/[^\s"')]+|outlook\.(office365|live)\.com/owa/calendar/[^\s"')]+)'''
+
+[allowlist]
+paths = ['''scripts/check\.mjs''', '''\.gitleaks\.toml''']

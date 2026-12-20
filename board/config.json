@@ -1,0 +1,54 @@
+{
+  "_readme": "Everything on your board lives in this file. Every value here is made-up sample data: change it to yours. See docs/07-home-board.md.",
+
+  "brand": {
+    "name": "Maple House",
+    "mark": "MH",
+    "greeting": true
+  },
+
+  "home": {
+    "name": "Duluth",
+    "lat": 46.7867,
+    "lon": -92.1005,
+    "timezone": "America/Chicago"
+  },
+
+  "units": "fahrenheit",
+  "clock": "12h",
+
+  "theme": "auto",
+  "seasons": [
+    { "from": "12-01", "to": "12-31", "theme": "snow" },
+    { "from": "01-01", "to": "02-28", "theme": "ember" },
+    { "from": "06-01", "to": "08-31", "theme": "beach" },
+    { "from": "10-20", "to": "10-31", "theme": "tape" }
+  ],
+  "fallbackTheme": "quiet",
+
+  "places": [
+    { "name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "timezone": "Europe/Lisbon", "note": "Grandma's" },
+    { "name": "Kyoto", "lat": 35.0116, "lon": 135.7681, "timezone": "Asia/Tokyo", "note": "Someday trip" },
+    { "name": "Reykjavik", "lat": 64.1466, "lon": -21.9426, "timezone": "Atlantic/Reykjavik", "note": "Northern lights?" }
+  ],
+
+  "countdowns": [
+    { "label": "Spring break", "date": "2027-03-15" },
+    { "label": "Lake cabin", "date": "2027-07-02" }
+  ],
+
+  "playlists": [
+    { "name": "Crackling fireplace", "kind": "fire" },
+    { "name": "Rain on the window", "kind": "rain" },
+    { "name": "Snowy cabin", "kind": "snow" },
+    { "name": "Reef aquarium", "kind": "water" }
+  ],
+
+  "calendar": {
+    "enabled": true,
+    "days": 7,
+    "show": 5
+  },
+
+  "drift": true
+}

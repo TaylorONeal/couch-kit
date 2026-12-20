@@ -1,0 +1,34 @@
+// Redraws every picture in docs/images: the real board with sample data in
+// each theme, then the illustrations in mocks/index.html.
+// Needs Playwright with Chromium: npm i -D playwright && npx playwright install chromium
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = fileURLToPath(new URL('..', import.meta.url));
+const out = (name) => `${root}docs/images/${name}.png`;
+const themes = ['quiet', 'snow', 'ember', 'terminal', 'tape', 'beach'];
+
+const server = spawn(process.execPath, ['scripts/serve.mjs'], { cwd: root, env: { ...process.env, PORT: '8799' } });
+await new Promise((r) => setTimeout(r, 800));
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, timezoneId: 'America/Chicago' });
+  for (const t of themes) {
+    await page.goto(`http://localhost:8799/?demo=1&now=2026-12-12T18:40&theme=${t}`);
+    await page.waitForSelector('html[data-ready="1"]');
+    await page.screenshot({ path: out(`board-${t}`) });
+  }
+  const mocks = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  await mocks.goto(`file://${root}mocks/index.html`);
+  await mocks.waitForLoadState('load');
+  for (const id of await mocks.$$eval('section.frame', (s) => s.map((x) => x.id))) {
+    await (await mocks.$(`#${id}`)).screenshot({ path: out(id) });
+  }
+  console.log('Pictures written to docs/images');
+} finally {
+  await browser.close();
+  server.kill();
+}

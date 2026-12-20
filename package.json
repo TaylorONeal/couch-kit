@@ -1,0 +1,14 @@
+{
+  "name": "couch-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Make a cheap Google TV stick feel like yours: a guide plus a Home board you host for free.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.mjs",
+    "mocks": "node scripts/render-mocks.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}

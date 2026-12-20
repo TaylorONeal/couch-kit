@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Home board</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-quiet">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main id="board">
+    <header class="top">
+      <div class="clockbox">
+        <div id="greeting" class="greeting"></div>
+        <div id="clock" class="clock">--:--</div>
+        <div id="date" class="date"></div>
+      </div>
+      <div class="brand" id="brand" aria-label="Brand">
+        <span class="mark" id="brand-mark"></span>
+        <span class="name" id="brand-name"></span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card agenda" id="agenda">
+        <h2>Coming up</h2>
+        <ol id="events" class="events"><li class="muted">Loading the calendar</li></ol>
+      </article>
+
+      <article class="card weather" id="weather">
+        <div class="now">
+          <div id="wx-icon" class="wx-icon"></div>
+          <div>
+            <div id="wx-temp" class="temp">--</div>
+            <div id="wx-label" class="muted"></div>
+          </div>
+        </div>
+        <p id="wx-story" class="story">Checking the sky</p>
+        <div id="wx-hours" class="hours" aria-label="Next 12 hours"></div>
+      </article>
+
+      <aside class="side">
+        <article class="card countdowns" id="countdowns"></article>
+        <article class="card tonight" id="tonight">
+          <h2>Tonight on the TV</h2>
+          <ul id="playlists" class="playlists"></ul>
+          <p class="hint">YouTube &rsaquo; You &rsaquo; Playlists</p>
+        </article>
+      </aside>
+    </section>
+
+    <section class="places" id="places"></section>
+
+    <footer class="foot">
+      <span><span id="status" class="muted"></span><span class="muted credit"> · Weather by Open-Meteo.com</span></span>
+      <span id="demo-tag" class="demo-tag" hidden>Sample data</span>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

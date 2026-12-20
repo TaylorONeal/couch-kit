@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.local
+# Your own private words for scripts/check.mjs, one per line. Never committed.
+private-terms.txt
