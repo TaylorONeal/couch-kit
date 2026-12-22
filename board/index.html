@@ -9,6 +9,7 @@
 </head>
 <body class="theme-quiet">
   <canvas id="sky" aria-hidden="true"></canvas>
+  <audio id="radio-audio" preload="none"></audio>
   <main id="board">
     <header class="top">
       <div class="clockbox">
@@ -16,17 +17,35 @@
         <div id="clock" class="clock">--:--</div>
         <div id="date" class="date"></div>
       </div>
-      <div class="brand" id="brand" aria-label="Brand">
-        <span class="mark" id="brand-mark"></span>
-        <span class="name" id="brand-name"></span>
+      <div class="top-right">
+        <div id="radio-now" class="radio-now" hidden role="status" aria-live="polite">
+          <span class="radio-dot" aria-hidden="true"></span>
+          <span id="radio-now-name"></span>
+          <button type="button" id="radio-stop" class="chip-btn">Stop</button>
+        </div>
+        <div class="brand" id="brand" aria-label="Brand">
+          <span class="mark" id="brand-mark"></span>
+          <span class="name" id="brand-name"></span>
+        </div>
       </div>
     </header>
 
     <section class="grid">
-      <article class="card agenda" id="agenda">
-        <h2>Coming up</h2>
-        <ol id="events" class="events"><li class="muted">Loading the calendar</li></ol>
-      </article>
+      <div class="col-stack">
+        <article class="card agenda" id="agenda">
+          <h2>Coming up</h2>
+          <ol id="events" class="events"><li class="muted">Loading the calendar</li></ol>
+        </article>
+
+        <article class="card desk" id="desk" hidden>
+          <div class="card-head">
+            <h2>To-dos</h2>
+            <span id="agent-name" class="badge" hidden></span>
+          </div>
+          <ul id="todos" class="todos"></ul>
+          <p id="agent-note" class="agent-note" hidden></p>
+        </article>
+      </div>
 
       <article class="card weather" id="weather">
         <div class="now">
@@ -43,9 +62,19 @@
       <aside class="side">
         <article class="card countdowns" id="countdowns"></article>
         <article class="card tonight" id="tonight">
-          <h2>Tonight on the TV</h2>
-          <ul id="playlists" class="playlists"></ul>
-          <p class="hint">YouTube &rsaquo; You &rsaquo; Playlists</p>
+          <h2>On the TV</h2>
+          <div id="radio-block" class="sub-block" hidden>
+            <div class="sub-label">Live radio</div>
+            <div id="radio-list" class="pill-row" role="toolbar" aria-label="Live radio stations"></div>
+          </div>
+          <div id="cams-block" class="sub-block" hidden>
+            <div class="sub-label">Live webcams</div>
+            <div id="cams-list" class="pill-row" role="toolbar" aria-label="Live webcams"></div>
+          </div>
+          <div id="playlists-block" class="sub-block" hidden>
+            <div class="sub-label">YouTube channels</div>
+            <ul id="playlists" class="playlists"></ul>
+          </div>
         </article>
       </aside>
     </section>
@@ -54,7 +83,11 @@
 
     <footer class="foot">
       <span><span id="status" class="muted"></span><span class="muted credit"> · Weather by Open-Meteo.com</span></span>
-      <span id="demo-tag" class="demo-tag" hidden>Sample data</span>
+      <span class="foot-actions">
+        <button type="button" id="motion-toggle" class="foot-btn">Pause sky</button>
+        <a href="setup.html" class="foot-link">Setup</a>
+        <span id="demo-tag" class="demo-tag" hidden>Sample data</span>
+      </span>
     </footer>
   </main>
   <script type="module" src="app.js"></script>

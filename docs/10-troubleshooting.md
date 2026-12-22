@@ -1,52 +1,71 @@
-# 10. Troubleshooting
+# 10. Troubleshooting and known app quirks
 
-The fixes for what goes wrong most, roughly in order of how often.
+Plain fixes for the real-world quirks people hit on an onn 4K stick and Google TV, grouped by what you see.
 
-## The stick
+## Netflix
+
+| What you see | Why it happens & how to fix it |
+|---|---|
+| Pressing **Back** inside Netflix will not exit to the home screen | Netflix intercepts the Back button instead of quitting cleanly. Press the **Home** button on your remote to jump straight to Projectivy. If you want to fully close Netflix, press **Back** until the left sidebar opens › **Get Help** › **Exit Netflix**. |
+| Pressing **Home** inside Netflix (or another app) flashes or returns to Google TV | Google TV occasionally pauses Projectivy's Accessibility service after an update. Open **Settings › System › Accessibility › Projectivy Launcher**, toggle it **Off**, wait 3 seconds, and toggle it **On**. Also check **Projectivy Settings › Accessibility › Enable button remapping**. For a permanent fix, use [step 4, level 3](04-home-screen.md#level-3-make-projectivy-permanent-and-debloat-over-wi-fi-optional-needs-a-computer). |
+| The hardcoded **Netflix** remote button stopped working after Level 3 | On some remotes, branded buttons call the stock launcher. Run the undo lines in [step 4](04-home-screen.md) and restart, or launch Netflix from your Projectivy Favorites row instead. |
+| Netflix says "You seem to be using a proxy or unblocker" | Your VPN server is blocked by Netflix. Pause the VPN from your Favorites row or add Netflix to VPN split tunneling ([step 5](05-vpn.md)). |
+
+## Comcast / Xfinity Stream, DIRECTV, Hulu and Disney+
+
+| What you see | Why it happens & how to fix it |
+|---|---|
+| Cannot find **Xfinity Stream** in the Google TV Play Store | Comcast does not offer a native Google TV / Android TV Play Store app. Open the **Xfinity Stream** app on your phone on the same home Wi-Fi and tap the **Cast** button to send live channels to your onn stick's built-in Chromecast. |
+| Xfinity Stream casting fails or hides local/cable channels | Make sure your phone and onn stick are on the **same non-guest Wi-Fi**, turn on **Allow LAN connections** in your VPN, and pause the VPN on the stick so Xfinity sees your home internet IP. |
+| **DIRECTV** feels slow or stutters on an onn 4K stick | The DIRECTV Android TV app uses a lot of RAM. Trim unused apps ([step 3](03-apps.md)), turn animation scales to **0.5x** ([step 2](02-wifi-and-setup.md)), hide clutter ([step 4](04-home-screen.md)), and restart (**Settings › System › Restart**). If you watch DIRECTV daily, the **onn 4K Pro (3 GB RAM)** gives noticeably more headroom. |
+| DIRECTV says you hit the out-of-home stream limit while at home | A VPN makes DIRECTV think your TV is outside your home network (capped at 2 TV devices). Add DIRECTV to your VPN's **Split Tunneling** bypass list ([step 5](05-vpn.md)). |
+| **Hulu** or **Disney+** shows a location / Home network error | Both services block most VPN IPs and limit Home network updates to 4 per year. Add Hulu and Disney+ to VPN **Split Tunneling** ([step 5](05-vpn.md)) before signing in. |
+
+## The stick and remote
 
 | What you see | Try this |
 |---|---|
-| Random restarts, stutter, "low power" | Power it from the wall adapter in the box, not the TV's USB port |
-| Wi-Fi drops or video buffers | Use the HDMI extender to move the stick away from the TV's back. Try the 5 GHz network, or 2.4 GHz if the router is far |
-| Everything feels slow | Uninstall apps you have not opened this month. Restart: **Settings › System › Restart** |
-| The remote stopped responding | New batteries. Then **Settings › Remotes & Accessories** and pair it again |
-| Volume buttons do nothing | Your TV may not support HDMI-CEC. Turn it on in the TV's own settings (it has brand names like Anynet+, SimpLink or Bravia Sync), or set the remote up in **Settings › Remotes & Accessories › Set up remote buttons** |
+| Random restarts, lag, or "low power" warnings | Plug into the **wall power adapter** from the box, never the TV's USB port. |
+| Wi-Fi drops or 4K buffers | Attach the **HDMI extender** to move the stick away from the TV's metal back. Switch between 5 GHz (faster close up) and 2.4 GHz (stronger through walls). |
+| Setup says device is not supported in your region | Walmart onn devices are U.S. region-locked during initial setup. Outside the U.S., use a Google TV Streamer, Chromecast with Google TV, or NVIDIA Shield ([step 1](01-buy.md)). |
+| Everything feels sluggish after a few weeks | Uninstall apps you did not open this month, then **Settings › System › Restart**. |
+| Volume or power buttons do not control the TV | Enable HDMI-CEC on your TV (called Anynet+, SimpLink, or Bravia Sync), or run **Settings › Remotes & Accessories › Set up remote buttons**. |
 
-## Home screen
-
-| What you see | Try this |
-|---|---|
-| Home goes back to Google TV after a while | **Settings › Accessibility › Projectivy**: off, wait, on. Or use [level 3 in step 6](06-home-screen.md#level-3-make-it-stick-optional-needs-a-computer) |
-| A branded remote button stopped working after level 3 | Run the undo lines in [step 6](06-home-screen.md), restart |
-| Black screen after a restart | From the computer, run the undo lines. If you cannot reach it, factory reset from **Settings › System › About › Factory reset** |
-
-## YouTube
+## Home screen and screensavers
 
 | What you see | Try this |
 |---|---|
-| The playlist is not on the TV | Same account on phone and TV? The playlist must be in your **You** tab. Private playlists only show for the owner |
-| It stops after one video | Turn on **Autoplay** in YouTube's settings |
-| Left and right do not skip videos | They seek inside a video. Press up or down to show the controls, then **Next** |
+| Need an app you hid in Projectivy | Open **Projectivy Settings › Edit Categories › Show hidden**, or open Android **Settings › Apps › See all apps**. Nothing hidden was deleted. |
+| Black screen after restarting from Level 3 | Reconnect via `adb` from your computer and run the two `pm enable` undo lines in [step 4](04-home-screen.md), then restart. Worst case: **Settings › System › About › Factory reset**. |
+| Aerial Views screensaver never kicks in | Turn **Off** **Projectivy Settings › Power › Enable internal idle detection**, and verify `screensaver_components` with `adb` ([step 9](09-screensavers.md)). |
 
-## The Home board
-
-| What you see | Try this |
-|---|---|
-| "config.json could not be read" | A comma or quote is off. Paste the file into any JSON checker |
-| "Calendar is locked" | Open the board once with `?key=` and your `BOARD_KEY` on that browser |
-| "Add CALENDAR_ICS_URL in Cloudflare" | Add the secret (step D in [step 7](07-home-board.md)) and redeploy |
-| An event is missing | It may use a repeat rule the reader skips; see the end of [step 7](07-home-board.md). Or it is more than 7 days out |
-| Times are off by hours | Check `home.timezone` in `config.json` |
-| Weather says offline | The TV is offline, or Open-Meteo is busy. It tries again in 30 minutes |
-| Changes do not show | Wait a minute for Cloudflare, then reload in TV Bro |
-
-## Computer steps
+## YouTube channels, radio and webcams
 
 | What you see | Try this |
 |---|---|
-| `adb pair` fails with "protocol fault" | You used the main address. Pair against the address in the **pairing popup** |
-| Pairing fails after a pause | Codes expire fast. Open the popup last and type quickly |
-| `adb connect` says "No route to host" | Phone and stick on different networks, a guest network, or a VPN on the computer. Same network, VPN off |
-| It worked yesterday, not today | Wireless debugging turns off on every restart. Turn it on again |
+| Your YouTube playlist is missing on the TV | Check that the phone and TV are signed into the same Google account. Private playlists only appear for the account that created them under the **You** tab. |
+| Playlist stops after one video | Enable **Autoplay** inside YouTube settings on the TV. |
+| Left/Right does not jump to the next playlist video | Left and right seek inside the current video. Press **Up** or **Down** to bring up controls, then choose **Next**. |
+| A live radio button on the Home board will not play | Click it once more (some browsers require a fresh click to unlock audio), or confirm the stream URL in `board/config.json` starts with `https://` and still plays on your laptop. |
 
-Still stuck? Open an issue with what you tried. **Never paste a calendar address, a key, or a screenshot that shows one.**
+## The Home board (Cloudflare Pages)
+
+| What you see | Try this |
+|---|---|
+| "config.json could not be read" | There is a JSON typo (extra comma or missing quote). Paste your details into `setup.html` ([step 7](07-home-board.md)) to generate a clean file. |
+| "Calendar is locked" | Open the board once on that TV browser with `?key=your-board-key` at the end of the URL. |
+| "Add CALENDAR_ICS_URL in Cloudflare" | Add the Secret in Cloudflare Pages › **Settings › Variables and Secrets**, then click **Retry deployment**. |
+| Live to-dos or agent notes from `BOARD_FEED_URL` do not show | Confirm `BOARD_FEED_URL` is a valid `https://` URL returning JSON, redeploy once after adding the secret, and wait up to 10 minutes (or reload TV Bro). |
+| An event is missing | Check that it is within 7 days (or increase `CALENDAR_DAYS`). Rare recurrence rules like "second Tuesday of the month" are skipped by `lib/ics.js`. |
+| Times are off by hours | Fix `home.timezone` in `board/config.json` (for example `America/Chicago` or `America/New_York`). |
+
+## Computer (`adb`) steps
+
+| What you see | Try this |
+|---|---|
+| `adb pair` says "protocol fault" | Pair using the IP and port inside the **Pair device with pairing code** popup, not the main Wireless debugging port. |
+| Pairing code rejected | Codes expire quickly. Open the pairing popup last and enter the command right away. |
+| `adb connect` says "No route to host" | Confirm computer and stick are on the same non-guest Wi-Fi and pause any VPN on your computer. |
+| Worked yesterday, refused today | Wireless debugging resets to Off after every stick reboot. Toggle it back on in Developer options. |
+
+Still stuck? Open a GitHub issue with your device model and what you tried. **Never paste a secret calendar URL, `BOARD_KEY`, `BOARD_FEED_URL`, or a screenshot showing personal events.**

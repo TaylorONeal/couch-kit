@@ -1,14 +1,28 @@
 // The Home board: a calm page for a TV with the time, your calendar,
-// the weather told like a person would, a few places you care about,
-// countdowns and tonight's YouTube playlists.
+// to-dos and agent brief, the weather told like a person would,
+// places you care about, countdowns, live radio, live webcams,
+// and tonight's YouTube playlists.
 //
 // URL options (handy on the TV and for testing):
-//   ?demo=1            made-up calendar and weather, no network needed
-//   ?theme=snow        try a theme without editing config.json
+//   ?demo=1                made-up calendar and weather, no network needed
+//   ?theme=aurora          try any theme without editing config.json
 //   ?now=2026-12-12T18:40  pretend it is this time (demo only)
-//   ?key=YOUR_KEY      unlock the calendar once; the key is then kept on this TV only
+//   ?key=YOUR_KEY          unlock the calendar and live feed once on this TV
 
-import { pickTheme, wxKind, weatherStory, hourLabel, daysUntil, countdownText, greeting, dayLabel, THEMES } from './logic.js';
+import {
+  pickTheme,
+  wxKind,
+  weatherStory,
+  hourLabel,
+  daysUntil,
+  countdownText,
+  greeting,
+  dayLabel,
+  safeUrl,
+  sortTodos,
+  mergeFeed,
+  THEMES,
+} from './logic.js';
 import { startSky } from './sky.js';
 
 const params = new URLSearchParams(location.search);
@@ -50,10 +64,15 @@ const PLAY_ICONS = {
   snow: '<path d="M32 8v48M11 20l42 24M11 44l42-24" stroke-linecap="round"/>',
   water: '<path d="M8 40c6-6 10-6 16 0s10 6 16 0 10-6 16 0M8 28c6-6 10-6 16 0s10 6 16 0 10-6 16 0" stroke-linecap="round"/>',
   music: '<path d="M24 46V14l26-6v32"/><circle cx="18" cy="46" r="6"/><circle cx="44" cy="40" r="6"/>',
+  cam: '<rect x="8" y="18" width="34" height="28" rx="4"/><path d="M42 26l14-8v28l-14-8z"/>',
+  radio: '<rect x="10" y="22" width="44" height="30" rx="4"/><path d="M18 22L44 10"/><circle cx="24" cy="37" r="6"/><path d="M36 33h12M36 41h12" stroke-linecap="round"/>',
 };
 
+let baseConfig;
 let config;
 let timeZone;
+let skyPaused = false;
+let activeStation = null;
 
 async function loadConfig() {
   const res = await fetch('config.json', { cache: 'no-store' });
@@ -61,11 +80,32 @@ async function loadConfig() {
   return res.json();
 }
 
-function applyTheme() {
+async function refreshFeed() {
+  if (demo) {
+    config = baseConfig;
+    return;
+  }
+  try {
+    const res = await fetch('/api/feed', {
+      headers: { 'x-board-key': localStorage.getItem('board-key') || '' },
+    });
+    if (!res.ok) { config = baseConfig; return; }
+    const feed = await res.json();
+    config = feed && feed.enabled !== false ? mergeFeed(baseConfig, feed) : baseConfig;
+  } catch {
+    config = baseConfig;
+  }
+}
+
+function currentTheme() {
   const forced = params.get('theme');
-  const theme = THEMES.includes(forced) ? forced : pickTheme(config, now());
+  return THEMES.includes(forced) ? forced : pickTheme(config, now());
+}
+
+function applyTheme() {
+  const theme = currentTheme();
   document.body.className = `theme-${theme}`;
-  startSky($('sky'), theme);
+  startSky($('sky'), theme, { paused: skyPaused });
 }
 
 function renderBrand() {
@@ -99,7 +139,6 @@ function demoEvents() {
     { title: 'Recycling goes out', start: at(1, 7, 0), end: at(1, 7, 30), allDay: false },
     { title: 'Soccer practice', start: at(1, 16, 30), end: at(1, 18, 0), allDay: false },
     { title: 'Book club', start: at(2, 18, 30), end: at(2, 20, 0), allDay: false },
-    { title: 'Dentist', start: at(3, 9, 15), end: at(3, 10, 0), allDay: false },
   ];
 }
 
@@ -107,6 +146,7 @@ async function renderCalendar() {
   const list = $('events');
   const card = $('agenda');
   if (config.calendar?.enabled === false) { card.hidden = true; return; }
+  card.hidden = false;
   let events;
   let note = '';
   if (demo) events = demoEvents();
@@ -126,7 +166,8 @@ async function renderCalendar() {
   }
   list.replaceChildren();
   if (note) { list.append(el('li', 'muted', note)); return; }
-  const shown = (events || []).filter((e) => e.end > now().getTime()).slice(0, config.calendar?.show || 5);
+  const maxEvents = config.calendar?.show || 4;
+  const shown = (events || []).filter((e) => e.end > now().getTime()).slice(0, maxEvents);
   if (!shown.length) { list.append(el('li', 'muted', 'Nothing on the calendar. Enjoy it.')); return; }
   for (const e of shown) {
     const li = el('li', 'event');
@@ -136,6 +177,49 @@ async function renderCalendar() {
     when.append(el('span', 'time', time));
     li.append(when, el('div', 'title', e.title));
     list.append(li);
+  }
+}
+
+// ---------- to-dos and agent brief ----------
+function renderDesk() {
+  const card = $('desk');
+  const stack = card.parentElement;
+  const list = $('todos');
+  const noteEl = $('agent-note');
+  const badgeEl = $('agent-name');
+  const items = sortTodos(config.todos, 3);
+  const agent = config.agent && config.agent.enabled !== false ? config.agent : null;
+  const hasNote = Boolean(agent && agent.note);
+
+  if (!items.length && !hasNote) {
+    card.hidden = true;
+    stack.classList.add('single');
+    return;
+  }
+
+  card.hidden = false;
+  stack.classList.remove('single');
+  list.replaceChildren();
+  for (const item of items) {
+    const li = el('li', item.done ? 'todo done' : 'todo');
+    li.append(el('span', 'todo-box', item.done ? '\u2713' : '\u25cb'));
+    li.append(el('span', 'todo-text', item.text));
+    if (item.tag) li.append(el('span', 'todo-tag', item.tag));
+    list.append(li);
+  }
+
+  if (hasNote) {
+    noteEl.hidden = false;
+    noteEl.textContent = agent.note;
+    if (agent.name) {
+      badgeEl.hidden = false;
+      badgeEl.textContent = agent.name;
+    } else {
+      badgeEl.hidden = true;
+    }
+  } else {
+    noteEl.hidden = true;
+    badgeEl.hidden = true;
   }
 }
 
@@ -250,22 +334,158 @@ function renderCountdowns() {
   }
 }
 
-function renderPlaylists() {
-  const ul = $('playlists');
-  ul.replaceChildren();
-  const lists = config.playlists || [];
-  $('tonight').hidden = !lists.length;
-  for (const p of lists.slice(0, 4)) {
+// ---------- live radio, webcams, and playlists ----------
+function stopRadio() {
+  const audio = $('radio-audio');
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  activeStation = null;
+  $('radio-now').hidden = true;
+  $('radio-now-name').textContent = '';
+  for (const btn of $('radio-list').querySelectorAll('button')) {
+    btn.classList.remove('playing');
+    btn.setAttribute('aria-pressed', 'false');
+  }
+}
+
+function toggleRadio(station, button) {
+  const audio = $('radio-audio');
+  if (activeStation && activeStation.url === station.url) {
+    stopRadio();
+    return;
+  }
+  stopRadio();
+  activeStation = station;
+  button.classList.add('playing');
+  button.setAttribute('aria-pressed', 'true');
+  $('radio-now').hidden = false;
+  $('radio-now-name').textContent = `Radio: ${station.name}`;
+  audio.src = station.url;
+  audio.play().catch(() => {
+    $('radio-now-name').textContent = `Radio: ${station.name} (tap again to play)`;
+  });
+}
+
+function renderOnTv() {
+  const radioWrap = $('radio-list');
+  const camsWrap = $('cams-list');
+  const plWrap = $('playlists');
+  radioWrap.replaceChildren();
+  camsWrap.replaceChildren();
+  plWrap.replaceChildren();
+
+  const stations = (config.radio || [])
+    .map((s) => ({ name: String(s.name || '').trim(), genre: String(s.genre || '').trim(), url: safeUrl(s.url) }))
+    .filter((s) => s.name && s.url)
+    .slice(0, 3);
+  $('radio-block').hidden = !stations.length;
+  for (const s of stations) {
+    const btn = el('button', 'pill');
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', activeStation?.url === s.url ? 'true' : 'false');
+    if (activeStation?.url === s.url) btn.classList.add('playing');
+    btn.append(el('span', '', `\u25b6 ${s.name}`));
+    if (s.genre) btn.append(el('span', 'sub', s.genre));
+    btn.addEventListener('click', () => toggleRadio(s, btn));
+    radioWrap.append(btn);
+  }
+
+  const cams = (config.webcams || [])
+    .map((c) => ({ name: String(c.name || '').trim(), place: String(c.place || '').trim(), url: safeUrl(c.url) }))
+    .filter((c) => c.name && c.url)
+    .slice(0, 2);
+  $('cams-block').hidden = !cams.length;
+  for (const c of cams) {
+    const a = el('a', 'pill');
+    a.href = c.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.append(el('span', '', c.name));
+    if (c.place) a.append(el('span', 'sub', c.place));
+    camsWrap.append(a);
+  }
+
+  const lists = (config.playlists || []).slice(0, 3);
+  $('playlists-block').hidden = !lists.length;
+  for (const p of lists) {
     const li = el('li', 'pl');
     const ic = el('span', 'pl-icon');
     ic.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5">${PLAY_ICONS[p.kind] || PLAY_ICONS.music}</svg>`;
     li.append(ic, el('span', 'pl-name', p.name));
-    ul.append(li);
+    plWrap.append(li);
   }
+
+  $('tonight').hidden = !stations.length && !cams.length && !lists.length;
+}
+
+// ---------- TV D-pad spatial navigation ----------
+function enableSpatialNav(container) {
+  const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+  container.addEventListener('keydown', (e) => {
+    const dir = dirs[e.key];
+    if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const active = e.composedPath()[0];
+    if (!(active instanceof HTMLElement)) return;
+    if (active.matches(':read-write, select, input[type="range"], [role="slider"]')) return;
+
+    const candidates = Array.from(container.querySelectorAll('button, a[href]'))
+      .filter((node) => node !== active && (typeof node.checkVisibility !== 'function' || node.checkVisibility()));
+    if (!candidates.length) return;
+
+    const cur = active.getBoundingClientRect();
+    const tol = 2;
+    const aligned = [];
+    const fallback = [];
+
+    for (const node of candidates) {
+      const r = node.getBoundingClientRect();
+      let gap = -1;
+      let overlap = false;
+      let perp = 0;
+
+      if (dir === 'right' && r.left >= cur.right - tol) {
+        gap = Math.max(0, r.left - cur.right);
+        overlap = r.bottom > cur.top && r.top < cur.bottom;
+        perp = Math.abs((r.top + r.bottom) / 2 - (cur.top + cur.bottom) / 2);
+      } else if (dir === 'left' && r.right <= cur.left + tol) {
+        gap = Math.max(0, cur.left - r.right);
+        overlap = r.bottom > cur.top && r.top < cur.bottom;
+        perp = Math.abs((r.top + r.bottom) / 2 - (cur.top + cur.bottom) / 2);
+      } else if (dir === 'down' && r.top >= cur.bottom - tol) {
+        gap = Math.max(0, r.top - cur.bottom);
+        overlap = r.right > cur.left && r.left < cur.right;
+        perp = Math.abs((r.left + r.right) / 2 - (cur.left + cur.right) / 2);
+      } else if (dir === 'up' && r.bottom <= cur.top + tol) {
+        gap = Math.max(0, cur.top - r.bottom);
+        overlap = r.right > cur.left && r.left < cur.right;
+        perp = Math.abs((r.left + r.right) / 2 - (cur.left + cur.right) / 2);
+      } else {
+        continue;
+      }
+
+      if (overlap) aligned.push({ node, gap, perp });
+      else fallback.push({ node, score: gap + 2.5 * perp });
+    }
+
+    let next = null;
+    if (aligned.length) {
+      aligned.sort((a, b) => (a.gap - b.gap) || (a.perp - b.perp));
+      next = aligned[0].node;
+    } else if (fallback.length) {
+      fallback.sort((a, b) => a.score - b.score);
+      next = fallback[0].node;
+    }
+
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 }
 
 function drift() {
-  if (config.drift === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (skyPaused || config.drift === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const m = now().getMinutes();
   const x = Math.round(Math.sin(m / 9) * 6);
   const y = Math.round(Math.cos(m / 7) * 4);
@@ -277,25 +497,43 @@ function status() {
   $('demo-tag').hidden = !demo;
 }
 
+$('radio-stop').addEventListener('click', stopRadio);
+$('motion-toggle').addEventListener('click', () => {
+  skyPaused = !skyPaused;
+  $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky';
+  if (config) applyTheme();
+});
+
 async function main() {
   try {
-    config = await loadConfig();
-  } catch (e) {
-    $('wx-story').textContent = 'config.json could not be read. Check it on jsonlint.com.';
+    baseConfig = await loadConfig();
+    config = baseConfig;
+  } catch {
+    $('wx-story').textContent = 'config.json could not be read. Use setup.html to build a valid file.';
     return;
   }
+  await refreshFeed();
   timeZone = config.home?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   applyTheme();
   renderBrand();
   renderClock();
+  renderDesk();
   renderCountdowns();
-  renderPlaylists();
+  renderOnTv();
+  enableSpatialNav($('board'));
   await Promise.all([renderCalendar(), renderWeather(), renderPlaces()]);
   status();
   document.documentElement.dataset.ready = '1';
   if (fixedNow) return; // a frozen demo stays still for screenshots
   setInterval(() => { renderClock(); drift(); }, 15000);
-  setInterval(() => { renderCalendar(); renderCountdowns(); status(); }, 10 * 60000);
+  setInterval(async () => {
+    await refreshFeed();
+    renderDesk();
+    renderCountdowns();
+    renderOnTv();
+    await renderCalendar();
+    status();
+  }, 10 * 60000);
   setInterval(() => { renderWeather(); renderPlaces(); applyTheme(); }, 30 * 60000);
   setTimeout(() => location.reload(), 6 * 3600000); // picks up config changes
 }

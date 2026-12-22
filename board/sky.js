@@ -4,9 +4,11 @@
 // viewer asked for reduced motion.
 
 let raf = 0;
+let resizeHandler = null;
 
-export function startSky(canvas, theme) {
+export function startSky(canvas, theme, { paused = false } = {}) {
   cancelAnimationFrame(raf);
+  if (resizeHandler) removeEventListener('resize', resizeHandler);
   const ctx = canvas.getContext('2d');
   const scale = 0.5;
   const size = () => {
@@ -14,10 +16,13 @@ export function startSky(canvas, theme) {
     canvas.height = Math.round(innerHeight * scale);
   };
   size();
-  addEventListener('resize', size);
+  resizeHandler = size;
+  addEventListener('resize', resizeHandler);
   const W = () => canvas.width;
   const H = () => canvas.height;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('now');
+  const still = paused
+    || matchMedia('(prefers-reduced-motion: reduce)').matches
+    || new URLSearchParams(location.search).has('now');
   const rnd = mulberry(7);
 
   const scenes = {
@@ -104,6 +109,93 @@ export function startSky(canvas, theme) {
           ctx.fillStyle = ['rgba(64,200,220,0.18)', 'rgba(40,150,190,0.22)', 'rgba(20,90,140,0.3)'][band];
           ctx.fill();
         }
+      };
+    },
+    aurora() {
+      const stars = Array.from({ length: 42 }, () => ({ x: rnd(), y: rnd() * 0.55, r: 0.5 + rnd() * 1.1, p: rnd() * 6 }));
+      const ribbons = [
+        { y: 0.24, amp: 24, freq: 110, speed: 3200, color: 'rgba(65,245,190,0.22)' },
+        { y: 0.34, amp: 28, freq: 140, speed: 4100, color: 'rgba(130,115,255,0.20)' },
+        { y: 0.42, amp: 20, freq: 95, speed: 2700, color: 'rgba(80,220,255,0.16)' },
+      ];
+      return (t) => {
+        ctx.clearRect(0, 0, W(), H());
+        for (const s of stars) {
+          ctx.globalAlpha = 0.2 + 0.3 * (0.5 + 0.5 * Math.sin(t / 2200 + s.p));
+          dot(s.x * W(), s.y * H(), s.r, '#d9f5ff');
+        }
+        ctx.globalAlpha = 1;
+        for (const r of ribbons) {
+          ctx.beginPath();
+          const base = H() * r.y;
+          ctx.moveTo(0, base);
+          for (let x = 0; x <= W(); x += 12) {
+            const y = base + Math.sin(x / r.freq + t / r.speed) * r.amp + Math.cos(x / (r.freq * 0.6) - t / (r.speed * 1.2)) * 9;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W(), base + 65);
+          ctx.lineTo(0, base + 65);
+          ctx.closePath();
+          ctx.fillStyle = r.color;
+          ctx.fill();
+        }
+      };
+    },
+    arcade() {
+      const stars = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd() * 0.52, r: 0.5 + rnd() * 1.2, p: rnd() * 6 }));
+      return (t) => {
+        ctx.clearRect(0, 0, W(), H());
+        const horizon = H() * 0.64;
+        for (const s of stars) {
+          ctx.globalAlpha = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t / 1800 + s.p));
+          dot(s.x * W(), s.y * H(), s.r, '#aef6ff');
+        }
+        ctx.globalAlpha = 1;
+        // Perspective horizon grid, drawn with a handful of lines for zero lag.
+        ctx.strokeStyle = 'rgba(255, 79, 200, 0.22)';
+        ctx.lineWidth = 1;
+        const shift = ((t / 2200) % 1);
+        for (let i = 0; i < 8; i++) {
+          const k = (i + shift) / 8;
+          const y = horizon + k * k * (H() - horizon);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W(), y);
+          ctx.stroke();
+        }
+        const cx = W() / 2;
+        for (let i = -6; i <= 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 24, horizon);
+          ctx.lineTo(cx + i * 115, H());
+          ctx.stroke();
+        }
+      };
+    },
+    vinyl() {
+      const motes = Array.from({ length: 28 }, () => ({ x: rnd(), y: rnd(), r: 0.6 + rnd() * 1.3, p: rnd() * 6 }));
+      return (t) => {
+        ctx.clearRect(0, 0, W(), H());
+        const cx = W() * 0.86;
+        const cy = H() * 0.24;
+        const g = ctx.createRadialGradient(cx, cy, 12, cx, cy, H() * 0.55);
+        g.addColorStop(0, 'rgba(244, 179, 98, 0.20)');
+        g.addColorStop(0.55, 'rgba(176, 98, 52, 0.08)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W(), H());
+        ctx.strokeStyle = 'rgba(244, 198, 128, 0.10)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 7; i++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, i * 28 + Math.sin(t / 3000 + i) * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (const m of motes) {
+          ctx.globalAlpha = 0.12 + 0.18 * (0.5 + 0.5 * Math.sin(t / 2800 + m.p));
+          dot(m.x * W(), m.y * H(), m.r, '#f7d59c');
+        }
+        ctx.globalAlpha = 1;
       };
     },
   };

@@ -1,69 +1,82 @@
-# 9. Screensavers
+# 9. Make your own screensavers
 
-**Time:** 15 minutes. One step needs a computer.
+**Time:** 15 minutes.
 
 ![A screensaver with a clock and a family note, illustration](images/screensaver.png)
 
-A good screensaver turns a black rectangle in the living room into something that looks intentional. Two routes.
+A living-room TV should never sit as a dead black slab or a billboard of random ads when idle. Here are three ways to build a screensaver that is genuinely yours, from zero-computer Google Photos up to custom 4K video loops and family-message overlays.
 
-## Route 1: your photos with Ambient mode (no computer)
+## Route 1: your own Google Photos album (no computer needed)
 
-Google TV's own screensaver can show a Google Photos album.
+1. In Google Photos on your phone, create an album named **Living room** (20 to 60 horizontal/landscape photos work best).
+2. On the TV: **Settings › System › Ambient mode** (or **Screensaver**) › **Google Photos** › select **Living room**.
+3. Turn on **Time** and **Weather** overlays, and set your idle delay.
 
-1. In Google Photos on your phone, make an album like **Living room**. Twenty to fifty photos is plenty. Landscape photos fill the screen best.
-2. On the TV: **Settings › System › Ambient mode** (on some versions **Screensaver**) › **Google Photos** › pick the album.
-3. Set how long before it starts, and turn on the clock and weather if offered.
+Swap photos in that album from your phone anytime (winter trips in December, summer hikes in July) and the TV updates automatically.
 
-Your own photos are the most personal theme there is. Swap the album with the seasons.
+## Route 2: Aerial Views with custom videos, photos, clock and messages (recommended)
 
-## Route 2: Aerial Views (slow landscapes, a clock, and more)
+[Aerial Views](https://github.com/theothernt/AerialViews) is a free, open-source Android TV screensaver that beats Apple TV's screensaver because you control **every source and overlay**:
 
-[Aerial Views](https://github.com/theothernt/AerialViews) is a free, open source screensaver with slow aerial videos of cities, coasts and mountains, or your own photos and videos. It can show a clock, the date, what music is playing, the location of each shot, and a countdown.
+- **Built-in 4K aerials:** slow drone footage of cities, coastlines, mountains, and space.
+- **Your own custom videos and photos:** point Aerial Views at a **USB drive**, a **local network folder (SMB/NAS)**, **Plex**, **Jellyfin**, or **Immich** to loop your own drone clips, home movies, or family art.
+- **Useful overlays:** crisp clock, date, current music track, location caption, and countdown timer.
 
-1. Install **Aerial Views** from the Play Store and open it to pick videos and overlays.
-2. Google TV has no menu to choose another screensaver, so one command from a computer sets it. Use the `adb` setup from [step 6, level 3](06-home-screen.md#level-3-make-it-stick-optional-needs-a-computer) (developer options, pair, connect), then:
+### Set Aerial Views as the default screensaver (one ADB command)
+
+Google TV hides the third-party screensaver picker, so one reversible `adb` command activates Aerial Views (use the Wireless debugging pair + connect steps from [step 4, level 3](04-home-screen.md#level-3-make-projectivy-permanent-and-debloat-over-wi-fi-optional-needs-a-computer)):
+
+1. Install **Aerial Views** from the Play Store and open it once to configure your video/photo sources and overlays.
+2. Connect with `adb` from your computer and run:
 
 ```
 adb shell settings put secure screensaver_components com.neilturner.aerialviews/.ui.screensaver.DreamActivity
 ```
 
-3. Check it took:
+3. Verify it saved:
 
 ```
 adb shell settings get secure screensaver_components
 ```
 
-4. Optional, set when it starts, in milliseconds. Ten minutes is `600000`; recent Google TV versions will not go below six minutes (`360000`):
+4. Optional: set the idle timeout in milliseconds (10 minutes is `600000`; recent Google TV builds enforce a minimum around 6 minutes / `360000`):
 
 ```
 adb shell settings put system screen_off_timeout 600000
 ```
 
-**Using Projectivy?** Turn off **Projectivy settings › Power › Enable internal idle detection**, so the two do not fight over when the screensaver starts.
+**Important for Projectivy users:** open **Projectivy Settings › Power › Enable internal idle detection** and turn it **Off**, so Projectivy and Google TV do not compete over starting the screensaver.
 
-**Undo:** put Google's own screensaver back with
+**Undo anytime (restore Google's default screensaver):**
 
 ```
 adb shell settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop
 ```
 
-### A note from the family
+### Send live family or agent notes onto the screensaver
 
-Aerial Views can show **messages** sent from any device on your home Wi-Fi: "Pizza is here!", "Five minutes to bedtime", "Happy birthday, Sam". Turn it on in its settings, then see its README for the one-line command. Phones with Shortcuts (iPhone) or an automation app (Android) can send them with one tap.
+Aerial Views supports local network **Message overlays** ("Dinner is ready!", "Package at the front door", "Happy birthday!"). Turn on **Settings › Overlays › Message** inside Aerial Views, then check the [Aerial Views README](https://github.com/theothernt/AerialViews) for the exact local HTTP/API call you can trigger from Apple Shortcuts, Android automation, or a home agent on the same Wi-Fi.
 
-## Which one?
+## Route 3: use your Home board as an always-on ambient display
 
-| | Ambient mode | Aerial Views |
-|---|---|---|
-| Needs a computer | No | Once |
-| Your own photos | Google Photos album | USB, home server, and more |
-| Landscapes | Google's art | Hundreds of aerial videos |
-| Clock | Yes | Yes, plus date, music, location, countdown |
-| Messages | No | Yes |
+When you are hosting guests, working from home, or playing live radio from the board:
+
+1. Open **TV Bro** straight to your Home board ([step 7](07-home-board.md)).
+2. Keep `"drift": true` in `board/config.json` (enabled by default). The entire board shifts gently by a few pixels every minute to protect OLED and LCD screens from static burn-in.
+3. Press a **Live radio** station right on the board for ambient audio while your calendar, weather, to-dos, and seasonal sky run smoothly behind it.
+
+## Which route fits best?
+
+| | Ambient mode (Route 1) | Aerial Views (Route 2) | Home board ambient (Route 3) |
+|---|---|---|---|
+| Needs a computer once | No | Yes (1 ADB line) | No |
+| Your own photos & videos | Google Photos album | USB, SMB/NAS, Immich, Plex, Jellyfin | Themes + branding |
+| Clock & overlays | Clock + simple weather | Clock, date, music, location, messages | Full dashboard + live radio |
+| Burn-in friendly | Yes (moving photos) | Yes (moving video) | Yes (subtle pixel drift) |
 
 ## Done when
 
-- [ ] Leave the remote alone and the screensaver you chose comes on.
-- [ ] Any button brings you back to where you were.
+- [ ] Leaving the remote untouched starts your chosen screensaver cleanly.
+- [ ] Pressing any remote button wakes straight back to where you were.
 
-Next: [10. Troubleshooting](10-troubleshooting.md), or go enjoy it.
+Next: [10. Troubleshooting and known app quirks](10-troubleshooting.md), or sit back and enjoy your TV.

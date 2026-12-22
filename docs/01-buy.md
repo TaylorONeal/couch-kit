@@ -1,33 +1,41 @@
 # 1. Buy the stick
 
-**Time:** 5 minutes. **Cost:** about $40.
+**Time:** 5 minutes. **Cost:** about $40 to $70 depending on model.
 
-## Which one
+## Recommended first pick: onn 4K (Walmart)
 
-Get the **onn 4K Streaming Device, Google TV** in the stick shape, the 2026 model:
-[walmart.com/ip/18355665352](https://www.walmart.com/ip/18355665352).
+Couch Kit is built and tested around Walmart's **onn** Google TV lineup first because it is inexpensive, runs full Google TV, and gets noticeably faster once you clear out the stock clutter.
 
-It is Walmart's own brand, sold in stores and online. It launched around $30 in spring 2026 and has sat near $40 since. Prices move, so check the page.
+| Model | Typical price | Specs | Best for | Link |
+|---|---|---|---|---|
+| **onn 4K Streaming Device (2026 model)** (recommended starter) | About $40 to $50 | 4K, 2 GB RAM, 8 GB storage, Wi-Fi 5, voice remote | Best budget stick. Great for Couch Kit with a short list of apps | [Walmart](https://www.walmart.com/ip/18355665352) |
+| **onn 4K Plus** | About $50 to $60 | 4K, Dolby Vision & Atmos, 2 GB RAM, 16 GB storage | Faster processor and double the storage if you install more apps | [Walmart](https://www.walmart.com/ip/15557424949) |
+| **onn 4K Pro (Gen 2, 2026 model)** | About $70 | 4K, 3 GB RAM, 32 GB storage, Wi-Fi 6, Find Remote | Heavy live TV apps (like DIRECTV) and maximum headroom | [Walmart](https://www.walmart.com/ip/18318066383) |
 
-| What it has | Why it matters here |
+**Region note:** onn streaming devices sold by Walmart are U.S. region-locked during first-time setup. If you live outside the United States, pick one of the compatible alternatives below instead.
+
+## Other compatible devices
+
+Every step in this guide uses standard Google TV and Android TV tools, so it also works on:
+
+| Device | Notes |
 |---|---|
-| 4K output, Google TV | The Play Store, YouTube, every major streaming app |
-| 2 GB of memory, 8 GB of storage | Enough for a short list of apps. That is the point of step 3 |
-| Wi-Fi 5 (2.4 and 5 GHz) | Use 5 GHz when you can (step 2) |
-| Voice remote, batteries included | The remote is all you need for steps 1 to 6 |
-| HDMI extender and power adapter in the box | Use both; see below |
+| **Google TV Streamer (4K)** | Official Google hardware, 4 GB RAM, 32 GB storage, Ethernet port |
+| **Chromecast with Google TV (4K or HD)** | Earlier Google model; benefits a lot from debloating and Projectivy |
+| **NVIDIA Shield TV / Shield TV Pro** | Runs Android TV, very fast, supports all steps including Projectivy and Aerial Views |
+| **TVs with Google TV built in (Sony, TCL, Hisense)** | Steps 2 through 10 work on the TV itself, though built-in TVs vary more in menu names |
 
-Other onn models are fine too. The **onn 4K Pro** box costs more, has more memory and Ethernet, and every step in this guide works on it. Most of the guide also works on a Chromecast with Google TV, a Google TV Streamer, or a TV with Google TV built in.
+Devices that are **not** covered here: Apple TV (closed home screen), Roku (no custom launchers or browser board), and recent Amazon Fire TV models (locked down launcher overrides).
 
-## Before you plug in
+## Before you plug it in
 
-- **Use the power adapter from the box, not the TV's USB port.** A TV's USB port often gives too little power, and a stick that is short on power reboots or stutters.
-- **Use the HDMI extender** if the stick sits tight against the wall or next to another plug. It also helps Wi-Fi reach the stick.
-- If the TV has more than one HDMI port, pick the one labeled **ARC** or **eARC** if you use a soundbar, otherwise any port.
+- **Use the wall power adapter from the box, not the TV's USB port.** Most TV USB ports supply too little current, which causes random reboots, lag, and Wi-Fi dropouts.
+- **Use the HDMI extender** if the stick sits tight behind the TV or against a wall. Moving the stick a few inches away from the TV's metal backing improves Wi-Fi signal and heat.
+- **Pick the right HDMI port:** leave **ARC / eARC** open for a soundbar if you have one; otherwise any HDMI port works.
 
 ## Done when
 
-- [ ] The stick is in an HDMI port, powered from the wall adapter.
+- [ ] The device is plugged into an HDMI port and powered from the wall adapter.
 - [ ] The TV shows the Google TV welcome screen.
 
-Next: [2. Wi-Fi and setup](02-wifi-and-setup.md)
+Next: [2. Wi-Fi, privacy and fast setup](02-wifi-and-setup.md)

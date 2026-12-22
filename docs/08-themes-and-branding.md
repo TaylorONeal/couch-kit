@@ -1,71 +1,78 @@
-# 8. Themes and branding
+# 8. Fun themes and house branding
 
-**Time:** 15 minutes, and as long as you like after that.
+**Time:** 15 minutes, and as much tweaking as you want later.
 
-![The board in all six themes, sample data](images/themes.png)
+![The board in all nine themes, sample data](images/themes.png)
 
-## Six themes
+Apple TV looks clean, but it always looks like Apple's living room, not yours. Couch Kit includes **nine crisp, fun themes** that give your TV real personality while staying light enough to run smoothly on a $40 stick.
 
-| Theme | The idea | When it fits |
+## Nine built-in themes
+
+| Theme | The vibe | When it fits |
 |---|---|---|
-| `quiet` | Deep blue, a few stars breathing. The default | Any day |
-| `snow` | Snow falling behind the cards, never over them | December |
-| `ember` | The warm glow of a fire from below, sparks drifting up | January and February, or any cold night |
-| `terminal` | A 1977 green-phosphor terminal, scanlines included | For the person who misses the command line |
-| `tape` | A 1985 VHS tape with a PLAY mark by the clock | Halloween week, movie nights |
-| `beach` | A sunset sky with slow waves at the bottom | Summer, or a winter you want to forget |
+| `quiet` | Deep midnight blue with softly breathing stars (default) | Any evening |
+| `snow` | Gentle snowfall behind opaque cards, never over text | December and winter |
+| `ember` | Warm fireplace glow from below with rising sparks | January, February, cozy nights |
+| `aurora` | Crisp emerald and violet northern lights ribbons | Spring nights, northern sky mood |
+| `beach` | Warm coral sunset sky with slow ocean waves | Summer, or escaping winter |
+| `vinyl` | Espresso and warm amber hi-fi lounge with subtle record grooves | Music nights, live radio, dinner |
+| `arcade` | Midnight synthwave horizon grid with crisp cyan and magenta glow | Game night, Friday evenings |
+| `tape` | 1985 VHS deck with subtle tracking bar and PLAY badge | Halloween week, retro movie nights |
+| `terminal` | 1977 green-phosphor CRT with scanlines | For anyone who loves the command line |
 
-Try any of them without editing anything: add `?theme=ember` to the board address.
+Preview any theme instantly without editing files by adding `?theme=aurora` (or `arcade`, `vinyl`, `ember`, etc.) to your board URL.
 
-All of them are drawn to be cheap for a small TV stick: under 100 moving dots, 30 frames a second, half resolution. If the TV's accessibility setting asks for less motion, every theme holds still.
+## Built to never lag on a 2 GB stick
 
-## Let the calendar pick
+Every scene in `board/sky.js` follows a strict GPU budget:
+- One single `<canvas>`, drawn at **half resolution** and capped at **30 frames per second**.
+- **Under 90 moving particles** (or just a few geometric lines/ribbons).
+- Nearly opaque cards (`0.90` to `0.94` opacity) with **no** expensive CSS `backdrop-filter: blur()` so text stays razor-sharp from the couch.
+- Respects system reduced motion automatically, and includes a **Pause sky** button in the footer so anyone can freeze the background with the remote.
 
-Set `"theme": "auto"` in `config.json` and list your seasons. The first one that matches today wins; if none does, `fallbackTheme` is used.
+## Let the calendar pick your themes
+
+Set `"theme": "auto"` in `board/config.json` and define your seasonal schedule. The first matching range wins; otherwise `fallbackTheme` is used:
 
 ```json
 "theme": "auto",
 "seasons": [
   { "from": "12-01", "to": "12-31", "theme": "snow" },
   { "from": "01-01", "to": "02-28", "theme": "ember" },
+  { "from": "03-01", "to": "04-30", "theme": "aurora" },
   { "from": "06-01", "to": "08-31", "theme": "beach" },
   { "from": "10-20", "to": "10-31", "theme": "tape" }
 ],
 "fallbackTheme": "quiet"
 ```
 
-Dates are `MM-DD` in your home time zone. A season can wrap the new year: `"from": "12-20", "to": "01-05"`.
-
-Pair a season with a playlist for the full effect: snow on the board, **Snowy cabin** on YouTube, a hot drink. That is the whole holiday special.
+Dates use `MM-DD` in your home time zone and can wrap across New Year (`"from": "12-20", "to": "01-05"`).
 
 ## Your house, branded
 
-A small mark in the corner makes a screen feel like it belongs somewhere, the way a good hotel lobby does without shouting.
+A quiet monogram in the corner gives the screen ownership without shouting:
 
-- `brand.name`: your household name. "Maple House", "The Lantern Room", "Base Camp", your street name, the dog's name. Shown small, in capitals, top right.
-- `brand.mark`: two or three letters for the round monogram next to it.
-- `brand.greeting`: `true` shows "Good morning" and friends above the clock. `false` hides it.
+- `brand.name`: your household name ("Maple House", "The Lantern Room", your street name, or cabin name).
+- `brand.mark`: 2 or 3 letters inside the circular monogram.
+- `brand.greeting`: `true` shows "Good morning", "Good evening", and "Up late"; `false` hides it.
 
-Keep it a signature, not a headline: no taglines, no slogans. The content is the star.
+## Make your own theme in 3 minutes
 
-## Make your own theme
-
-Themes are a few colors in `board/style.css`. Copy one block, rename it, change the colors:
+Themes are CSS custom properties in `board/style.css`. Copy one line, give it a name, and tune the palette:
 
 ```css
 .theme-forest { --bg: #0b1a12; --bg2: #1d3b2a; --accent: #9fe0a8; --accent2: #f2c46d; --card: rgba(14, 34, 24, 0.94); }
 ```
 
-Then add `'forest'` to the `THEMES` list at the top of `board/logic.js`. It uses the quiet background scene unless you also add a scene in `board/sky.js`. Keep cards nearly opaque (`0.9` or more) so text stays easy to read from the couch.
+Then add `'forest'` to the `THEMES` array at the top of `board/logic.js`. It automatically uses the calm starfield scene unless you also add a custom canvas scene in `board/sky.js`.
 
-## Match the rest of the TV
+## Match your launcher to your board
 
-- **Launcher wallpaper:** take a screenshot of your board's theme colors and use a plain color or soft gradient as the launcher wallpaper, so moving from home screen to board feels like one place.
-- **Screensaver:** your own photos in [step 9](09-screensavers.md) are the most personal theme there is.
+In **Projectivy Settings › Appearance › Wallpaper**, pick a deep solid color or subtle gradient (or a custom photo if you unlocked Projectivy Premium) that matches your favorite board theme. Jumping between Projectivy and TV Bro will feel like one unified system.
 
 ## Done when
 
-- [ ] Your house name and monogram are on the board.
-- [ ] `theme` is `auto` with at least one season, or a theme you love.
+- [ ] Your house name and monogram appear in the top right.
+- [ ] `theme` is set to `auto` with your favorite seasons, or pinned to a theme you love.
 
-Next: [9. Screensavers](09-screensavers.md)
+Next: [9. Make your own screensavers](09-screensavers.md)

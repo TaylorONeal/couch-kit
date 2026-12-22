@@ -9,37 +9,40 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: #222; font-family: "Avenir Next", "Segoe UI", Roboto, Arial, sans-serif; color: #f4f6fb; }
   .frame { width: 1600px; height: 900px; position: relative; overflow: hidden; margin: 0 0 20px;
-    background: radial-gradient(120% 120% at 20% 0%, #24314d 0%, #121826 60%, #0b0f18 100%); padding: 70px 90px; }
-  .tag { position: absolute; right: 36px; bottom: 28px; background: #ffd38a; color: #1b1b1b; font-weight: 700;
+    background: radial-gradient(120% 120% at 20% 0%, #24314d 0%, #121826 60%, #0b0f18 100%); padding: 62px 86px; }
+  .tag { position: absolute; right: 36px; bottom: 26px; background: #ffd38a; color: #1b1b1b; font-weight: 700;
     font-size: 18px; padding: 6px 16px; border-radius: 30px; }
-  h1 { font-size: 54px; font-weight: 600; margin: 0 0 10px; letter-spacing: -0.01em; }
-  .sub { font-size: 26px; color: rgba(244,246,251,0.7); margin: 0 0 50px; }
+  h1 { font-size: 50px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { font-size: 24px; color: rgba(244,246,251,0.72); margin: 0 0 36px; }
   .accent { color: #8fb4ff; }
   .warm { color: #ffd38a; }
 
   /* flow */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-  .step { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 26px; min-height: 250px; position: relative; }
-  .step .n { width: 52px; height: 52px; border-radius: 50%; background: #8fb4ff; color: #0f1420; display: grid; place-items: center; font-weight: 800; font-size: 26px; }
-  .step h3 { font-size: 30px; margin: 18px 0 8px; }
-  .step p { font-size: 21px; color: rgba(244,246,251,0.72); margin: 0; line-height: 1.35; }
-  .step .time { position: absolute; right: 22px; top: 30px; font-size: 18px; color: #ffd38a; }
+  .phase-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 18px; }
+  .phase-pill { background: rgba(143,180,255,0.14); border: 1px solid rgba(143,180,255,0.34); color: #cde0ff; border-radius: 14px; padding: 10px 18px; font-size: 20px; font-weight: 600; }
+  .phase-pill.p2 { background: rgba(255,211,138,0.13); border-color: rgba(255,211,138,0.34); color: #ffe4b5; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .step { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 22px; min-height: 235px; position: relative; }
+  .step .n { width: 46px; height: 46px; border-radius: 50%; background: #8fb4ff; color: #0f1420; display: grid; place-items: center; font-weight: 800; font-size: 23px; }
+  .step.p2 .n { background: #ffd38a; }
+  .step h3 { font-size: 25px; margin: 14px 0 8px; }
+  .step p { font-size: 19px; color: rgba(244,246,251,0.74); margin: 0; line-height: 1.35; }
+  .step .time { position: absolute; right: 20px; top: 26px; font-size: 17px; color: #ffd38a; }
 
   /* tv shell */
-  .tv { position: absolute; left: 50%; top: 61%; transform: translate(-50%, -50%); width: 1100px; height: 620px;
+  .tv { position: absolute; left: 50%; top: 61%; transform: translate(-50%, -50%); width: 1120px; height: 620px;
     border: 18px solid #05070b; border-radius: 18px; box-shadow: 0 40px 80px rgba(0,0,0,0.6); overflow: hidden; background: #0b0f18; }
-  .tv::after { content: ""; position: absolute; left: 50%; bottom: -60px; width: 260px; height: 40px; transform: translateX(-50%); }
 
   /* home screen */
-  .home { padding: 50px 60px; height: 100%; background: linear-gradient(160deg, #1d2a44, #0d1220 70%); }
-  .home .clock { font-size: 64px; font-weight: 300; }
-  .home .row-title { font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; color: #8fb4ff; margin: 40px 0 16px; }
-  .tiles { display: flex; gap: 22px; }
-  .tile { width: 170px; height: 100px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; }
-  .tile.focus { transform: scale(1.12); box-shadow: 0 0 0 4px #fff, 0 18px 40px rgba(0,0,0,0.5); }
-  .t1 { background: #c4302b; } .t2 { background: #3b3b52; } .t3 { background: #1f6f5c; } .t4 { background: #b5651d; }
-  .t5 { background: #2d5aa8; } .t6 { background: #5b3f8c; }
-  .hidden-note { margin-top: 44px; font-size: 22px; color: rgba(244,246,251,0.6); }
+  .home { padding: 48px 56px; height: 100%; background: linear-gradient(160deg, #1d2a44, #0d1220 70%); }
+  .home .clock { font-size: 62px; font-weight: 300; }
+  .home .row-title { font-size: 19px; letter-spacing: 0.18em; text-transform: uppercase; color: #8fb4ff; margin: 34px 0 14px; }
+  .tiles { display: flex; gap: 18px; }
+  .tile { width: 150px; height: 96px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #fff; text-align: center; }
+  .tile.focus { transform: scale(1.1); box-shadow: 0 0 0 4px #fff, 0 18px 40px rgba(0,0,0,0.5); }
+  .t1 { background: #2d5aa8; } .t2 { background: #c4302b; } .t3 { background: #a8151d; } .t4 { background: #198754; }
+  .t5 { background: #173b8f; } .t6 { background: #1c6ea4; } .t7 { background: #3b3b52; } .t8 { background: #5b3f8c; }
+  .hidden-note { margin-top: 36px; font-size: 20px; color: rgba(244,246,251,0.66); }
 
   /* settings */
   .settings { display: grid; grid-template-columns: 1fr 1.1fr; height: 100%; }
@@ -51,10 +54,9 @@
   .item.sel { background: #e8edf7; color: #111; }
   .item .r { color: rgba(244,246,251,0.6); }
   .item.sel .r { color: #445; }
-  .bars { display: inline-block; width: 34px; }
 
   /* playlist */
-  .phone { position: absolute; left: 110px; top: 190px; width: 330px; height: 640px; background: #0e0e12; border: 12px solid #000; border-radius: 46px; padding: 26px 20px; }
+  .phone { position: absolute; left: 100px; top: 190px; width: 330px; height: 630px; background: #0e0e12; border: 12px solid #000; border-radius: 46px; padding: 26px 20px; }
   .phone .pt { font-size: 24px; font-weight: 700; margin: 8px 0 4px; }
   .phone .ps { font-size: 16px; color: #aaa; margin-bottom: 18px; }
   .vid { display: flex; gap: 12px; margin-bottom: 14px; align-items: center; }
@@ -62,7 +64,7 @@
   .vid .vt { font-size: 15px; line-height: 1.25; }
   .vid .vt span { color: #999; display: block; font-size: 13px; }
   .save { margin-top: 18px; background: #fff; color: #000; border-radius: 30px; text-align: center; padding: 12px; font-weight: 700; font-size: 18px; }
-  .arrow { position: absolute; left: 470px; top: 470px; font-size: 80px; color: #ffd38a; }
+  .arrow { position: absolute; left: 462px; top: 470px; font-size: 80px; color: #ffd38a; }
   .tv.small { left: auto; right: 90px; top: 210px; transform: none; width: 900px; height: 506px; }
   .fire { position: absolute; inset: 0; background: radial-gradient(45% 60% at 50% 105%, #ffd27a 0%, #ff8a2b 25%, #b33a12 50%, #2a0c05 80%, #0c0503 100%); }
   .flame { position: absolute; bottom: 70px; border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%; filter: blur(6px); mix-blend-mode: screen; }
@@ -81,57 +83,62 @@
   .ss-loc { position: absolute; right: 40px; bottom: 44px; font-size: 20px; opacity: 0.85; }
 
   /* diagram */
-  .diagram { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: center; margin-top: 20px; }
-  .node { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.18); border-radius: 22px; padding: 24px 20px; text-align: center; min-height: 210px; display: grid; align-content: center; gap: 10px; }
-  .node .ic { font-size: 46px; }
-  .node b { font-size: 26px; }
-  .node span { font-size: 19px; color: rgba(244,246,251,0.7); line-height: 1.3; }
+  .diagram { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr 64px 1fr; align-items: center; margin-top: 14px; }
+  .node { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 20px 18px; text-align: center; min-height: 200px; display: grid; align-content: center; gap: 10px; }
+  .node .ic { font-size: 42px; }
+  .node b { font-size: 24px; }
+  .node span { font-size: 18px; color: rgba(244,246,251,0.72); line-height: 1.3; }
   .node.secret { border-color: #ffd38a; }
-  .link { text-align: center; font-size: 40px; color: #8fb4ff; }
-  .diagram.five { grid-template-columns: 1fr 70px 1fr 70px 1fr 70px 1fr; }
-  .lane { margin-top: 60px; display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; }
-  .lane-title { font-size: 22px; text-transform: uppercase; letter-spacing: 0.16em; color: #ffd38a; margin: 40px 0 14px; }
-  .note { margin-top: 36px; font-size: 22px; color: rgba(244,246,251,0.75); }
+  .link { text-align: center; font-size: 38px; color: #8fb4ff; }
+  .lane { margin-top: 22px; display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: center; }
+  .lane-title { font-size: 20px; text-transform: uppercase; letter-spacing: 0.16em; color: #ffd38a; margin: 34px 0 12px; }
 
   /* vpn */
-  .vpn { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 10px; }
-  .vpn .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 34px; }
-  .vpn .card h3 { font-size: 30px; margin: 0 0 14px; }
-  .vpn .card li { font-size: 23px; margin-bottom: 12px; color: rgba(244,246,251,0.85); }
-  .switch { width: 220px; height: 220px; border-radius: 50%; border: 10px solid #39d98a; display: grid; place-items: center; margin: 10px auto 20px; font-size: 32px; font-weight: 700; color: #39d98a; }
+  .vpn { display: grid; grid-template-columns: 1fr 1.15fr; gap: 50px; margin-top: 10px; }
+  .vpn .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 32px; }
+  .vpn .card h3 { font-size: 28px; margin: 0 0 12px; }
+  .vpn .card li { font-size: 21px; margin-bottom: 10px; color: rgba(244,246,251,0.86); }
+  .switch { width: 200px; height: 200px; border-radius: 50%; border: 10px solid #39d98a; display: grid; place-items: center; margin: 10px auto 18px; font-size: 30px; font-weight: 700; color: #39d98a; }
 
-  /* themes grid */
-  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  /* themes 3x3 grid */
+  #themes { padding: 34px 72px; }
+  #themes h1 { font-size: 38px; margin-bottom: 4px; }
+  #themes .sub { font-size: 19px; margin-bottom: 18px; }
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; max-width: 1120px; margin: 0 auto; }
   .themes figure { margin: 0; }
-  .themes img { width: 100%; border-radius: 12px; display: block; border: 1px solid rgba(255,255,255,0.15); }
-  .themes figcaption { font-size: 22px; margin-top: 8px; }
-  .themes figcaption span { color: rgba(244,246,251,0.6); font-size: 18px; margin-left: 8px; }
+  .themes img { width: 100%; border-radius: 8px; display: block; border: 1px solid rgba(255,255,255,0.18); }
+  .themes figcaption { font-size: 16px; margin-top: 5px; font-weight: 600; }
+  .themes figcaption span { color: rgba(244,246,251,0.65); font-size: 14px; font-weight: 400; margin-left: 6px; }
 </style>
 </head>
 <body>
 
 <section class="frame" id="flow">
-  <h1>One evening, eight small steps</h1>
-  <p class="sub">No coding needed for steps 1 to 6. Steps 7 and 8 are copy and paste.</p>
+  <h1>Two phases from box to custom living-room hub</h1>
+  <p class="sub">Phase 1 (steps 1 to 4) gives you a fast, clean everyday TV. Phase 2 (steps 5 to 9) makes it unmistakably yours.</p>
+  <div class="phase-row">
+    <div class="phase-pill">Phase 1: Fast, debloated everyday TV (about 35 min)</div>
+    <div class="phase-pill p2">Phase 2: Board, radio, webcams, themes &amp; screensavers</div>
+  </div>
   <div class="steps">
-    <div class="step"><div class="n">1</div><span class="time">5 min</span><h3>Buy the stick</h3><p>About $40 at Walmart. Plug it into the TV and power.</p></div>
-    <div class="step"><div class="n">2</div><span class="time">10 min</span><h3>Wi-Fi and account</h3><p>Join your network. Sign in with your phone, skip the extras.</p></div>
-    <div class="step"><div class="n">3</div><span class="time">15 min</span><h3>Only the apps you use</h3><p>Install a short list. Hide the rest.</p></div>
-    <div class="step"><div class="n">4</div><span class="time">10 min</span><h3>VPN</h3><p>Recommended. One app, one button.</p></div>
-    <div class="step"><div class="n">5</div><span class="time">15 min</span><h3>YouTube playlists</h3><p>Fireplace, rain, snow. Your own channels, built on your phone.</p></div>
-    <div class="step"><div class="n">6</div><span class="time">10 min</span><h3>Calm home screen</h3><p>A launcher with no ads, your favorites in one row.</p></div>
-    <div class="step"><div class="n">7</div><span class="time">30 min</span><h3>Your Home board</h3><p>Calendar, weather, places. Free on Cloudflare Pages.</p></div>
-    <div class="step"><div class="n">8</div><span class="time">15 min</span><h3>Screensaver and theme</h3><p>Snow in December, a fire in January, your name in the corner.</p></div>
+    <div class="step"><div class="n">1</div><span class="time">5 min</span><h3>Buy the stick</h3><p>onn 4K Stick, Plus or Pro at Walmart (or compatible Google TV).</p></div>
+    <div class="step"><div class="n">2</div><span class="time">10 min</span><h3>Wi-Fi &amp; speed</h3><p>5 GHz Wi-Fi, privacy off, optional 0.5x snappy animations.</p></div>
+    <div class="step"><div class="n">3</div><span class="time">15 min</span><h3>Everyday apps</h3><p>YouTube, Netflix, Hulu, Disney+, DIRECTV, Xfinity cast &amp; helpers.</p></div>
+    <div class="step"><div class="n">4</div><span class="time">10 min</span><h3>Calm home screen</h3><p>Projectivy favorites row, zero ads, clutter hidden yet reachable.</p></div>
+    <div class="step p2"><div class="n">5</div><span class="time">10 min</span><h3>VPN + split tunnel</h3><p>Encrypt TV traffic while bypassing Hulu, Disney+ &amp; DIRECTV.</p></div>
+    <div class="step p2"><div class="n">6</div><span class="time">15 min</span><h3>Channels &amp; radio</h3><p>YouTube fireplace playlists, live webcams, and live radio.</p></div>
+    <div class="step p2"><div class="n">7</div><span class="time">25 min</span><h3>Home board</h3><p>Cloudflare Pages: calendar, to-dos, agent note, weather &amp; radio.</p></div>
+    <div class="step p2"><div class="n">8-9</div><span class="time">25 min</span><h3>Themes &amp; saver</h3><p>Nine crisp seasonal themes plus DIY Aerial Views screensavers.</p></div>
   </div>
   <div class="tag">Illustration</div>
 </section>
 
 <section class="frame" id="wifi">
   <h1>Wi-Fi: pick the right network once</h1>
-  <p class="sub">Settings &rsaquo; Network &amp; Internet. Choose the 5 GHz name if you have one.</p>
+  <p class="sub">Settings &rsaquo; Network &amp; Internet. Choose the 5 GHz name on the same network as your phone.</p>
   <div class="tv"><div class="settings">
     <div class="left"><div class="crumb">Settings</div><div class="big">Network &amp; Internet</div>
-      <p style="font-size:22px;color:rgba(244,246,251,0.65);margin-top:30px;line-height:1.4">Wi-Fi is on.<br>Pick the network your phone uses, so casting just works.</p></div>
+      <p style="font-size:22px;color:rgba(244,246,251,0.65);margin-top:30px;line-height:1.4">Wi-Fi is on.<br>Use your main home network so phone casting (including Xfinity Stream) works smoothly.</p></div>
     <div class="right">
       <div class="item sel"><span>MapleHouse-5G</span><span class="r">Connected</span></div>
       <div class="item"><span>MapleHouse</span><span class="r">Saved</span></div>
@@ -144,31 +151,35 @@
 </section>
 
 <section class="frame" id="home">
-  <h1>A home screen with nothing to sell</h1>
-  <p class="sub">One row of what you use. The board and the fireplace sit right next to the streaming apps.</p>
+  <h1>A calm home screen with your everyday apps first</h1>
+  <p class="sub">One crisp favorites row with zero ads. Everything else is hidden out of sight, never deleted.</p>
   <div class="tv"><div class="home">
     <div class="clock">6:40</div>
     <div class="row-title">Favorites</div>
     <div class="tiles">
-      <div class="tile t1 focus">YouTube</div><div class="tile t5">Board</div><div class="tile t4">Fireplace</div>
-      <div class="tile t2">Movies</div><div class="tile t3">Music</div>
+      <div class="tile t1 focus">Home Board</div>
+      <div class="tile t2">YouTube</div>
+      <div class="tile t3">Netflix</div>
+      <div class="tile t4">Hulu</div>
+      <div class="tile t5">Disney+</div>
+      <div class="tile t6">DIRECTV</div>
     </div>
-    <div class="row-title">Inputs and settings</div>
-    <div class="tiles"><div class="tile t6">HDMI 2</div><div class="tile t2">VPN</div><div class="tile t2">Settings</div></div>
-    <div class="hidden-note">Hidden: 14 preinstalled apps you never open. Nothing deleted, just out of the way.</div>
+    <div class="row-title">Tools and inputs</div>
+    <div class="tiles"><div class="tile t7">VPN</div><div class="tile t8">HDMI 2</div><div class="tile t7">Settings</div></div>
+    <div class="hidden-note">Hidden: 14 preinstalled apps you never open (still reachable anytime under Show hidden).</div>
   </div></div>
   <div class="tag">Illustration, not a real app screenshot</div>
 </section>
 
 <section class="frame" id="playlist">
-  <h1>Playlists are free TV channels you program</h1>
-  <p class="sub">Build it on your phone once. Play it on the TV forever. Autoplay does the rest.</p>
+  <h1>Ambient channels, live webcams and live radio</h1>
+  <p class="sub">Build YouTube playlists on your phone once. Play them on the TV with zero extra apps installed.</p>
   <div class="phone">
     <div class="pt">Crackling fireplace</div><div class="ps">Playlist &middot; 6 videos &middot; Private</div>
     <div class="vid"><div class="thumb"></div><div class="vt">Birch logs, 10 hours<span>Sample video</span></div></div>
     <div class="vid"><div class="thumb" style="filter:hue-rotate(-10deg)"></div><div class="vt">Stone hearth, 4K<span>Sample video</span></div></div>
     <div class="vid"><div class="thumb" style="filter:saturate(1.4)"></div><div class="vt">Cabin fire, snow outside<span>Sample video</span></div></div>
-    <div class="vid"><div class="thumb" style="filter:brightness(0.8)"></div><div class="vt">Campfire by a lake<span>Sample video</span></div></div>
+    <div class="vid"><div class="thumb" style="filter:brightness(0.8)"></div><div class="vt">Harbor live cam<span>Sample live stream</span></div></div>
     <div class="save">Play all</div>
   </div>
   <div class="arrow">&rarr;</div>
@@ -179,8 +190,8 @@
 </section>
 
 <section class="frame" id="screensaver">
-  <h1>A screensaver that knows what time it is</h1>
-  <p class="sub">Slow landscapes or your own photos, with a clock and a note from the family.</p>
+  <h1>Make your own screensaver</h1>
+  <p class="sub">4K aerials or your own photos and videos, with a crisp clock and live notes from your household.</p>
   <div class="tv"><div class="aerial"></div><div class="hills"></div>
     <div class="ss-msg">Pizza is here!</div>
     <div class="ss-clock">6:40<span>Saturday, December 12</span></div>
@@ -189,56 +200,58 @@
 </section>
 
 <section class="frame" id="cloudflare">
-  <h1>How your calendar reaches the TV</h1>
-  <p class="sub">The secret calendar address stays on Cloudflare. The TV only ever sees the next few events.</p>
-  <div class="diagram five">
-    <div class="node secret"><div class="ic">&#128197;</div><b>Your calendar</b><span>Its secret iCal address</span></div>
+  <h1>Simple, privacy-safe hosting on Cloudflare Pages</h1>
+  <p class="sub">Secrets stay in Cloudflare. Your TV only sees upcoming events, to-dos, agent notes, weather and radio.</p>
+  <div class="diagram">
+    <div class="node secret"><div class="ic">&#128197;</div><b>Calendar &amp; Feed</b><span>Secret iCal URL &amp; optional agent JSON</span></div>
     <div class="link">&rarr;</div>
-    <div class="node secret"><div class="ic">&#128274;</div><b>Cloudflare secret</b><span>CALENDAR_ICS_URL, never in the repo</span></div>
+    <div class="node secret"><div class="ic">&#128274;</div><b>Cloudflare Secrets</b><span>CALENDAR_ICS_URL &amp; BOARD_FEED_URL</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#9881;</div><b>/api/calendar</b><span>Reads it, keeps the next 7 days</span></div>
+    <div class="node"><div class="ic">&#9881;</div><b>Pages Functions</b><span>/api/calendar &amp; /api/feed</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#128250;</div><b>Board on the TV</b><span>Shows titles, or just "Busy"</span></div>
+    <div class="node"><div class="ic">&#128250;</div><b>Board on TV Bro</b><span>Events, to-dos, agent note &amp; radio</span></div>
   </div>
-  <div class="lane-title">And everything else</div>
+  <div class="lane-title">Zero-code editing and live extras</div>
   <div class="lane">
-    <div class="node"><div class="ic">&#9998;</div><b>config.json</b><span>Name, places, themes, countdowns</span></div>
+    <div class="node"><div class="ic">&#9998;</div><b>Setup Helper &amp; config.json</b><span>Edit on your phone or via AI agent</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#127760;</div><b>GitHub, then Cloudflare Pages</b><span>Edit, save, live in about a minute</span></div>
+    <div class="node"><div class="ic">&#127760;</div><b>GitHub + Cloudflare Pages</b><span>Auto-publishes in about a minute</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#9925;</div><b>Weather</b><span>Open-Meteo, free, no key</span></div>
+    <div class="node"><div class="ic">&#127925;</div><b>Weather, Radio &amp; Cams</b><span>Open-Meteo + direct HTTPS streams</span></div>
   </div>
   <div class="tag">Diagram</div>
 </section>
 
 <section class="frame" id="vpn">
-  <h1>A VPN on the TV: recommended</h1>
-  <p class="sub">It hides what you watch from the network you are on. Install it, sign in with your phone, connect.</p>
+  <h1>VPN with split tunneling</h1>
+  <p class="sub">Protect your TV traffic while letting home-IP streaming and cable apps work without friction.</p>
   <div class="vpn">
     <div class="card" style="text-align:center"><div class="switch">ON</div>
-      <div style="font-size:26px">Connected &middot; nearest server</div>
-      <div style="font-size:20px;color:rgba(244,246,251,0.6);margin-top:8px">Start on boot: on</div></div>
-    <div class="card"><h3>Good reasons</h3><ul>
-      <li>Hotel, dorm or coffee shop Wi-Fi</li>
-      <li>Your internet provider sees less</li>
-      <li>One account covers phone, laptop and TV</li></ul>
-      <h3 style="margin-top:26px">Know before you go</h3><ul>
-      <li>Some apps block VPN servers. Pause it for those.</li>
-      <li>Follow each service's terms.</li></ul></div>
+      <div style="font-size:25px">Connected &middot; nearest server</div>
+      <div style="font-size:19px;color:rgba(244,246,251,0.65);margin-top:8px">Start on boot: on &middot; Allow LAN: on</div></div>
+    <div class="card"><h3>Protected by VPN</h3><ul>
+      <li>YouTube, TV Bro (Home Board), live radio</li>
+      <li>Hotel, rental and travel Wi-Fi</li></ul>
+      <h3 style="margin-top:24px">Bypass in split tunneling</h3><ul>
+      <li>Hulu &amp; Disney+ (avoids home-network errors)</li>
+      <li>DIRECTV &amp; Xfinity casting (keeps in-home access)</li></ul></div>
   </div>
   <div class="tag">Illustration, not a real app screenshot</div>
 </section>
 
 <section class="frame" id="themes">
-  <h1>Six themes, picked by the calendar</h1>
-  <p class="sub">Set "theme": "auto" and the board dresses for the season on its own.</p>
+  <h1>Nine crisp, lag-free themes</h1>
+  <p class="sub">Single half-res canvas at 30 fps under 90 particles. Set "theme": "auto" to follow the seasons.</p>
   <div class="themes">
-    <figure><img src="../docs/images/board-quiet.png" alt=""><figcaption>Quiet<span>default</span></figcaption></figure>
-    <figure><img src="../docs/images/board-snow.png" alt=""><figcaption>Snow<span>falling snow</span></figcaption></figure>
-    <figure><img src="../docs/images/board-ember.png" alt=""><figcaption>Ember<span>a fire's glow and sparks</span></figcaption></figure>
+    <figure><img src="../docs/images/board-quiet.png" alt=""><figcaption>Quiet<span>default stars</span></figcaption></figure>
+    <figure><img src="../docs/images/board-snow.png" alt=""><figcaption>Snow<span>winter snowfall</span></figcaption></figure>
+    <figure><img src="../docs/images/board-ember.png" alt=""><figcaption>Ember<span>fire glow</span></figcaption></figure>
+    <figure><img src="../docs/images/board-aurora.png" alt=""><figcaption>Aurora<span>northern lights</span></figcaption></figure>
+    <figure><img src="../docs/images/board-beach.png" alt=""><figcaption>Beach<span>sunset waves</span></figcaption></figure>
+    <figure><img src="../docs/images/board-vinyl.png" alt=""><figcaption>Vinyl<span>hi-fi lounge</span></figcaption></figure>
+    <figure><img src="../docs/images/board-arcade.png" alt=""><figcaption>Arcade<span>synthwave grid</span></figcaption></figure>
+    <figure><img src="../docs/images/board-tape.png" alt=""><figcaption>Tape<span>1985 VHS</span></figcaption></figure>
     <figure><img src="../docs/images/board-terminal.png" alt=""><figcaption>Terminal<span>green phosphor</span></figcaption></figure>
-    <figure><img src="../docs/images/board-tape.png" alt=""><figcaption>Tape<span>a 1985 VHS</span></figcaption></figure>
-    <figure><img src="../docs/images/board-beach.png" alt=""><figcaption>Beach<span>sunset and waves</span></figcaption></figure>
   </div>
   <div class="tag">Sample data</div>
 </section>

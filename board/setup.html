@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Couch Kit Setup Helper</title>
+  <style>
+    :root {
+      --bg: #0f1420;
+      --panel: #182032;
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f4f6fb;
+      --dim: rgba(244, 246, 251, 0.72);
+      --accent: #8fb4ff;
+      --accent2: #ffd38a;
+      --bad: #ff8c8c;
+      --font: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #1b2438, var(--bg) 65%);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+    }
+    main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { margin-block-end: 2rem; }
+    h1 { margin: 0 0 0.4rem; font-size: 2rem; line-height: 1.15; }
+    .lead { margin: 0; color: var(--dim); }
+    .nav-back { display: inline-block; margin-block-end: 1rem; color: var(--accent); text-decoration: none; }
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 1.25rem;
+      margin: 0 0 1.4rem;
+    }
+    legend {
+      padding: 0 0.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-block-end: 1.15rem;
+    }
+    .field:last-child { margin-block-end: 0; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+    label { font-weight: 600; font-size: 0.98rem; }
+    .hint { font-size: 0.88rem; color: var(--dim); }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text);
+      background: rgba(8, 12, 22, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      min-height: 48px;
+    }
+    textarea { min-height: 6.5rem; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.94rem; }
+    input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: var(--bad); }
+    :is(input, select, textarea, button, a):focus-visible {
+      outline: 3px solid var(--accent2);
+      outline-offset: 2px;
+    }
+    .radio-group { display: flex; flex-wrap: wrap; gap: 1rem; padding-block: 0.3rem; }
+    .radio-item { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; cursor: pointer; }
+    .radio-item input { width: 1.2rem; height: 1.2rem; min-height: auto; accent-color: var(--accent); margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; margin-block: 1.25rem; }
+    button {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      font-weight: 700;
+      min-height: 48px;
+      padding: 0.7rem 1.35rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #0c1220; }
+    .btn-secondary { background: transparent; color: var(--text); border-color: rgba(255, 255, 255, 0.28); }
+    .status { font-size: 0.95rem; color: var(--accent2); min-height: 1.4rem; }
+    pre {
+      margin: 0;
+      padding: 1rem;
+      background: rgba(6, 10, 18, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .note-box {
+      border-inline-start: 4px solid var(--accent2);
+      background: rgba(255, 211, 138, 0.08);
+      padding: 0.85rem 1rem;
+      border-radius: 0 10px 10px 0;
+      margin-block-end: 1.5rem;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html" class="nav-back">&larr; Back to Home board</a>
+    <header>
+      <h1>Board Setup Helper</h1>
+      <p class="lead">Fill in your house details below to generate a valid <code>board/config.json</code>. Everything stays in your browser; nothing is uploaded.</p>
+    </header>
+
+    <div class="note-box">
+      <strong>Privacy reminder:</strong> Never put a secret calendar address or <code>BOARD_KEY</code> here. Those go only in Cloudflare Pages under <strong>Settings &rsaquo; Variables and Secrets</strong>.
+    </div>
+
+    <form id="setup-form" novalidate>
+      <fieldset>
+        <legend>House &amp; look</legend>
+        <div class="row">
+          <div class="field">
+            <label for="brand-name">House name <span aria-hidden="true">*</span></label>
+            <input id="brand-name" name="brandName" type="text" required value="Maple House" enterkeyhint="next">
+          </div>
+          <div class="field">
+            <label for="brand-mark">Monogram (2 to 3 letters)</label>
+            <input id="brand-mark" name="brandMark" type="text" maxlength="3" value="MH" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="theme">Theme</label>
+            <select id="theme" name="theme">
+              <option value="auto" selected>Auto (changes with the seasons)</option>
+              <option value="quiet">Quiet (deep blue stars)</option>
+              <option value="snow">Snow (winter)</option>
+              <option value="ember">Ember (warm fire glow)</option>
+              <option value="aurora">Aurora (northern lights)</option>
+              <option value="beach">Beach (summer sunset)</option>
+              <option value="vinyl">Vinyl (warm hi-fi lounge)</option>
+              <option value="arcade">Arcade (synthwave horizon)</option>
+              <option value="tape">Tape (1985 VHS)</option>
+              <option value="terminal">Terminal (green phosphor)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Units</label>
+            <div class="radio-group">
+              <label class="radio-item"><input type="radio" name="units" value="fahrenheit" checked> Fahrenheit (&deg;F)</label>
+              <label class="radio-item"><input type="radio" name="units" value="celsius"> Celsius (&deg;C)</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Clock</label>
+            <div class="radio-group">
+              <label class="radio-item"><input type="radio" name="clock" value="12h" checked> 12-hour</label>
+              <label class="radio-item"><input type="radio" name="clock" value="24h"> 24-hour</label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Home weather location</legend>
+        <div class="row">
+          <div class="field">
+            <label for="home-name">City name <span aria-hidden="true">*</span></label>
+            <input id="home-name" name="homeName" type="text" required value="Duluth" enterkeyhint="next">
+          </div>
+          <div class="field">
+            <label for="home-tz">Time zone <span aria-hidden="true">*</span></label>
+            <input id="home-tz" name="homeTz" type="text" required value="America/Chicago" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="tz-help" enterkeyhint="next">
+            <span id="tz-help" class="hint">Examples: America/New_York, America/Chicago, America/Denver, America/Los_Angeles</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="home-lat">Latitude <span aria-hidden="true">*</span></label>
+            <input id="home-lat" name="homeLat" type="text" inputmode="decimal" required value="46.7867" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          </div>
+          <div class="field">
+            <label for="home-lon">Longitude <span aria-hidden="true">*</span></label>
+            <input id="home-lon" name="homeLon" type="text" inputmode="decimal" required value="-92.1005" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          </div>
+        </div>
+        <span class="hint">Tip: right-click your city on Google Maps and click the top line to copy latitude and longitude.</span>
+      </fieldset>
+
+      <fieldset>
+        <legend>To-dos &amp; Agent note</legend>
+        <div class="field">
+          <label for="todos-input">To-do list (one per line)</label>
+          <textarea id="todos-input" name="todos" aria-describedby="todos-help">Pick up pizza dough for Friday | Home
+Replace living room remote batteries | TV</textarea>
+          <span id="todos-help" class="hint">Optional tag after a pipe: Task text | Tag. Start a line with [x] to mark it done.</span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="agent-name">Agent badge name</label>
+            <input id="agent-name" name="agentName" type="text" value="House Agent" enterkeyhint="next">
+          </div>
+          <div class="field">
+            <label for="agent-note">Agent note (shown under To-dos)</label>
+            <input id="agent-note" name="agentNote" type="text" value="Snow starts around 11 PM. Fireplace playlist is ready." enterkeyhint="next">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Countdowns, Live Radio &amp; Webcams</legend>
+        <div class="field">
+          <label for="countdowns-input">Countdowns (one per line: Label | YYYY-MM-DD)</label>
+          <textarea id="countdowns-input" name="countdowns">Spring break | 2027-03-15
+Lake cabin | 2027-07-02</textarea>
+        </div>
+        <div class="field">
+          <label for="radio-input">Live radio streams (one per line: Name | Genre | https://stream-url)</label>
+          <textarea id="radio-input" name="radio" autocorrect="off" autocapitalize="none" spellcheck="false">Groove Salad | Ambient | https://ice1.somafm.com/groovesalad-128-mp3
+Drone Zone | Calm | https://ice1.somafm.com/dronezone-128-mp3
+Lush | Lounge | https://ice1.somafm.com/lush-128-mp3</textarea>
+        </div>
+        <div class="field">
+          <label for="webcams-input">Live webcams (one per line: Name | Place | https://url)</label>
+          <textarea id="webcams-input" name="webcams" autocorrect="off" autocapitalize="none" spellcheck="false">Harbor Live Cam | Lake Superior | https://www.youtube.com/results?search_query=duluth+harbor+live+cam
+Tokyo Crossing | Shibuya | https://www.youtube.com/results?search_query=shibuya+crossing+live+cam</textarea>
+        </div>
+        <div class="field">
+          <label for="playlists-input">YouTube playlist names (one per line: Name | icon)</label>
+          <textarea id="playlists-input" name="playlists" aria-describedby="pl-help">Crackling fireplace | fire
+Rain on the window | rain
+Snowy cabin | snow</textarea>
+          <span id="pl-help" class="hint">Icons: fire, rain, snow, water, music, cam, radio.</span>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Generate config.json</button>
+        <button type="button" id="copy-btn" class="btn-secondary">Copy JSON</button>
+        <button type="button" id="download-btn" class="btn-secondary">Download config.json</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <section aria-labelledby="out-heading">
+      <h2 id="out-heading">Your board/config.json</h2>
+      <p class="hint">Paste this into <code>board/config.json</code> in your GitHub fork and press Commit. Cloudflare Pages publishes it in about a minute.</p>
+      <pre id="output"></pre>
+    </section>
+  </main>
+  <script type="module" src="setup.js"></script>
+</body>
+</html>

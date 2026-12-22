@@ -1,5 +1,5 @@
 {
-  "_readme": "Everything on your board lives in this file. Every value here is made-up sample data: change it to yours. See docs/07-home-board.md.",
+  "_readme": "Everything on your board lives in this file. Every value here is made-up sample data: change it to yours or generate it with board/setup.html. See docs/07-home-board.md.",
 
   "brand": {
     "name": "Maple House",
@@ -21,6 +21,7 @@
   "seasons": [
     { "from": "12-01", "to": "12-31", "theme": "snow" },
     { "from": "01-01", "to": "02-28", "theme": "ember" },
+    { "from": "03-01", "to": "04-30", "theme": "aurora" },
     { "from": "06-01", "to": "08-31", "theme": "beach" },
     { "from": "10-20", "to": "10-31", "theme": "tape" }
   ],
@@ -35,6 +36,30 @@
   "countdowns": [
     { "label": "Spring break", "date": "2027-03-15" },
     { "label": "Lake cabin", "date": "2027-07-02" }
+  ],
+
+  "todos": [
+    { "text": "Pick up pizza dough for Friday", "done": false, "tag": "Home" },
+    { "text": "Replace living room remote batteries", "done": false, "tag": "TV" },
+    { "text": "Send winter photos to Grandma", "done": true, "tag": "Family" }
+  ],
+
+  "agent": {
+    "enabled": true,
+    "name": "House Agent",
+    "note": "Snow starts around 11 PM. Fireplace playlist and Groove Salad radio are ready.",
+    "updated": "Updated via config.json"
+  },
+
+  "radio": [
+    { "name": "Groove Salad", "genre": "Ambient", "url": "https://ice1.somafm.com/groovesalad-128-mp3" },
+    { "name": "Drone Zone", "genre": "Calm", "url": "https://ice1.somafm.com/dronezone-128-mp3" },
+    { "name": "Lush", "genre": "Lounge", "url": "https://ice1.somafm.com/lush-128-mp3" }
+  ],
+
+  "webcams": [
+    { "name": "Harbor Live Cam", "place": "Lake Superior", "url": "https://www.youtube.com/results?search_query=duluth+harbor+live+cam" },
+    { "name": "Tokyo Crossing", "place": "Shibuya", "url": "https://www.youtube.com/results?search_query=shibuya+crossing+live+cam" }
   ],
 
   "playlists": [

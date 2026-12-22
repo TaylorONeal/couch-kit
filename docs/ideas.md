@@ -1,56 +1,57 @@
-# The ideas
+# The ideas, credits and inspiration
 
-The steps are in the numbered pages. This page is the why: the small ideas that make a cheap stick feel like it was made for your house. Steal any of them.
+The numbered pages walk you through setup step by step. This page explains the design principles behind Couch Kit and credits the open-source projects, directories, and creators whose work inspired this ecosystem.
 
-## 1. A TV should not sell to you in your own living room
+## Design principles
 
-The stock home screen is an ad surface. The first and biggest upgrade is subtraction: one row of what you use, nothing that autoplays, nothing "for you". Everything else here builds on a quiet screen.
+### 1. Crisp as an Apple TV, built for your actual house
+Stock streaming sticks feel slow and pushy because their home screen is an ad billboard. Stripping away sponsored rows, tuning animation speeds, and leaving one focused row of everyday apps (YouTube, Netflix, Hulu, Disney+, DIRECTV or Xfinity casting) gets you Apple TV crispness for about $40, while adding personality and customization Apple TV does not allow.
 
-## 2. Playlists are channels
+### 2. Hide clutter without breaking anything
+Every preinstalled app you never open stays hidden out of sight in Projectivy (still reachable whenever you need it). Every system tweak (`pm disable-user`, screensaver component, animation scale) is reversible in one command. Nothing here roots, flashes, or deletes system partitions.
 
-A YouTube playlist is the cheapest TV channel ever made. It costs nothing, plays for hours, needs no app, and anyone in the house can program it from their phone. A fireplace in winter, rain for sleep, a reef for the kids, a live cam of a harbor on the other side of the world. One press each. When the season changes, the channel changes with a few taps, and the TV never needs an update.
+### 3. Playlists, webcams and radio beat single-purpose apps
+A YouTube playlist is a free 4K fireplace or snowy cabin channel with zero storage footprint. Live webcams turn your TV into a window onto a harbor or city across the world. Direct HTTPS internet radio streams play right from your Home board without loading another heavy app.
 
-## 3. Let the calendar dress the house
+### 4. One simple Cloudflare Pages board for your whole household
+Your calendar, to-dos, agent notes, plain-English weather, countdowns, live radio, and places live on one lightweight static web page hosted free on Cloudflare Pages. No database to maintain, no third-party account with us, and every secret (`CALENDAR_ICS_URL`, `BOARD_FEED_URL`, `BOARD_KEY`) stays on Cloudflare and never reaches the TV.
 
-People decorate for seasons. Screens can too. Snow in December, a fire's glow in January, a sunset in July, a VHS tape for Halloween week. Set the dates once and the board changes on its own, a small surprise on the first of the month.
+### 5. Fun themes with a strict GPU budget
+A $40 stick has a modest graphics chip. All nine themes (`quiet`, `snow`, `ember`, `aurora`, `beach`, `vinyl`, `arcade`, `tape`, `terminal`) run on a single half-resolution canvas capped at 30 fps and under 90 particles, with opaque cards (`0.90+`) and zero CSS blur filters. You get snow in December, aurora in spring, vinyl grooves on music night, and arcade lines on game night with zero lag.
 
-## 4. Weather in sentences
+### 6. Gentle on the screen
+Subtle pixel drift shifts the board a few pixels every minute to reduce static burn-in risk, and a **Pause sky** button plus automatic reduced-motion support let anyone freeze animations instantly.
 
-Nobody wants to read a grid of numbers from the couch. "Snow likely around 11 PM. Down to 22°, so bundle up" is what a person would say. The board reads the next 12 hours and says the one thing that matters, with a picture of the hours underneath for anyone who wants detail.
+---
 
-## 5. Places, not just a forecast
+## Open-source projects and GitHub repos
 
-The time and weather where your people are, next to a short note: "Grandma's", "Someday trip", "Northern lights?". It is a weather widget that is really about who you are thinking of.
+Couch Kit builds on or recommends these open-source apps and community tools. No third-party code was copied into this repository; please visit and star these projects directly:
 
-## 6. The house has a name
+### TV apps used in Couch Kit
+- **[Projectivy Launcher](https://github.com/spocky/miproja1)** ([Play Store](https://play.google.com/store/apps/details?id=com.spocky.projengmenu)): fast, ad-free custom launcher for Android TV and Google TV by Spocky.
+- **[Aerial Views](https://github.com/theothernt/AerialViews)** (GPL-3.0): open-source Android TV screensaver with 4K landscapes, local/USB/SMB/Plex/Jellyfin/Immich media support, overlays, and local message notifications by Neil Turner.
+- **[TV Bro](https://github.com/truefedex/tv-bro)**: open-source web browser designed for TV remotes, used to run your Home board and live radio streams.
 
-A small monogram and a household name in the corner, the way a good hotel lobby screen signs itself. Never a slogan, never a headline. It makes the screen feel owned.
+### Community debloat and Android TV tooling on GitHub
+- **[Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)**: cross-platform non-root ADB debloating tool and community package database.
+- **[Android TV Debloat Toolkit](https://github.com/seun-novodev/android-tv-debloat-toolkit)**: cross-platform ADB wireless pairing and debloat helper for Google TV and Android TV.
+- **[awesome-tv-debloat](https://github.com/eurafaeldecarvalho/awesome-tv-debloat)**: curated community index of smart TV ad removal, launchers, and Android TV tips.
+- **[cleanyourtv](https://github.com/Gathin23/cleanyourtv)** and **[tv-debloat](https://github.com/AryamanSi17/tv-debloat)**: community Wi-Fi ADB debloating guides and agent-friendly workflows for Android TV and Google TV.
+- **[LocalSend](https://github.com/localsend/localsend)**: open-source local file transfer tool handy for sending custom wallpapers or screensaver media from your phone to a TV over Wi-Fi.
 
-## 7. Countdowns make waiting fun
+### Free open data and radio directories
+- **[Open-Meteo](https://open-meteo.com)** (CC BY 4.0): free, privacy-respecting weather API with no API key required (credited in the Home board footer).
+- **[Radio Browser](https://www.radio-browser.info)**: community-maintained open directory of internet radio streams worldwide.
+- **[SomaFM](https://somafm.com)**: listener-supported, commercial-free internet radio stations used as sample streams in `board/config.json`.
 
-"93 days to Spring break." Two at a time, the nearest first, and they disappear on their own once the day passes.
+## YouTube creators and community guides
 
-## 8. Keep the secret on the server
+These creators and communities have published great walkthroughs on debloating onn 4K devices, configuring Projectivy Launcher, and taming Google TV remotes:
 
-Calendar feeds have secret addresses that work like passwords. The board never holds one: a tiny function on Cloudflare reads the calendar and passes the TV only the next few events, or just "Busy". The rule generalizes: a TV in a shared room should never hold a secret.
+- **[Lon.TV](https://www.youtube.com/@LonSeidman)**: hands-on reviews of Walmart's onn 4K devices and clear, no-root Projectivy Launcher walkthroughs.
+- **[TechDoctorUK](https://www.youtube.com/@TechDoctorUK)**: deep-dive tutorials on onn and Android TV launchers, ADB tips, and remote setup.
+- **[TROYPOINT](https://troypoint.com/projectivy-launcher/)**: detailed written and video setup guides for Projectivy Launcher and Android TV optimization.
+- **[r/AndroidTV](https://www.reddit.com/r/AndroidTV/)** and **[r/Projectivy_Launcher](https://www.reddit.com/r/Projectivy_Launcher/)**: active communities documenting Google TV update quirks (such as Home-button override fixes and app compatibility notes).
 
-## 9. Cheap to draw
-
-A $40 stick has a small graphics chip. Every theme here is budgeted: under 100 moving dots, 30 frames a second, half resolution, and a still frame for anyone who prefers less motion. Snow falls behind the cards, never across the words. A calm screen is a fast screen.
-
-## 10. Gentle on the screen
-
-The board drifts a few pixels every minute, so nothing sits in one place for hours on a TV that can burn in.
-
-## 11. Reversible by default
-
-Every step can be undone: disabled apps can be enabled, the launcher swap has an undo line, the screensaver has a revert command, the board is a page you can close. Nothing here roots, flashes or deletes.
-
-## Credits
-
-The ideas above were shaped by reading about these projects. No code was copied from them.
-
-- [Projectivy Launcher](https://play.google.com/store/apps/details?id=com.spocky.projengmenu): an ad-free launcher for Android TV.
-- [Aerial Views](https://github.com/theothernt/AerialViews): an open source screensaver for Android TV (GPL-3.0).
-- [TV Bro](https://github.com/truefedex/tv-bro): an open source browser for TV remotes.
-- [Open-Meteo](https://open-meteo.com): free weather data, no key needed (CC BY 4.0, credited on the board).
+Have another great open-source TV repo, video, or resource that helped your setup? Pull requests to add it here are welcome.

@@ -1,35 +1,49 @@
-# 3. Only the apps you use
+# 3. Your everyday apps and known quirks
 
 **Time:** 15 minutes.
 
-The stick has 2 GB of memory. Every app you install wants some of it, and some run in the background. A short list keeps it fast. Install what your household actually opens in a normal week, and nothing "just in case".
+A cheap stick feels fast when it only runs what your house actually watches. Start with the everyday apps most U.S. households use, add the three small Couch Kit helpers, and hide everything else in [step 4](04-home-screen.md).
 
-## How to install
+## How to install fast
 
-- **On the TV:** Apps tab (or the search) › type the name › **Install**.
-- **From your phone:** open the app's page in the Play Store, tap the arrow next to **Install**, and pick the stick. It installs while you make tea.
+- **From your phone (easiest):** open the Google Play Store on your phone, find the app, tap the small arrow next to **Install**, and select your onn stick.
+- **On the TV:** open the **Apps** tab › search by name › **Install**.
 
-## The short list for this guide
+## Part A: Everyday streaming and live TV apps
 
-| App | What it does here | Cost | Get it |
+Install only the ones you actually subscribe to or watch every week:
+
+| App | Status on Google TV | What to know up front |
+|---|---|---|
+| **YouTube** | Built in (`com.google.android.youtube.tv`) | Powers your free ambient channels and live cams in [step 6](06-channels-radio-webcams.md). Sign in with the same Google account you use on your phone. |
+| **Netflix** | Play Store (`com.netflix.ninja`) | **Known quirk:** pressing **Back** inside Netflix does not exit straight to your custom home screen. Press **Home** instead, or press **Back** until the left sidebar opens › **Get Help** › **Exit Netflix**. See [Troubleshooting](10-troubleshooting.md#netflix) for the remote button quirk too. |
+| **Hulu** | Play Store (`com.hulu.livingroomplus`) | Enforces a **Home network** check (especially for Hulu + Live TV, limited to 4 changes per year) and blocks most VPN servers. Exclude Hulu in VPN split tunneling ([step 5](05-vpn.md)). |
+| **Disney+** | Play Store (`com.disney.disneyplus`) | Shares household network checks with Hulu and blocks many VPN servers. Exclude Disney+ in VPN split tunneling ([step 5](05-vpn.md)). |
+| **DIRECTV** | Play Store (`com.att.tv`) | Works for both DIRECTV satellite and DIRECTV Stream logins. It is memory-heavy on 2 GB sticks, so debloating ([step 4](04-home-screen.md)) makes a big difference. Pause or split-tunnel your VPN so you keep unlimited in-home streams instead of hitting the 2-TV out-of-home cap. |
+| **Comcast / Xfinity Stream** | **No native Google TV app** (use built-in Chromecast) | Comcast still does not publish a native Xfinity Stream app in the Google TV Play Store. Instead, open the **Xfinity Stream** app on your phone (iPhone or Android) on the same home Wi-Fi and tap the **Cast** icon to send live cable channels straight to the onn stick. Pause your VPN on the stick so Xfinity sees your home network for full channel access. |
+
+Have another service you truly open weekly (Prime Video, Max, Apple TV, Peacock, Plex, Jellyfin, Spotify)? Add it here, and stop there.
+
+## Part B: The three Couch Kit helper apps
+
+All three are on the Google Play Store. No sideloading required.
+
+| App | What it does | Cost | Play Store ID |
 |---|---|---|---|
-| **YouTube** | Your channels: fireplace, rain, cams ([step 5](05-youtube-playlists.md)) | Free, ads unless Premium | Built in |
-| **Projectivy Launcher** | A calm home screen with no ads ([step 6](06-home-screen.md)) | Free, optional paid extras | Play Store, `com.spocky.projengmenu` |
-| **TV Bro** | A browser made for remotes, to show your Home board ([step 7](07-home-board.md)) | Free, open source | Play Store, `com.phlox.tvwebbrowser` |
-| **Aerial Views** | A screensaver with slow landscapes, your photos and a clock ([step 9](09-screensavers.md)) | Free, open source | Play Store, `com.neilturner.aerialviews` |
-| **A VPN app** | Privacy on any network ([step 4](04-vpn.md)) | Free plan or paid | Play Store |
-
-Then add your streaming services, and stop there. If something on the list does not earn its place in a month, uninstall it.
+| **Projectivy Launcher** | Clean, ad-free home screen where you hide clutter without deleting anything ([step 4](04-home-screen.md)) | Free (optional paid extras) | `com.spocky.projengmenu` |
+| **TV Bro** | Open-source browser made for TV remotes, used to open your Home board and live radio ([step 7](07-home-board.md)) | Free, open source | `com.phlox.tvwebbrowser` |
+| **Aerial Views** | Open-source screensaver with 4K landscapes, your own photos/videos, clock and family notes ([step 9](09-screensavers.md)) | Free, open source | `com.neilturner.aerialviews` |
 
 ## What not to install
 
-- **"Cleaner", "booster" and "RAM saver" apps.** They make things slower, not faster.
-- **Apps from outside the Play Store** unless you know exactly where the file came from. Everything in this guide is on the Play Store.
-- **Several launchers at once.** Pick one in step 6.
+- **"RAM cleaner", "booster", or "antivirus" apps.** They waste background memory and slow the stick down.
+- **Random APKs from outside the Play Store** unless you trust the source and know why you need it.
+- **Multiple launchers or multiple button mappers at once.** They fight over Accessibility permissions and make the Home button unreliable.
 
 ## Done when
 
-- [ ] Your streaming apps, YouTube, a launcher, TV Bro, Aerial Views and a VPN are installed.
-- [ ] Nothing else you would not open this week.
+- [ ] Your everyday streaming and live TV apps (from YouTube, Netflix, Hulu, Disney+, DIRECTV) are installed and signed in.
+- [ ] If you use Comcast / Xfinity, you tested casting a channel from the Xfinity Stream phone app to the stick.
+- [ ] Projectivy Launcher, TV Bro, and Aerial Views are installed.
 
-Next: [4. VPN](04-vpn.md)
+Next: [4. A calm home screen and hiding clutter](04-home-screen.md)

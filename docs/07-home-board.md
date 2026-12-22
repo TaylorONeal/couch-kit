@@ -1,63 +1,44 @@
-# 7. Your Home board
+# 7. Your Home board (Cloudflare Pages, calendar, to-dos and agents)
 
-**Time:** 30 minutes, once. After that, changes are an edit on your phone.
+**Time:** 25 minutes once. After that, updates take seconds from your phone or AI agent.
 
 ![The Home board in the Quiet theme, with sample data](images/board-quiet.png)
 
-The board is one web page made for a TV across the room. It shows:
+The Home board is a lightweight static web page hosted free on **Cloudflare Pages**. There is no database to manage, no third-party account with us, and no lag on a 2 GB stick.
 
-- **The time and date**, big, with a greeting that changes through the day.
-- **Coming up:** your next five calendar events.
-- **Weather in sentences** for home, with the next 12 hours drawn as rain bars and temperature dots.
-- **Places:** up to four cities you care about, with their local time, weather and a note.
-- **Countdowns:** "93 days to Spring break".
-- **Tonight on the TV:** your playlist names from [step 5](05-youtube-playlists.md).
-- **Your house name and monogram** in the corner, and a **theme** that follows the season ([step 8](08-themes-and-branding.md)).
+It brings everything that belongs on a living-room screen into one calm view:
 
-You host it yourself, for free, on **Cloudflare Pages**. Nobody else has your calendar, and there is no account with us, because there is no us.
+- **Clock, date, and greeting** sized to read across the room.
+- **Coming up:** your next calendar events, fetched privately on Cloudflare.
+- **To-dos & Agent brief:** your household checklist plus a short status note your AI agent can update.
+- **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com).
+- **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
+- **On the TV:** one-press **Live radio** audio buttons, clickable **Live webcams**, and your **YouTube channel** names.
+- **Places:** local time and weather for up to four cities where your family or friends live.
+- **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
 
-## How it fits together
+## How it works (simple and privacy-safe)
 
 ![How the calendar and settings reach the TV](images/cloudflare.png)
 
-- Your settings live in one file, `board/config.json`, in your own copy of this repo on GitHub.
-- Cloudflare Pages publishes the board every time that file changes. It takes about a minute.
-- Your calendar's **secret address** is stored as a Cloudflare secret. A small function on Cloudflare reads the calendar and hands the TV only the next few events. The address never sits in a file and never reaches the TV.
-- Weather comes straight from [Open-Meteo](https://open-meteo.com), which is free and needs no key.
+- Your settings live in one plain file: `board/config.json` in your own GitHub copy of this repo.
+- **Cloudflare Pages** automatically publishes the board about a minute after every edit.
+- Your calendar's **secret iCal address** stays in a Cloudflare secret (`CALENDAR_ICS_URL`). The tiny function in `functions/api/calendar.js` reads it on Cloudflare and sends only the next few upcoming events to the TV. The secret address never sits in a file and never reaches the TV.
+- Optional: if you want an AI agent or phone shortcut to push live **To-dos** and **Agent notes** without committing to GitHub, store a private JSON URL in Cloudflare's `BOARD_FEED_URL` secret (`functions/api/feed.js`).
 
-## Step A: your own copy (5 minutes)
+## Step A: make your own copy on GitHub (3 minutes)
 
-1. Sign in to GitHub (a free account is fine).
-2. On this repo's page, press **Fork** (top right) › **Create fork**. You now have your own copy.
-3. Want your copy private? A fork of a public repo stays public, so instead use GitHub's **Import repository** ([github.com/new/import](https://github.com/new/import)): paste this repo's address and choose **Private**. Cloudflare publishes private repos just as well. Your settings file holds no secrets either way.
+1. Sign in to GitHub (free account).
+2. Click **Fork** (top right) › **Create fork**.
+3. Want your copy **private**? Forks of public repos stay public, so use GitHub's [Import repository](https://github.com/new/import) instead: paste this repo's URL and pick **Private**. Cloudflare Pages deploys private GitHub repos on the free plan.
 
-## Step B: make it yours (10 minutes)
+## Step B: publish on Cloudflare Pages first (7 minutes)
 
-Open `board/config.json` in your fork and press the pencil icon to edit. Every value in it is made-up sample data. Change:
+Publishing first gives you your own live **Setup Helper** page so you do not have to hand-edit JSON.
 
-| Setting | Example | Notes |
-|---|---|---|
-| `brand.name` | `"Maple House"` | Your household's name. Shown top right |
-| `brand.mark` | `"MH"` | Two or three letters for the monogram |
-| `home` | name, `lat`, `lon`, `timezone` | Where you live. Weather and the clock follow it |
-| `units` | `"fahrenheit"` or `"celsius"` | |
-| `clock` | `"12h"` or `"24h"` | |
-| `places` | up to 4 | Name, `lat`, `lon`, `timezone`, and a short `note` |
-| `countdowns` | label and `YYYY-MM-DD` date | The next two show. Past ones hide themselves |
-| `playlists` | name and `kind` | `kind` picks the icon: `fire`, `rain`, `snow`, `water` or `music` |
-| `theme`, `seasons` | `"auto"` | See [step 8](08-themes-and-branding.md) |
-
-**Finding `lat` and `lon`:** on Google Maps on a computer, right-click the spot. The first line of the menu is the two numbers; click it to copy.
-
-**Finding `timezone`:** use the name from the [list of tz names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), like `America/Chicago`, `Europe/Lisbon` or `Asia/Tokyo`.
-
-Press **Commit changes**. If the board later shows "config.json could not be read", a comma or quote is off: paste the file into a JSON checker to find it.
-
-## Step C: publish on Cloudflare Pages (10 minutes)
-
-1. Sign up at [cloudflare.com](https://www.cloudflare.com) (the free plan is plenty).
-2. In the dashboard: **Workers & Pages › Create application ›** the **Pages** tab › **Import an existing Git repository**. Connect GitHub and pick your fork.
-3. Build settings:
+1. Sign in at [cloudflare.com](https://www.cloudflare.com) (the free plan is plenty).
+2. Go to **Workers & Pages › Create › Pages › Import an existing Git repository**. Connect GitHub and select your repo.
+3. Enter these exact build settings:
 
 | Field | Value |
 |---|---|
@@ -66,72 +47,104 @@ Press **Commit changes**. If the board later shows "config.json could not be rea
 | Build output directory | `board` |
 | Root directory | leave empty |
 
-4. **Save and Deploy.** A minute later you get an address like `your-board.pages.dev`. Open it on your computer. Add `?demo=1` to the end to see it with sample data if your calendar is not connected yet.
+4. Click **Save and Deploy**. About a minute later you get a URL like `https://your-board.pages.dev`.
+5. Open `https://your-board.pages.dev/?demo=1` to verify the board loads with sample data.
 
-The `functions` folder in this repo is picked up on its own; that is the calendar reader.
+Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `/api/feed`). The free plan allows 100,000 requests per day; one TV checking every 10 minutes uses around 300 requests per day.
 
-Cloudflare's free plan counts function calls toward a daily allowance of 100,000. The board asks for the calendar every 10 minutes, about 150 times a day.
+## Step C: personalize with the visual Setup Helper (5 minutes)
 
-## Step D: connect your calendar (5 minutes)
+Instead of wrestling with JSON commas by hand:
 
-You need your calendar's **iCal address** (it ends in `.ics`).
+1. Open `https://your-board.pages.dev/setup.html` on your phone or laptop.
+2. Fill in your house name, monogram, city (`lat`, `lon`, `timezone`), theme, to-dos, agent note, countdowns, live radio streams, live webcams, and playlists.
+3. Click **Generate config.json** › **Copy JSON**.
+4. Open `board/config.json` in your GitHub repo › click the pencil icon › paste › **Commit changes**.
+
+**Tips for location fields:**
+- **Latitude & longitude:** right-click your city in Google Maps on a computer and click the first line of the menu to copy both numbers.
+- **Time zone:** use an IANA name like `America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles` ([full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
+
+Within a minute, Cloudflare Pages updates your board automatically.
+
+## Step D: connect your calendar privately (5 minutes)
+
+Grab your calendar's **iCal address** (ends in `.ics`):
 
 | Calendar | Where to find it |
 |---|---|
 | Google Calendar | On a computer: Settings › click your calendar on the left › **Integrate calendar** › **Secret address in iCal format** |
-| Apple iCloud | Calendar app › share the calendar › turn on **Public Calendar** › copy the link (it starts with `webcal://`, that is fine) |
+| Apple iCloud | Calendar app › share calendar › turn on **Public Calendar** › copy link (`webcal://` works automatically) |
 | Outlook.com | Settings › Calendar › **Shared calendars** › **Publish a calendar** › copy the ICS link |
 
-**Treat that address like a password.** Anyone who has it can read your calendar. Do not paste it into `config.json`, a chat, or an issue.
+**Treat this address like a password.** Never paste it into `config.json`, a commit, a chat, or an issue.
 
-Then in Cloudflare: your Pages project › **Settings › Variables and Secrets › Add**.
+In Cloudflare: open your Pages project › **Settings › Variables and Secrets › Add**:
 
 | Name | Value | Type |
 |---|---|---|
-| `CALENDAR_ICS_URL` | the iCal address. Several calendars? Put them all, separated by spaces | Secret |
-| `CALENDAR_PRIVACY` | `busy` shows "Busy" instead of titles. Leave it out to show titles | Text, optional |
-| `BOARD_KEY` | a long random phrase, like `otter-lantern-47-maple` | Secret, optional but recommended |
+| `CALENDAR_ICS_URL` | Your iCal URL (for multiple calendars, separate URLs with spaces) | Secret |
+| `BOARD_KEY` | A long random phrase, like `otter-lantern-47-maple` (recommended) | Secret |
+| `CALENDAR_PRIVACY` | `busy` shows "Busy" instead of titles; omit to show titles | Text, optional |
+| `BOARD_FEED_URL` | Optional private HTTPS JSON URL for live To-dos and Agent updates | Secret, optional |
 
-Redeploy once (**Deployments › ... › Retry deployment**) so the function sees the new values.
+Trigger one redeploy (**Deployments › ... › Retry deployment**) so the functions pick up the new secrets.
 
-### Lock the calendar to your TV
+### Lock the board to your TV
 
-Without `BOARD_KEY`, anyone who guesses your `pages.dev` address could see your next few event titles. With it, the calendar only answers a browser that has the key.
-
-Open the board once on the TV (and any computer you use) with the key on the end:
+When `BOARD_KEY` is set, `/api/calendar` and `/api/feed` only answer browsers that unlocked once with your key:
 
 ```
 https://your-board.pages.dev/?key=otter-lantern-47-maple
 ```
 
-The board saves the key in that browser and removes it from the address bar. You never type it again on that TV.
+The board saves the key in that browser's local storage and removes `?key=...` from the address bar immediately. For stronger protection, you can also put your `pages.dev` site behind **Cloudflare Access** (Zero Trust, free tier).
 
-This is a simple lock, good for a family calendar. For more, put the whole site behind **Cloudflare Access** (Zero Trust, free for small teams) or use `CALENDAR_PRIVACY=busy`.
+## Step E: update to-dos and talk to your board with AI agents
 
-## Step E: put it on the TV (5 minutes)
+You have two simple ways to let your household or AI agent keep the board fresh:
 
-1. Open **TV Bro** on the stick ([step 3](03-apps.md)).
-2. Go to your board address, with `?key=...` the first time.
-3. Bookmark it, and make it the home page in TV Bro's settings if your version offers it.
-4. In your launcher, put **TV Bro** in the favorites row next to YouTube. One press, and there is the board.
+1. **GitHub edit (zero extra setup):** tell your AI agent connected to your fork (which reads [AGENTS.md](../AGENTS.md)) things like:
+   - *"Add 'Buy firewood' to the living room TV to-dos and update the agent note."*
+   - *"Add a countdown for our beach trip on July 12 and switch the summer theme to vinyl."*
+   - *"Add SomaFM Illinois Street Lounge to the TV live radio list."*
+   The agent updates `board/config.json`, runs `npm test && npm run check`, and pushes. Cloudflare Pages updates the TV automatically.
+2. **Optional live JSON feed (`BOARD_FEED_URL`):** if you want instant updates without git commits, point `BOARD_FEED_URL` (as a Cloudflare Secret) at any private HTTPS JSON file your agent or shortcut writes to, shaped like:
 
-The board refreshes itself: the clock every 15 seconds, the calendar every 10 minutes, the weather every 30, and the whole page every 6 hours to pick up your `config.json` edits.
+```json
+{
+  "todos": [
+    { "text": "Take out recycling tonight", "done": false, "tag": "Home" },
+    { "text": "Call plumber", "done": false, "tag": "House" }
+  ],
+  "agent": {
+    "enabled": true,
+    "name": "House Agent",
+    "note": "Rain clears by 6 PM. Dinner reservation is at 7:30."
+  }
+}
+```
 
-**No TV Bro?** Any browser works. You can also cast a Chrome tab from a computer to the stick.
+The board polls `/api/feed` every 10 minutes and overlays those to-dos and agent notes on top of `config.json`.
 
-## Changing things later
+## Step F: put it on the TV (5 minutes)
 
-Edit `board/config.json` on GitHub from your phone, commit, and the TV shows it within a minute of the next refresh (or press reload in TV Bro). Add a countdown on the drive home; it is on the TV when you walk in.
+1. Open **TV Bro** on your onn stick ([step 3](03-apps.md)).
+2. Open `https://your-board.pages.dev/?key=your-key` (or without `?key=` if you skipped `BOARD_KEY`).
+3. Bookmark it and set it as TV Bro's **Home page** in TV Bro settings.
+4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, and **Pause sky**, and press **Select** to play or stop radio right on the board.
+5. Make sure **TV Bro** sits in your Projectivy Favorites row ([step 4](04-home-screen.md)). One press opens your Home board.
 
-## What the calendar reader understands
+The board refreshes itself automatically: clock every 15 seconds, calendar/to-dos/agent feed every 10 minutes, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
 
-`lib/ics.js` is deliberately small. It handles all-day and timed events, time zones, daily, weekly (with chosen weekdays), monthly and yearly repeats, end dates and counts, skipped dates, moved single events and cancelled events. It does not handle rare rules like "the second Tuesday of the month". If an event is missing, that is the likely reason; a pull request with a test is welcome.
+## What the calendar reader handles
+
+`lib/ics.js` is intentionally tiny and dependency-free. It handles all-day and timed events, time zones and DST, daily/weekly (with chosen weekdays)/monthly/yearly repeats, `COUNT`, `UNTIL`, `EXDATE`, moved single instances, and cancelled events. Rare recurrence rules like "second Tuesday of the month" are skipped; PRs with a test in `tests/ics.test.js` are welcome.
 
 ## Done when
 
-- [ ] `your-board.pages.dev/?demo=1` shows the board with sample data.
-- [ ] Without `?demo=1` it shows your house name, your weather and your places.
-- [ ] Your next events show up (or "Calendar is locked" until you open it once with the key).
-- [ ] TV Bro opens it from the favorites row.
+- [ ] `https://your-board.pages.dev/?demo=1` loads cleanly.
+- [ ] Without `?demo=1` it displays your house name, weather, places, to-dos, radio stations, and calendar events.
+- [ ] TV Bro opens it in one click from your home screen, and pressing a live radio station plays audio.
 
-Next: [8. Themes and branding](08-themes-and-branding.md)
+Next: [8. Fun themes and house branding](08-themes-and-branding.md)

@@ -1,6 +1,16 @@
 // Pure rules for the Home board. No DOM here, so tests can run them in Node.
 
-export const THEMES = ['quiet', 'snow', 'ember', 'terminal', 'tape', 'beach'];
+export const THEMES = [
+  'quiet',
+  'snow',
+  'ember',
+  'terminal',
+  'tape',
+  'beach',
+  'aurora',
+  'arcade',
+  'vinyl',
+];
 
 // "MM-DD" for a date in a time zone.
 export function monthDay(date, timeZone) {
@@ -24,6 +34,58 @@ export function pickTheme(config, date = new Date()) {
     if (inside) return s.theme;
   }
   return fallback;
+}
+
+// Allow only safe https URLs for external radio streams and live webcam links.
+export function safeUrl(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+// Order to-dos with open tasks first, dropping blanks and capping to the card budget.
+export function sortTodos(todos, limit = 5) {
+  if (!Array.isArray(todos)) return [];
+  const clean = todos
+    .map((item) => {
+      if (typeof item === 'string') return { text: item.trim(), done: false, tag: '' };
+      if (!item || typeof item !== 'object') return null;
+      return {
+        text: String(item.text || '').trim(),
+        done: Boolean(item.done),
+        tag: String(item.tag || '').trim().slice(0, 18),
+      };
+    })
+    .filter((item) => item && item.text);
+  clean.sort((a, b) => Number(a.done) - Number(b.done));
+  return clean.slice(0, Math.max(0, limit));
+}
+
+// Merge an optional live feed payload (from /api/feed) on top of static config.json.
+export function mergeFeed(config, feed) {
+  if (!feed || typeof feed !== 'object') return config;
+  const out = { ...config };
+  if (Array.isArray(feed.todos)) out.todos = feed.todos;
+  if (feed.agent && typeof feed.agent === 'object') {
+    out.agent = { ...(config.agent || {}), ...feed.agent };
+  }
+  if (Array.isArray(feed.countdowns) && feed.countdowns.length) {
+    out.countdowns = feed.countdowns;
+  }
+  if (Array.isArray(feed.radio) && feed.radio.length) {
+    out.radio = feed.radio;
+  }
+  if (Array.isArray(feed.webcams) && feed.webcams.length) {
+    out.webcams = feed.webcams;
+  }
+  return out;
 }
 
 // WMO weather codes (Open-Meteo) to a small set of pictures and words.

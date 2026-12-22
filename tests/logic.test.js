@@ -1,17 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickTheme, wxKind, weatherStory, daysUntil, countdownText, greeting } from '../board/logic.js';
+import {
+  THEMES,
+  pickTheme,
+  wxKind,
+  weatherStory,
+  daysUntil,
+  countdownText,
+  greeting,
+  safeUrl,
+  sortTodos,
+  mergeFeed,
+} from '../board/logic.js';
+import { onRequestGet as feedGet } from '../functions/api/feed.js';
 
 const cfg = {
   theme: 'auto', fallbackTheme: 'quiet', home: { timezone: 'America/Chicago' },
-  seasons: [{ from: '12-20', to: '01-05', theme: 'snow' }, { from: '06-01', to: '08-31', theme: 'beach' }],
+  seasons: [
+    { from: '12-20', to: '01-05', theme: 'snow' },
+    { from: '03-01', to: '04-30', theme: 'aurora' },
+    { from: '06-01', to: '08-31', theme: 'beach' },
+  ],
 };
 
 test('auto theme follows seasons, including one that wraps the new year', () => {
   assert.equal(pickTheme(cfg, new Date('2026-12-25T18:00:00Z')), 'snow');
   assert.equal(pickTheme(cfg, new Date('2027-01-03T18:00:00Z')), 'snow');
+  assert.equal(pickTheme(cfg, new Date('2027-03-15T18:00:00Z')), 'aurora');
   assert.equal(pickTheme(cfg, new Date('2027-07-04T18:00:00Z')), 'beach');
-  assert.equal(pickTheme(cfg, new Date('2027-04-04T18:00:00Z')), 'quiet');
+  assert.equal(pickTheme(cfg, new Date('2027-05-10T18:00:00Z')), 'quiet');
 });
 
 test('season edges use the home time zone', () => {
@@ -19,9 +36,69 @@ test('season edges use the home time zone', () => {
   assert.equal(pickTheme(cfg, new Date('2026-12-20T03:00:00Z')), 'quiet');
 });
 
-test('explicit and unknown themes', () => {
+test('explicit, new, and unknown themes', () => {
   assert.equal(pickTheme({ ...cfg, theme: 'terminal' }), 'terminal');
+  assert.equal(pickTheme({ ...cfg, theme: 'arcade' }), 'arcade');
+  assert.equal(pickTheme({ ...cfg, theme: 'vinyl' }), 'vinyl');
   assert.equal(pickTheme({ ...cfg, theme: 'disco' }), 'quiet');
+  assert.equal(THEMES.length, 9);
+});
+
+test('safeUrl allows only https URLs', () => {
+  assert.equal(safeUrl('https://ice1.somafm.com/groovesalad-128-mp3'), 'https://ice1.somafm.com/groovesalad-128-mp3');
+  assert.equal(safeUrl('javascript:alert(1)'), null);
+  assert.equal(safeUrl('http://insecure.example.com/stream'), null);
+  assert.equal(safeUrl(''), null);
+});
+
+test('sortTodos puts open tasks first, drops blanks, and caps length', () => {
+  const out = sortTodos([
+    { text: 'Done task', done: true, tag: 'Home' },
+    { text: '   ', done: false },
+    'Plain string task',
+    { text: 'Urgent task', done: false, tag: 'TV' },
+  ], 2);
+  assert.deepEqual(out, [
+    { text: 'Plain string task', done: false, tag: '' },
+    { text: 'Urgent task', done: false, tag: 'TV' },
+  ]);
+});
+
+test('mergeFeed overlays live to-dos and agent note without dropping static fields', () => {
+  const base = {
+    brand: { name: 'Maple House' },
+    todos: [{ text: 'Old', done: false }],
+    agent: { enabled: true, name: 'House Agent', note: 'Old note' },
+  };
+  const merged = mergeFeed(base, {
+    todos: [{ text: 'Fresh from agent', done: false }],
+    agent: { note: 'Updated note' },
+  });
+  assert.equal(merged.brand.name, 'Maple House');
+  assert.equal(merged.todos[0].text, 'Fresh from agent');
+  assert.equal(merged.agent.name, 'House Agent');
+  assert.equal(merged.agent.note, 'Updated note');
+});
+
+test('feed function enforces BOARD_KEY and degrades cleanly without BOARD_FEED_URL', async () => {
+  const locked = await feedGet({
+    request: new Request('https://example.com/api/feed'),
+    env: { BOARD_KEY: 'secret-phrase' },
+  });
+  assert.equal(locked.status, 401);
+
+  const disabled = await feedGet({
+    request: new Request('https://example.com/api/feed', { headers: { 'x-board-key': 'secret-phrase' } }),
+    env: { BOARD_KEY: 'secret-phrase' },
+  });
+  assert.equal(disabled.status, 200);
+  assert.deepEqual(await disabled.json(), { enabled: false });
+
+  const badUrl = await feedGet({
+    request: new Request('https://example.com/api/feed'),
+    env: { BOARD_FEED_URL: 'http://not-https.example.com/feed.json' },
+  });
+  assert.equal((await badUrl.json()).error, 'invalid-url');
 });
 
 test('weather codes', () => {

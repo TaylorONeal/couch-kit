@@ -1,81 +1,105 @@
 # Couch Kit
 
-**Make a $40 streaming stick feel like it belongs to your house.**
+**Turn a $40 onn 4K Google TV stick into a fast, debloated, privacy-safe living-room hub that actually belongs to your house.**
 
-A calm home screen with nothing to sell. A fireplace that is one button away. Your calendar, the weather told like a person would tell it, the time where your people live, and a theme that changes with the season. All on the cheapest Google TV stick in the store, in one evening, mostly with the remote.
+No sponsored rows, no autoplaying trailers, no lag. Just your everyday U.S. apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one crisp row, unused clutter hidden yet reachable, plus a free **Cloudflare Pages Home board** with your calendar, household to-dos, AI agent brief, plain-English weather, live internet radio, live webcams, nine lag-free seasonal themes, and custom screensavers.
 
 ![The Home board on a TV in the Snow theme, with sample data](docs/images/board-snow.png)
 
-*The Home board, the one piece you host yourself. Sample data.*
+*The Home board, hosted free on Cloudflare Pages with zero database and zero runtime dependencies. Sample data.*
 
-## What you need
+---
 
-- An **onn 4K Streaming Device, Google TV** stick: [Walmart, about $40](https://www.walmart.com/ip/18355665352). Any Google TV device works; this guide is written and tested around this one.
-- A TV with an HDMI port, Wi-Fi, a phone, and a Google account.
-- For the Home board only: a free GitHub account and a free Cloudflare account.
+## Start here: two simple phases
 
-No coding. Two steps ask you to copy and paste, and they show exactly what.
+You do not need to finish everything at once.
 
-## The evening, in eight steps
+- **Phase 1: Fast, clean everyday TV (Steps 1 to 4, about 35 minutes).** Buy the right stick, connect Wi-Fi with privacy defaults, install your everyday apps (with real-world workarounds for Netflix, Xfinity, DIRECTV, Hulu, and Disney+), and switch to a calm, ad-free home screen with clutter hidden.
+- **Phase 2: Make it unmistakably yours (Steps 5 to 9, about 60 minutes).** Add VPN split tunneling, YouTube ambient channels, live radio and webcams, your Cloudflare Pages Home board (with visual Setup Helper, calendar, to-dos, and agent updates), nine fun themes, and custom screensavers.
 
-![Eight steps from box to cozy](docs/images/flow.png)
+![Steps from box to cozy living room hub](docs/images/flow.png)
 
-| # | Step | Time | You end up with |
+| # | Step | Time | What you end up with |
 |---|---|---|---|
-| 1 | [Buy the stick](docs/01-buy.md) | 5 min | The right model, and what is in the box |
-| 2 | [Wi-Fi and setup](docs/02-wifi-and-setup.md) | 10 min | A stick on the right network, signed in, nothing extra |
-| 3 | [Only the apps you use](docs/03-apps.md) | 15 min | A short list, installed from the Play Store |
-| 4 | [VPN (recommended)](docs/04-vpn.md) | 10 min | Privacy on any network, one button |
-| 5 | [YouTube playlists as channels](docs/05-youtube-playlists.md) | 15 min | A fireplace, rain, snow and more, each one press away |
-| 6 | [A calm home screen](docs/06-home-screen.md) | 10 min | Your favorites in one row, no ads, preinstalled clutter hidden |
-| 7 | [Your Home board](docs/07-home-board.md) | 30 min | Calendar, weather, places and countdowns, hosted free |
-| 8 | [Themes and branding](docs/08-themes-and-branding.md), [screensavers](docs/09-screensavers.md) | 15 min | Your name in the corner, a theme for every season, a screensaver with a clock |
+| 1 | [Buy the stick](docs/01-buy.md) | 5 min | Recommended **onn 4K** models (with Walmart links) plus other tested Google TV devices |
+| 2 | [Wi-Fi, privacy and fast setup](docs/02-wifi-and-setup.md) | 10 min | Right Wi-Fi band, tracking off, optional 0.5x animation speed boost |
+| 3 | [Your everyday apps and quirks](docs/03-apps.md) | 15 min | YouTube, Netflix, Hulu, Disney+, DIRECTV, Xfinity casting, plus Projectivy, TV Bro, Aerial Views |
+| 4 | [A calm home screen](docs/04-home-screen.md) | 10 min | One crisp favorites row, zero ads, clutter hidden (still accessible), smooth Netflix exit |
+| 5 | [VPN and split tunneling](docs/05-vpn.md) | 10 min | Privacy on any network without breaking Hulu, Disney+, DIRECTV, or Xfinity |
+| 6 | [Ambient channels, radio and webcams](docs/06-channels-radio-webcams.md) | 15 min | Endless 4K fireplace/rain playlists, live city webcams, and live internet radio |
+| 7 | [Your Home board](docs/07-home-board.md) | 25 min | Calendar, to-dos, AI agent notes, weather, live radio, places and countdowns on Cloudflare Pages |
+| 8 | [Fun themes and house branding](docs/08-themes-and-branding.md) | 10 min | Nine crisp themes (`quiet`, `snow`, `ember`, `aurora`, `beach`, `vinyl`, `arcade`, `tape`, `terminal`) |
+| 9 | [Make your own screensavers](docs/09-screensavers.md) | 15 min | Google Photos, Aerial Views custom videos/photos + family messages, or always-on Home board |
+| 10 | [Troubleshooting and app quirks](docs/10-troubleshooting.md) | Reference | Fixes for Netflix Back/Home loops, Xfinity casting, DIRECTV RAM lag, VPN blocks, and ADB |
 
-Stuck? [Troubleshooting](docs/10-troubleshooting.md) has the fixes for the things that go wrong most.
+---
 
-## Why it feels different
+## Recommended hardware (tested onn-first)
 
-A few ideas make this more than a list of apps. They are explained in [The ideas](docs/ideas.md).
+Couch Kit is written and tested first around Walmart's **onn 4K** Google TV lineup (U.S. setup region):
 
-- **Playlists are channels.** A YouTube playlist you build on your phone becomes a TV channel that never ends: crackling fireplace, rain on a window, a reef aquarium, a live cam of a city you miss. No app to install, nothing to download, and anyone in the house can add to it.
-- **The house has a name.** The board wears your household's name and a small monogram, like a hotel lobby screen, minus the upsell.
-- **The calendar decides the look.** Snow from December 1, a fire's glow in January, a sunset in summer, a VHS tape for Halloween week. You set it once.
-- **Weather in sentences.** "Snow likely around 11 PM. Down to 22°, so bundle up." The board reads the next 12 hours so you do not have to.
-- **Places you care about.** The local time and weather where your people are, next to a note like "Grandma's".
-- **Nothing to sell.** No rows of ads, no autoplaying trailers, no "recommended for you".
+- **Best budget starter:** [onn 4K Streaming Device (2026 model)](https://www.walmart.com/ip/18355665352) (about $40 to $50, 2 GB RAM, 8 GB storage)
+- **More storage and speed:** [onn 4K Plus](https://www.walmart.com/ip/15557424949) (about $50 to $60, 2 GB RAM, 16 GB storage, Dolby Vision)
+- **Best for heavy live TV (like DIRECTV):** [onn 4K Pro Gen 2 (2026 model)](https://www.walmart.com/ip/18318066383) (about $70, 3 GB RAM, 32 GB storage, Wi-Fi 6)
 
-## What it looks like
+Also works on **Google TV Streamer (4K)**, **Chromecast with Google TV**, **NVIDIA Shield TV / Pro**, and built-in Google TV sets (Sony, TCL, Hisense). Full comparison and setup notes are in [1. Buy the stick](docs/01-buy.md).
 
-![The board in all six themes, sample data](docs/images/themes.png)
+---
+
+## What makes the Home board different
+
+Unlike generic TV dashboards that require servers, subscriptions, or heavy frameworks, the Home board runs from plain static files on **Cloudflare Pages** (free tier) with two tiny Pages Functions (`functions/api/calendar.js` and `functions/api/feed.js`):
+
+- **Zero hand-editing JSON required:** open `setup.html` on your phone to generate a valid `board/config.json` in two minutes.
+- **Private calendar on Cloudflare:** your secret iCal URL stays in a Cloudflare Secret (`CALENDAR_ICS_URL`) and never reaches the TV.
+- **Household to-dos and AI agent brief:** update to-dos and a living-room agent note by editing `board/config.json` (or asking your AI agent to update it), or optionally wire a private JSON feed via `BOARD_FEED_URL`.
+- **Playable live radio and clickable live webcams:** tap a radio pill with your TV remote's D-pad to stream SomaFM or Radio Browser stations right on the board while weather, calendar, and to-dos stay visible.
+- **Nine lag-free themes:** crisp typography, opaque cards (`0.90+`), single half-res canvas at 30 fps under 90 particles, reduced-motion support, and a footer **Pause sky** button.
+- **Real app quirks handled smoothly:** Netflix Back-button exit, Comcast / Xfinity Stream Chromecast casting, DIRECTV memory headroom, and Hulu/Disney+ VPN split tunneling are documented up front so nothing surprises you.
+
+![The board in all nine themes, sample data](docs/images/themes.png)
 
 | | |
 |---|---|
 | ![YouTube playlist on a phone and a fireplace playing on the TV](docs/images/playlist.png) | ![A clean home screen with one row of favorites](docs/images/home.png) |
-| ![A screensaver with a clock and a family note](docs/images/screensaver.png) | ![How the calendar reaches the TV through Cloudflare](docs/images/cloudflare.png) |
+| ![A screensaver with a clock and a family note](docs/images/screensaver.png) | ![How the calendar and feed reach the TV through Cloudflare](docs/images/cloudflare.png) |
 
-Every picture here is an illustration or the real board running on made-up sample data. None of them are photos of anyone's TV.
+*Every picture in this repo is an illustration or the real Home board running on made-up sample data.*
+
+---
+
+## Try the board locally (30 seconds)
+
+```
+npm test
+npm run check
+node scripts/serve.mjs
+```
+
+Open `http://localhost:8788/?demo=1` to preview the board, try themes like `?demo=1&theme=aurora`, `?demo=1&theme=arcade`, or `?demo=1&theme=vinyl`, and open `http://localhost:8788/setup.html` to test the Setup Helper.
 
 ## For AI agents
 
-If you are an agent helping someone set this up, read [AGENTS.md](AGENTS.md) first. It has the goal, the hard limits (never paste a calendar address into a file, never change a TV without the person there), and a check for every step.
+If you are using an AI agent to help set up your TV or maintain your fork's Home board (to-dos, countdowns, radio stations, seasonal themes), point it at [AGENTS.md](AGENTS.md). It defines strict privacy rules (secrets only in Cloudflare, never in git or chat), reversible-only TV commands, and step-by-step checks.
 
 ## What is in this repo
 
-| Path | What |
+| Path | What it does |
 |---|---|
-| `docs/` | The guide, one page per step |
-| `board/` | The Home board: a static page you host on Cloudflare Pages. `config.json` is the only file you edit |
-| `functions/api/calendar.js` | Reads your calendar on Cloudflare so the secret address never reaches the TV |
-| `lib/ics.js` | A small calendar reader, with tests in `tests/` |
-| `mocks/` and `scripts/render-mocks.mjs` | How every picture in the guide is drawn |
-| `scripts/check.mjs` | Privacy and style checks that run on every pull request |
+| `docs/` | Complete 10-step guide plus [The ideas, credits and inspiration](docs/ideas.md) |
+| `board/` | Static Home board (`index.html`, `app.js`, `logic.js`, `sky.js`, `style.css`, `config.json`) plus visual `setup.html` helper |
+| `functions/api/` | Cloudflare Pages Functions: `calendar.js` (private iCal reader) and `feed.js` (optional live to-dos and agent feed) |
+| `lib/ics.js` | Dependency-free iCal recurrence parser with unit tests in `tests/` |
+| `mocks/` and `scripts/` | Illustration generator, image stripper (`shrink-images.py`), local preview server, and privacy/style checker (`check.mjs`) |
 
-Try the board on your computer: `node scripts/serve.mjs`, then open `http://localhost:8788/?demo=1`.
+## Credits and inspiration
+
+Couch Kit stands on the shoulders of open-source TV developers and community creators, including **[Projectivy Launcher](https://github.com/spocky/miproja1)**, **[Aerial Views](https://github.com/theothernt/AerialViews)**, **[TV Bro](https://github.com/truefedex/tv-bro)**, **[Universal Android Debloater NG](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)**, **[Android TV Debloat Toolkit](https://github.com/seun-novodev/android-tv-debloat-toolkit)**, **[Open-Meteo](https://open-meteo.com)**, **[Radio Browser](https://www.radio-browser.info)**, **[SomaFM](https://somafm.com)**, and helpful walkthroughs from **Lon.TV**, **TechDoctorUK**, and **TROYPOINT**. See the full annotated list in [docs/ideas.md](docs/ideas.md).
 
 ## Not affiliated
 
-Couch Kit is an independent, open source guide. It is not made by or affiliated with Walmart, onn, Google, YouTube, Cloudflare, or any app it mentions. Prices and menus change; if one has moved, a pull request is welcome.
+Couch Kit is an independent open-source guide. It is not made by or affiliated with Walmart, onn, Google, YouTube, Netflix, Hulu, Disney, Comcast/Xfinity, DIRECTV, Cloudflare, or any app mentioned here. Prices and TV menus change; pull requests are always welcome.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Apps named here have their own licenses and terms.
+MIT. See [LICENSE](LICENSE). Third-party apps named in the guide have their own licenses and terms.
