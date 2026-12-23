@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Couch Kit Visual Help &amp; Setup Guide</title>
+  <style>
+    :root {
+      --bg: #0c1220;
+      --bg2: #152036;
+      --panel: #141d30;
+      --panel-alt: #1a253d;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fc;
+      --dim: rgba(243, 246, 252, 0.72);
+      --accent: #8fb4ff;
+      --accent2: #ffd38a;
+      --ok: #5be0a5;
+      --warn: #ffb36b;
+      --font: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      background: radial-gradient(120% 80% at 15% 0%, #1d2b49 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); }
+    :is(a, button, summary, input):focus-visible {
+      outline: 3px solid var(--accent2);
+      outline-offset: 2px;
+    }
+    code, pre { font-family: var(--mono); }
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+
+    /* Layout shell */
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 2rem;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; gap: 1.25rem; padding: 1rem 1rem 3rem; }
+      .sidebar { position: static !important; max-height: none !important; }
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex: none;
+    }
+    .brand-title { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.8rem; color: var(--dim); }
+
+    .progress-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 1rem;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--dim);
+      margin-bottom: 0.4rem;
+    }
+    .progress-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-fill { transition: width 0.25s ease; }
+    }
+
+    .toc-group {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent2);
+      margin: 0.9rem 0 0.35rem;
+      font-weight: 700;
+    }
+    .toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.55rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--dim);
+      font-size: 0.9rem;
+    }
+    .toc a:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+    .toc .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(143, 180, 255, 0.16);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .toc .num.done { background: var(--ok); color: #0b1620; }
+    .sidebar-actions {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      display: block;
+      text-align: center;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .nav-btn.primary { background: var(--accent); color: #0c1220; border-color: transparent; }
+
+    /* Main content */
+    main { min-width: 0; display: grid; gap: 1.75rem; }
+    .hero {
+      background: linear-gradient(145deg, rgba(35, 52, 86, 0.88), rgba(18, 27, 46, 0.94));
+      border: 1px solid rgba(143, 180, 255, 0.28);
+      border-radius: 18px;
+      padding: 2rem;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent2);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 { margin: 0 0 0.6rem; font-size: clamp(1.8rem, 3.2vw, 2.55rem); line-height: 1.12; }
+    .hero p { margin: 0 0 1.25rem; color: var(--dim); max-width: 66ch; font-size: 1.03rem; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line);
+    }
+
+    /* Section cards */
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.65rem;
+      scroll-margin-top: 1.25rem;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .sec-title-wrap { display: flex; align-items: center; gap: 0.75rem; }
+    .step-badge {
+      padding: 0.25rem 0.68rem;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(143, 180, 255, 0.18);
+      color: var(--accent);
+    }
+    .step-badge.p2 { background: rgba(255, 211, 138, 0.16); color: var(--accent2); }
+    h2 { margin: 0; font-size: 1.42rem; line-height: 1.2; }
+    h3 { margin: 1.2rem 0 0.5rem; font-size: 1.06rem; color: var(--accent); }
+    .time-tag { font-size: 0.85rem; color: var(--accent2); font-weight: 600; }
+    .lead { margin: 0 0 1rem; color: var(--dim); }
+
+    /* Grids & mini cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .mini {
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .mini.featured { border-color: rgba(143, 180, 255, 0.5); }
+    .mini h4 { margin: 0 0 0.35rem; font-size: 1rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+    .mini p { margin: 0; font-size: 0.9rem; color: var(--dim); }
+    .price { color: var(--accent2); font-weight: 700; font-size: 0.9rem; }
+    .tag {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(91, 224, 165, 0.16);
+      color: var(--ok);
+    }
+    .tag.warn { background: rgba(255, 179, 107, 0.16); color: var(--warn); }
+
+    /* Callouts */
+    .callout {
+      border-inline-start: 4px solid var(--accent2);
+      background: rgba(255, 211, 138, 0.08);
+      padding: 0.85rem 1rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .callout.ok { border-inline-start-color: var(--ok); background: rgba(91, 224, 165, 0.08); }
+
+    /* SVG diagrams */
+    .diagram-wrap {
+      background: rgba(8, 12, 22, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 620px; }
+
+    /* Interactive Theme Previewer */
+    .theme-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.8rem 0 1rem; }
+    .theme-btn {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.42rem 0.8rem;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #0c1220;
+      border-color: transparent;
+    }
+    .board-sim {
+      border-radius: 14px;
+      padding: 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      gap: 0.9rem;
+    }
+    .sim-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .sim-clock { font-size: 2.3rem; font-weight: 300; line-height: 1; }
+    .sim-brand { font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
+    .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    @media (max-width: 640px) { .sim-grid { grid-template-columns: 1fr; } }
+    .sim-card { border-radius: 10px; padding: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85rem; }
+    .sim-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; margin-bottom: 0.4rem; }
+
+    /* Code blocks with copy */
+    .cmd-block {
+      position: relative;
+      background: #090e1a;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem 4.8rem 0.85rem 1rem;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+    }
+    .cmd-block pre { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #dbe9ff; }
+    .copy-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 0.75rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--accent); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* Done checkbox */
+    .done-row {
+      margin-top: 1.15rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .done-row input { width: 1.2rem; height: 1.2rem; accent-color: var(--ok); cursor: pointer; }
+    .done-row label { font-weight: 600; font-size: 0.94rem; cursor: pointer; }
+
+    /* Accessible details accordion */
+    .acc-controls { display: flex; justify-content: flex-end; margin-bottom: 0.6rem; }
+    .acc-toggle {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+    }
+    details {
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 0.6rem;
+      padding: 0.75rem 1rem;
+    }
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.96rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "\25B8";
+      display: inline-block;
+      color: var(--accent2);
+      font-size: 1rem;
+      line-height: 1;
+    }
+    details[open] > summary::before { content: "\25BE"; }
+    details p, details ul { margin: 0.65rem 0 0.2rem; color: var(--dim); font-size: 0.92rem; }
+
+    /* Print friendly */
+    @media print {
+      body { background: #fff; color: #111; }
+      .sidebar, .theme-bar, .copy-btn, .acc-controls { display: none !important; }
+      .shell { display: block; padding: 0; }
+      section.card, .hero, .mini { background: #fff; border-color: #ccc; color: #111; break-inside: avoid; }
+      .lead, .mini p, details p { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Guide navigation">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">CK</div>
+        <div>
+          <div class="brand-title">Couch Kit Help</div>
+          <div class="brand-sub">Visual Onboarding Guide</div>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-head">
+          <span>Your setup progress</span>
+          <strong id="progress-label">0 of 9</strong>
+        </div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="toc-group">Overview</div>
+      <ul class="toc">
+        <li><a href="#overview"><span class="num">&#9733;</span> How it all fits together</a></li>
+        <li><a href="#themes-tour"><span class="num">&#9670;</span> Interactive theme tour</a></li>
+      </ul>
+
+      <div class="toc-group">Phase 1: Everyday TV (35 min)</div>
+      <ul class="toc">
+        <li><a href="#step-1"><span class="num" data-toc="1">1</span> Buy the right stick</a></li>
+        <li><a href="#step-2"><span class="num" data-toc="2">2</span> Wi-Fi, privacy &amp; speed</a></li>
+        <li><a href="#step-3"><span class="num" data-toc="3">3</span> Priority apps &amp; quirks</a></li>
+        <li><a href="#step-4"><span class="num" data-toc="4">4</span> Calm home screen</a></li>
+      </ul>
+
+      <div class="toc-group">Phase 2: Make It Yours (60 min)</div>
+      <ul class="toc">
+        <li><a href="#step-5"><span class="num" data-toc="5">5</span> VPN &amp; split tunneling</a></li>
+        <li><a href="#step-6"><span class="num" data-toc="6">6</span> Channels, radio &amp; cams</a></li>
+        <li><a href="#step-7"><span class="num" data-toc="7">7</span> Cloudflare Home board</a></li>
+        <li><a href="#step-8"><span class="num" data-toc="8">8</span> Themes &amp; branding</a></li>
+        <li><a href="#step-9"><span class="num" data-toc="9">9</span> DIY screensavers</a></li>
+      </ul>
+
+      <div class="toc-group">Reference</div>
+      <ul class="toc">
+        <li><a href="#step-10"><span class="num">?</span> App quirks &amp; fixes</a></li>
+        <li><a href="#credits"><span class="num">&hearts;</span> Credits &amp; sources</a></li>
+      </ul>
+
+      <div class="sidebar-actions">
+        <a href="setup.html" class="nav-btn primary">Open Setup Helper</a>
+        <a href="index.html?demo=1" class="nav-btn">Preview Demo Board</a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero" id="overview">
+        <span class="kicker">Open-Source Living Room Handbook</span>
+        <h1>Turn a $40 onn 4K stick into a fast, private, personal TV hub</h1>
+        <p>Follow Phase 1 (about 35 minutes) for an ad-free, Apple-TV-crisp living room with YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity working smoothly. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, nine themes, and DIY screensavers.</p>
+        <div class="hero-pills">
+          <span class="pill">Tested on onn 4K Stick, Plus &amp; Pro</span>
+          <span class="pill">Zero database, zero build step</span>
+          <span class="pill">100% reversible steps</span>
+          <span class="pill">Secrets stay on Cloudflare</span>
+        </div>
+
+        <div class="diagram-wrap" aria-label="Couch Kit system architecture diagram">
+          <svg viewBox="0 0 920 276" role="img" aria-label="Architecture showing the onn 4K TV stick, Projectivy home screen, TV Bro, Cloudflare Pages, and private secrets">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8fb4ff"/>
+              </marker>
+              <marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffd38a"/>
+              </marker>
+            </defs>
+            <!-- TV Stick Box -->
+            <rect x="14" y="18" width="278" height="224" rx="14" fill="#182540" stroke="#8fb4ff" stroke-opacity="0.45"/>
+            <text x="32" y="44" fill="#8fb4ff" font-size="13" font-weight="700" letter-spacing="1.4">YOUR LIVING ROOM TV (ONN 4K)</text>
+            <rect x="30" y="58" width="246" height="52" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
+            <text x="44" y="80" fill="#f3f6fc" font-size="14" font-weight="700">Projectivy Launcher (Ad-Free)</text>
+            <text x="44" y="99" fill="#9fb0cf" font-size="12">YouTube, Netflix, Hulu, Disney+, DIRECTV</text>
+
+            <rect x="30" y="120" width="246" height="50" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
+            <text x="44" y="142" fill="#f3f6fc" font-size="14" font-weight="700">TV Bro (Home Board + Radio)</text>
+            <text x="44" y="160" fill="#9fb0cf" font-size="12">Clock, Calendar, To-dos, Weather, Cams</text>
+
+            <rect x="30" y="180" width="246" height="48" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
+            <text x="44" y="201" fill="#f3f6fc" font-size="14" font-weight="700">Aerial Views + Built-in Cast</text>
+            <text x="44" y="218" fill="#9fb0cf" font-size="12">DIY Screensaver &amp; Xfinity Phone Cast</text>
+
+            <!-- Cloudflare Pages Box -->
+            <rect x="342" y="18" width="256" height="224" rx="14" fill="#182540" stroke="#ffd38a" stroke-opacity="0.55"/>
+            <text x="360" y="44" fill="#ffd38a" font-size="13" font-weight="700" letter-spacing="1.4">CLOUDFLARE PAGES (FREE)</text>
+            <rect x="358" y="58" width="224" height="54" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
+            <text x="372" y="80" fill="#f3f6fc" font-size="14" font-weight="700">Static Board &amp; Helpers</text>
+            <text x="372" y="99" fill="#9fb0cf" font-size="12">index.html, setup.html, config.json</text>
+
+            <rect x="358" y="122" width="224" height="52" rx="10" fill="#0f182b" stroke="#ffd38a" stroke-opacity="0.5"/>
+            <text x="372" y="144" fill="#ffd38a" font-size="14" font-weight="700">Pages Functions</text>
+            <text x="372" y="162" fill="#9fb0cf" font-size="12">/api/calendar &amp; /api/feed</text>
+
+            <rect x="358" y="184" width="224" height="44" rx="10" fill="#0f182b" stroke="rgba(91,224,165,0.45)"/>
+            <text x="372" y="204" fill="#5be0a5" font-size="13" font-weight="700">Encrypted Secrets Vault</text>
+            <text x="372" y="220" fill="#9fb0cf" font-size="11">CALENDAR_ICS_URL, BOARD_KEY, FEED</text>
+
+            <!-- Right side sources -->
+            <rect x="648" y="18" width="256" height="66" rx="12" fill="#141d30" stroke="rgba(255,255,255,0.18)"/>
+            <text x="666" y="45" fill="#f3f6fc" font-size="14" font-weight="700">Your Phone or AI Agent</text>
+            <text x="666" y="66" fill="#9fb0cf" font-size="12">Edits config.json or live feed JSON</text>
+
+            <rect x="648" y="98" width="256" height="66" rx="12" fill="#141d30" stroke="rgba(255,255,255,0.18)"/>
+            <text x="666" y="125" fill="#f3f6fc" font-size="14" font-weight="700">Private iCal Calendar</text>
+            <text x="666" y="146" fill="#9fb0cf" font-size="12">Google, iCloud, or Outlook (.ics)</text>
+
+            <rect x="648" y="178" width="256" height="64" rx="12" fill="#141d30" stroke="rgba(255,255,255,0.18)"/>
+            <text x="666" y="204" fill="#f3f6fc" font-size="14" font-weight="700">Open Data &amp; Streams</text>
+            <text x="666" y="224" fill="#9fb0cf" font-size="12">Open-Meteo, SomaFM, Radio Browser</text>
+
+            <!-- Arrows -->
+            <line x1="342" y1="145" x2="294" y2="145" stroke="#8fb4ff" stroke-width="2.5" marker-end="url(#arr)"/>
+            <line x1="648" y1="52" x2="600" y2="80" stroke="#8fb4ff" stroke-width="2.2" marker-end="url(#arr)"/>
+            <line x1="648" y1="132" x2="600" y2="148" stroke="#ffd38a" stroke-width="2.2" marker-end="url(#arr-warm)"/>
+            <path d="M 776 242 L 776 260 Q 776 266 768 266 L 160 266 Q 152 266 152 258 L 152 246" fill="none" stroke="#8fb4ff" stroke-width="1.8" stroke-dasharray="5 5" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Interactive Theme Tour -->
+      <section class="card" id="themes-tour">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Product Tour</span>
+            <h2>Interactive 9-Theme Preview</h2>
+          </div>
+          <a id="open-theme-link" href="index.html?demo=1&theme=aurora" class="time-tag">Open full-screen demo &rarr;</a>
+        </div>
+        <p class="lead">Click any theme below to see its living-room palette. Every theme stays under 90 particles at 30 fps on a half-resolution canvas with zero CSS blur so it never lags on a 2 GB stick.</p>
+        <div class="theme-bar" id="theme-bar" role="toolbar" aria-label="Board theme selector"></div>
+        <div class="board-sim" id="board-sim">
+          <div class="sim-top">
+            <div>
+              <div style="font-size:0.8rem;opacity:0.75">Good evening</div>
+              <div class="sim-clock" id="sim-clock">6:40</div>
+            </div>
+            <div class="sim-brand">MH &middot; MAPLE HOUSE</div>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-card" id="sim-c1">
+              <div class="sim-h" id="sim-h1">Coming up &amp; To-dos</div>
+              <div>Today 7:00 PM &middot; Pizza night</div>
+              <div style="opacity:0.75;margin-top:0.25rem">&#9675; Pick up pizza dough</div>
+              <div style="opacity:0.7;margin-top:0.35rem;font-size:0.78rem">House Agent: Fireplace ready.</div>
+            </div>
+            <div class="sim-card" id="sim-c2">
+              <div class="sim-h" id="sim-h2">Weather in Duluth</div>
+              <div style="font-size:1.35rem;font-weight:300">27&deg; Partly cloudy</div>
+              <div style="opacity:0.8;margin-top:0.2rem">Snow likely around 11 PM. Down to 22&deg;, so bundle up.</div>
+            </div>
+            <div class="sim-card" id="sim-c3">
+              <div class="sim-h" id="sim-h3">On the TV</div>
+              <div>&#9654; Groove Salad (Live Radio)</div>
+              <div style="opacity:0.8;margin-top:0.25rem">Harbor Live Cam &middot; Fireplace 4K</div>
+              <div style="opacity:0.75;margin-top:0.25rem">93 days to Spring break</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1 -->
+      <section class="card" id="step-1">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge">Step 1</span>
+            <h2>Buy the right stick (onn 4K first)</h2>
+          </div>
+          <span class="time-tag">5 min</span>
+        </div>
+        <p class="lead">Couch Kit is tested first on Walmart's <strong>onn 4K</strong> lineup (U.S. setup region), and also works on other Google TV and Android TV devices.</p>
+        <div class="grid-3">
+          <div class="mini featured">
+            <h4>onn 4K Stick (2026) <span class="price">~$40-$50</span></h4>
+            <p>4K, 2 GB RAM, 8 GB storage, Wi-Fi 5, voice remote. Best budget starter with a clean app list.</p>
+            <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/18355665352" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
+            <span class="tag">Recommended starter</span>
+          </div>
+          <div class="mini">
+            <h4>onn 4K Plus <span class="price">~$50-$60</span></h4>
+            <p>4K Dolby Vision &amp; Atmos, 2 GB RAM, 16 GB storage, snappier chip for extra apps.</p>
+            <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/15557424949" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
+          </div>
+          <div class="mini">
+            <h4>onn 4K Pro Gen 2 <span class="price">~$70</span></h4>
+            <p>3 GB RAM, 32 GB storage, Wi-Fi 6, Find Remote. Best headroom for heavy apps like DIRECTV.</p>
+            <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/18318066383" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Hardware must-dos:</strong> Always power the stick from the <strong>wall adapter in the box</strong> (never the TV's USB port) and use the included <strong>HDMI extender</strong> for stronger Wi-Fi. Outside the U.S., use a Google TV Streamer (4K), Chromecast with Google TV, NVIDIA Shield TV, or built-in Google TV set because onn devices are U.S. region-locked on initial setup.
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-1" data-step="1">
+          <label for="chk-1">Done: Stick is plugged into HDMI with wall power and shows the Google TV welcome screen.</label>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card" id="step-2">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge">Step 2</span>
+            <h2>Wi-Fi, privacy &amp; 0.5x speed boost</h2>
+          </div>
+          <span class="time-tag">10 min</span>
+        </div>
+        <p class="lead">Use the Google Home app on your phone during initial setup, uncheck every bundled extra app, and put the stick on the same non-guest 5 GHz Wi-Fi as your phone.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Menu Path</th><th>Set To</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td><code>Settings &rsaquo; Privacy &rsaquo; Ads</code></td><td>Delete ad ID, personalization Off</td><td>Cuts ad tracking</td></tr>
+              <tr><td><code>Settings &rsaquo; Privacy &rsaquo; Usage &amp; diagnostics</code></td><td>Off</td><td>Stops background telemetry</td></tr>
+              <tr><td><code>Settings &rsaquo; System &rsaquo; About</code></td><td>Click OS build 7x &rarr; Developer options</td><td>Unlocks speed tuning</td></tr>
+              <tr><td><code>Developer options &rsaquo; Animation scales (3)</code></td><td><strong>0.5x</strong> (undo: set back to 1x)</td><td>Feels twice as snappy on 2 GB RAM</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-2" data-step="2">
+          <label for="chk-2">Done: Connected to home Wi-Fi, updates finished, ad tracking and diagnostics off.</label>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="card" id="step-3">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge">Step 3</span>
+            <h2>Priority everyday apps &amp; known quirks</h2>
+          </div>
+          <span class="time-tag">15 min</span>
+        </div>
+        <p class="lead">Install only the apps your household actually opens every week, plus the three small Play Store helpers. Knowing each app's quirks up front keeps the living room smooth.</p>
+        <div class="grid-3">
+          <div class="mini">
+            <h4>YouTube</h4>
+            <p>Built in. Sign into your phone's Google account so your ambient fireplace and live-cam playlists appear under <strong>You &rsaquo; Playlists</strong>.</p>
+          </div>
+          <div class="mini">
+            <h4>Netflix</h4>
+            <p>Play Store. Pressing <strong>Back</strong> traps you inside Netflix; press <strong>Home</strong> to return straight to Projectivy (or Back to sidebar &rsaquo; Get Help &rsaquo; Exit).</p>
+            <span class="tag warn">Quirk handled</span>
+          </div>
+          <div class="mini">
+            <h4>Hulu &amp; Disney+</h4>
+            <p>Play Store. Both block most VPN servers and cap Home-network changes at 4/year. Bypass both in VPN split tunneling (Step 5).</p>
+            <span class="tag warn">Split-tunnel VPN</span>
+          </div>
+          <div class="mini">
+            <h4>DIRECTV</h4>
+            <p>Play Store (<code>com.att.tv</code>). Works for satellite &amp; Stream. RAM-heavy on 2 GB sticks; bypass VPN to keep unlimited in-home streams.</p>
+            <span class="tag warn">Debloat + split-tunnel</span>
+          </div>
+          <div class="mini">
+            <h4>Comcast / Xfinity Stream</h4>
+            <p><strong>No native Google TV app.</strong> Open Xfinity Stream on your phone on the same home Wi-Fi and tap <strong>Cast</strong> to stream live cable to your stick.</p>
+            <span class="tag warn">Use phone Cast</span>
+          </div>
+          <div class="mini featured">
+            <h4>3 Couch Kit Helpers</h4>
+            <p><strong>Projectivy Launcher</strong> (home screen), <strong>TV Bro</strong> (Home board + live radio), and <strong>Aerial Views</strong> (DIY screensaver). All on Play Store.</p>
+            <span class="tag">Play Store only</span>
+          </div>
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-3" data-step="3">
+          <label for="chk-3">Done: Everyday apps signed in, Xfinity Cast tested (if used), and 3 helpers installed.</label>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="card" id="step-4">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge">Step 4</span>
+            <h2>Calm home screen &amp; hiding clutter</h2>
+          </div>
+          <span class="time-tag">10 min</span>
+        </div>
+        <p class="lead">Open <strong>Projectivy Launcher</strong>, grant <strong>Accessibility</strong> permission, turn on <strong>Override current launcher</strong> and <strong>Launch at boot</strong>, pin your Favorites row (Home Board, YouTube, Netflix, Hulu, Disney+, DIRECTV, VPN), and long-press unused apps &rarr; <strong>Hide</strong> (still reachable anytime under <em>Show hidden</em>).</p>
+
+        <div class="diagram-wrap" aria-label="TV remote control cheat sheet">
+          <svg viewBox="0 0 920 175" role="img" aria-label="Remote control quick reference for Home, Back, D-pad, and Select buttons">
+            <text x="18" y="24" fill="#ffd38a" font-size="13" font-weight="700" letter-spacing="1.4">REMOTE CONTROL CHEAT SHEET (SMOOTH EVERYDAY NAVIGATION)</text>
+            <rect x="18" y="40" width="210" height="118" rx="12" fill="#182540" stroke="#8fb4ff" stroke-opacity="0.45"/>
+            <text x="34" y="68" fill="#8fb4ff" font-size="15" font-weight="700">HOME Button</text>
+            <text x="34" y="92" fill="#f3f6fc" font-size="12.5">Exits Netflix cleanly back</text>
+            <text x="34" y="110" fill="#f3f6fc" font-size="12.5">to Projectivy from any app.</text>
+            <text x="34" y="136" fill="#9fb0cf" font-size="11.5">Fix slip: toggle Accessibility</text>
+
+            <rect x="244" y="40" width="210" height="118" rx="12" fill="#182540" stroke="rgba(255,255,255,0.16)"/>
+            <text x="260" y="68" fill="#ffd38a" font-size="15" font-weight="700">UP / DOWN in YouTube</text>
+            <text x="260" y="92" fill="#f3f6fc" font-size="12.5">Left/Right seeks inside a video.</text>
+            <text x="260" y="110" fill="#f3f6fc" font-size="12.5">Press Up/Down &rarr; Next to skip</text>
+            <text x="260" y="128" fill="#f3f6fc" font-size="12.5">to the next playlist video.</text>
+
+            <rect x="470" y="40" width="210" height="118" rx="12" fill="#182540" stroke="rgba(255,255,255,0.16)"/>
+            <text x="486" y="68" fill="#5be0a5" font-size="15" font-weight="700">D-PAD on Home Board</text>
+            <text x="486" y="92" fill="#f3f6fc" font-size="12.5">Moves focus across Live Radio,</text>
+            <text x="486" y="110" fill="#f3f6fc" font-size="12.5">Live Webcams, and Pause Sky.</text>
+            <text x="486" y="128" fill="#f3f6fc" font-size="12.5">Press Select to play or stop.</text>
+
+            <rect x="696" y="40" width="206" height="118" rx="12" fill="#182540" stroke="rgba(255,255,255,0.16)"/>
+            <text x="712" y="68" fill="#ffb36b" font-size="15" font-weight="700">LONG-PRESS Select</text>
+            <text x="712" y="92" fill="#f3f6fc" font-size="12.5">In Projectivy: Hide clutter,</text>
+            <text x="712" y="110" fill="#f3f6fc" font-size="12.5">Move tiles, or reorder rows</text>
+            <text x="712" y="128" fill="#f3f6fc" font-size="12.5">without deleting any app.</text>
+          </svg>
+        </div>
+
+        <details>
+          <summary>Optional Level 3: Make Projectivy permanent over Wi-Fi (ADB + Undo lines)</summary>
+          <p>Only needed if Google TV updates keep resetting your Home button. Enable <strong>Developer options &rsaquo; USB debugging &amp; Wireless debugging</strong>, install Android Platform Tools, then run from a computer on the same Wi-Fi (replace the sample IP/ports with yours):</p>
+          <div class="cmd-block">
+            <button type="button" class="copy-btn" data-copy>Copy</button>
+            <pre>adb pair 192.168.1.50:37123
+adb connect 192.168.1.50:41234
+adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
+adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith</pre>
+          </div>
+          <p><strong>Undo anytime</strong> (restores stock Google TV launcher and branded remote buttons):</p>
+          <div class="cmd-block">
+            <button type="button" class="copy-btn" data-copy>Copy</button>
+            <pre>adb shell pm enable com.google.android.apps.tv.launcherx
+adb shell pm enable com.google.android.tungsten.setupwraith</pre>
+          </div>
+        </details>
+
+        <div class="done-row">
+          <input type="checkbox" id="chk-4" data-step="4">
+          <label for="chk-4">Done: Home lands on one clean favorites row with zero ads, and Netflix exits cleanly via Home.</label>
+        </div>
+      </section>
+
+      <!-- Step 5 -->
+      <section class="card" id="step-5">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Step 5</span>
+            <h2>VPN &amp; split tunneling</h2>
+          </div>
+          <span class="time-tag">10 min</span>
+        </div>
+        <p class="lead">Install a Play Store VPN (such as Proton VPN), sign in via QR code, turn on <strong>Connect on boot</strong> and <strong>Allow LAN connections</strong>, and configure split tunneling so U.S. home-IP apps never break.</p>
+        <div class="grid-2">
+          <div class="mini">
+            <h4>Protected by VPN</h4>
+            <p>YouTube, TV Bro (Home board), live radio, live webcams, and any hotel or travel Wi-Fi.</p>
+            <span class="tag">Encrypted tunnel</span>
+          </div>
+          <div class="mini">
+            <h4>Bypass in Split Tunneling</h4>
+            <p><strong>Hulu</strong>, <strong>Disney+</strong>, and <strong>DIRECTV</strong> (avoids home-network errors and out-of-home limits). Pause VPN briefly when casting <strong>Xfinity Stream</strong>.</p>
+            <span class="tag warn">Direct home IP</span>
+          </div>
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-5" data-step="5">
+          <label for="chk-5">Done: VPN connected with Allow LAN on and home-IP apps bypassed.</label>
+        </div>
+      </section>
+
+      <!-- Step 6 -->
+      <section class="card" id="step-6">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Step 6</span>
+            <h2>Ambient channels, live radio &amp; webcams</h2>
+          </div>
+          <span class="time-tag">15 min</span>
+        </div>
+        <p class="lead">Zero extra apps required. Program your own channels on your phone and play direct HTTPS audio streams right on your Home board.</p>
+        <div class="grid-3">
+          <div class="mini">
+            <h4>YouTube Playlists</h4>
+            <p>Search <code>fireplace 4K crackling 10 hours</code>, <code>rain on window 4K no music</code>, or <code>cab ride 4K</code>. Save 5+ videos to a private playlist and turn on Autoplay.</p>
+          </div>
+          <div class="mini">
+            <h4>Live Webcams</h4>
+            <p>Search YouTube for <code>live cam</code> + your favorite city or harbor, filter by <strong>Live</strong>, and add your top two URLs into <code>board/config.json</code>.</p>
+          </div>
+          <div class="mini">
+            <h4>Live Radio on the Board</h4>
+            <p>Pick direct <code>https://</code> streams from <a href="https://somafm.com" target="_blank" rel="noopener noreferrer">SomaFM</a> or <a href="https://www.radio-browser.info" target="_blank" rel="noopener noreferrer">Radio Browser</a>. Click any radio pill in TV Bro to play while the board stays visible.</p>
+          </div>
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-6" data-step="6">
+          <label for="chk-6">Done: At least one ambient playlist built and radio/webcam picks chosen.</label>
+        </div>
+      </section>
+
+      <!-- Step 7 -->
+      <section class="card" id="step-7">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Step 7</span>
+            <h2>Cloudflare Pages Home board, calendar, to-dos &amp; agents</h2>
+          </div>
+          <span class="time-tag">25 min</span>
+        </div>
+        <p class="lead">Free static hosting on Cloudflare Pages. No database, no server maintenance, and your private calendar link never leaves Cloudflare.</p>
+        <div class="grid-2">
+          <div class="mini">
+            <h4>1. Fork &amp; Deploy to Cloudflare Pages</h4>
+            <p>Fork (or privately import) the repo on GitHub. In Cloudflare: <strong>Workers &amp; Pages &rsaquo; Create &rsaquo; Pages &rsaquo; Import Git repo</strong>.</p>
+            <p style="margin-top:0.45rem">Build command: <code>exit 0</code><br>Output directory: <code>board</code></p>
+          </div>
+          <div class="mini">
+            <h4>2. Personalize with Setup Helper</h4>
+            <p>Open <code>your-board.pages.dev/setup.html</code> on your phone, fill in your house, city, places, to-dos, radio, and webcams, then paste into <code>board/config.json</code> and commit.</p>
+            <p style="margin-top:0.45rem"><a href="setup.html">Open Setup Helper now &rarr;</a></p>
+          </div>
+          <div class="mini">
+            <h4>3. Add Cloudflare Secrets</h4>
+            <p>In Pages &rsaquo; <strong>Settings &rsaquo; Variables and Secrets</strong> (type <strong>Secret</strong>): add <code>CALENDAR_ICS_URL</code>, optional <code>BOARD_KEY</code>, and optional <code>BOARD_FEED_URL</code> (see <code>board/feed.example.json</code>). Retry deployment once.</p>
+          </div>
+          <div class="mini">
+            <h4>4. Open in TV Bro &amp; Update via Agent</h4>
+            <p>Visit <code>your-board.pages.dev/?key=your-key</code> once in TV Bro, bookmark as home page, and ask your AI agent anytime to add to-dos, countdowns, or radio stations.</p>
+          </div>
+        </div>
+        <div class="callout ok">
+          <strong>Privacy rule:</strong> Never paste <code>CALENDAR_ICS_URL</code>, <code>BOARD_FEED_URL</code>, or <code>BOARD_KEY</code> into <code>config.json</code>, commits, or chat. Keep secrets strictly in Cloudflare Pages Secrets.
+        </div>
+        <div class="done-row">
+          <input type="checkbox" id="chk-7" data-step="7">
+          <label for="chk-7">Done: Live Home board loads in TV Bro with your weather, calendar, to-dos, and playable radio.</label>
+        </div>
+      </section>
+
+      <!-- Step 8 -->
+      <section class="card" id="step-8">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Step 8</span>
+            <h2>Fun themes &amp; house branding</h2>
+          </div>
+          <span class="time-tag">10 min</span>
+        </div>
+        <p class="lead">Set <code>"theme": "auto"</code> in <code>board/config.json</code> so your board shifts automatically through the year (Snow in December, Ember in January, Aurora in spring, Beach in summer, Tape for Halloween), or pin <code>vinyl</code>, <code>arcade</code>, <code>terminal</code>, or <code>quiet</code>.</p>
+        <p class="lead">Want to invent your own? Copy one <code>.theme-*</code> color block in <code>board/style.css</code> (keeping card opacity at <code>0.90+</code> with zero CSS blur) and add its name to <code>THEMES</code> in <code>board/logic.js</code>.</p>
+        <div class="done-row">
+          <input type="checkbox" id="chk-8" data-step="8">
+          <label for="chk-8">Done: House monogram and seasonal or favorite theme are live on the TV.</label>
+        </div>
+      </section>
+
+      <!-- Step 9 -->
+      <section class="card" id="step-9">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Step 9</span>
+            <h2>Make your own screensavers</h2>
+          </div>
+          <span class="time-tag">15 min</span>
+        </div>
+        <p class="lead">Pick the idle experience that fits your living room:</p>
+        <div class="grid-3">
+          <div class="mini">
+            <h4>Route 1: Google Photos</h4>
+            <p>Zero computer needed. Create a landscape album on your phone and choose it under <strong>Settings &rsaquo; System &rsaquo; Ambient mode</strong>.</p>
+          </div>
+          <div class="mini featured">
+            <h4>Route 2: Aerial Views</h4>
+            <p>4K drone aerials OR your own USB / SMB / Plex / Jellyfin / Immich photos &amp; videos, plus clock, countdown, music, and live family message overlays.</p>
+          </div>
+          <div class="mini">
+            <h4>Route 3: Home Board Ambient</h4>
+            <p>Leave TV Bro on your Home board while playing live radio. Built-in subtle pixel drift protects against static burn-in.</p>
+          </div>
+        </div>
+        <details style="margin-top:0.9rem">
+          <summary>Aerial Views one-line ADB activation &amp; Undo command</summary>
+          <p>Google TV hides third-party screensavers, so run once over Wi-Fi ADB (and turn off <strong>Projectivy &rsaquo; Power &rsaquo; Enable internal idle detection</strong>):</p>
+          <div class="cmd-block">
+            <button type="button" class="copy-btn" data-copy>Copy</button>
+            <pre>adb shell settings put secure screensaver_components com.neilturner.aerialviews/.ui.screensaver.DreamActivity
+adb shell settings put system screen_off_timeout 600000</pre>
+          </div>
+          <p><strong>Undo anytime</strong> (restore Google Ambient mode):</p>
+          <div class="cmd-block">
+            <button type="button" class="copy-btn" data-copy>Copy</button>
+            <pre>adb shell settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop</pre>
+          </div>
+        </details>
+        <div class="done-row">
+          <input type="checkbox" id="chk-9" data-step="9">
+          <label for="chk-9">Done: Idle screen starts your chosen screensaver cleanly and wakes on any button.</label>
+        </div>
+      </section>
+
+      <!-- Step 10 Troubleshooting Accordion -->
+      <section class="card" id="step-10" aria-labelledby="faq-heading">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge">Reference</span>
+            <h2 id="faq-heading">Troubleshooting &amp; known app quirks</h2>
+          </div>
+          <button type="button" id="toggle-all" class="acc-toggle" aria-expanded="false">Expand all</button>
+        </div>
+        <p class="lead">All items below remain searchable with your browser's Find in Page (Ctrl+F / Cmd+F).</p>
+
+        <div id="faq-list">
+          <details>
+            <summary>Netflix will not exit when pressing Back (or Home flashes Google TV)</summary>
+            <p>Netflix intercepts the Back button instead of closing cleanly. Press the <strong>Home</strong> button to jump straight to Projectivy, or press Back to the left sidebar &rsaquo; <strong>Get Help &rsaquo; Exit Netflix</strong>. If Home flashes Google TV, toggle <strong>Settings &rsaquo; System &rsaquo; Accessibility &rsaquo; Projectivy</strong> Off and back On, or use Step 4 Level 3.</p>
+          </details>
+          <details>
+            <summary>Cannot find Comcast / Xfinity Stream in the Play Store (or casting fails)</summary>
+            <p>Comcast does not publish a native Google TV app. Open Xfinity Stream on your phone on the <strong>same non-guest home Wi-Fi</strong> and tap <strong>Cast</strong>. Turn on <strong>Allow LAN connections</strong> in your VPN and pause the VPN on the stick so Xfinity recognizes your home network for full cable channels.</p>
+          </details>
+          <details>
+            <summary>DIRECTV feels sluggish or warns about out-of-home stream limits</summary>
+            <p>Trim unused apps, set animation scales to <strong>0.5x</strong> (Step 2), restart the stick, and add DIRECTV to your VPN's <strong>Split Tunneling</strong> bypass list so it stays on your home IP (unlimited in-home streams). Heavy daily DIRECTV households benefit from the 3 GB RAM onn 4K Pro.</p>
+          </details>
+          <details>
+            <summary>Hulu or Disney+ shows a location or Home-network error</summary>
+            <p>Both services block most VPN servers and limit Home-network updates to 4 per year. Add Hulu and Disney+ to VPN <strong>Split Tunneling</strong> before signing in.</p>
+          </details>
+          <details>
+            <summary>Need to open an app I hid in Projectivy</summary>
+            <p>Nothing hidden was deleted. Open <strong>Projectivy Settings &rsaquo; Edit Categories &rsaquo; Show hidden</strong>, or Android <strong>Settings &rsaquo; Apps &rsaquo; See all apps</strong>.</p>
+          </details>
+          <details>
+            <summary>Home board shows "config.json could not be read", "Calendar is locked", or radio will not start</summary>
+            <p>Regenerate a clean file with <a href="setup.html">setup.html</a> to fix JSON typos. For locked calendars, visit <code>?key=your-board-key</code> once on that browser. For live radio, click the station pill a second time to unlock browser audio and verify the stream URL begins with <code>https://</code>.</p>
+          </details>
+          <details>
+            <summary>ADB pairing says "protocol fault" or "No route to host"</summary>
+            <p>Pair against the port shown inside the <strong>Pair device with pairing code</strong> popup (not the main Wireless debugging port), enter the code right away before it expires, and pause any VPN on your computer.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Credits -->
+      <section class="card" id="credits">
+        <div class="sec-head">
+          <div class="sec-title-wrap">
+            <span class="step-badge p2">Open Source</span>
+            <h2>Credits &amp; community inspiration</h2>
+          </div>
+        </div>
+        <p class="lead">Couch Kit builds on and recommends great work from independent developers, open data projects, and educators. No third-party code was copied into this repo.</p>
+        <div class="grid-2">
+          <div class="mini">
+            <h4>Open-Source TV Apps &amp; Debloat Repos</h4>
+            <p>
+              <a href="https://github.com/spocky/miproja1" target="_blank" rel="noopener noreferrer">Projectivy Launcher</a> &middot;
+              <a href="https://github.com/theothernt/AerialViews" target="_blank" rel="noopener noreferrer">Aerial Views</a> &middot;
+              <a href="https://github.com/truefedex/tv-bro" target="_blank" rel="noopener noreferrer">TV Bro</a> &middot;
+              <a href="https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation" target="_blank" rel="noopener noreferrer">Universal Android Debloater NG</a> &middot;
+              <a href="https://github.com/seun-novodev/android-tv-debloat-toolkit" target="_blank" rel="noopener noreferrer">Android TV Debloat Toolkit</a> &middot;
+              <a href="https://github.com/eurafaeldecarvalho/awesome-tv-debloat" target="_blank" rel="noopener noreferrer">awesome-tv-debloat</a> &middot;
+              <a href="https://github.com/Gathin23/cleanyourtv" target="_blank" rel="noopener noreferrer">cleanyourtv</a> &middot;
+              <a href="https://github.com/AryamanSi17/tv-debloat" target="_blank" rel="noopener noreferrer">tv-debloat</a> &middot;
+              <a href="https://github.com/localsend/localsend" target="_blank" rel="noopener noreferrer">LocalSend</a>
+            </p>
+          </div>
+          <div class="mini">
+            <h4>Open Data, Radio &amp; Creators</h4>
+            <p>
+              <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (weather, CC BY 4.0) &middot;
+              <a href="https://www.radio-browser.info" target="_blank" rel="noopener noreferrer">Radio Browser</a> &middot;
+              <a href="https://somafm.com" target="_blank" rel="noopener noreferrer">SomaFM</a> &middot;
+              <a href="https://www.youtube.com/@LonSeidman" target="_blank" rel="noopener noreferrer">Lon.TV</a> &middot;
+              <a href="https://www.youtube.com/@TechDoctorUK" target="_blank" rel="noopener noreferrer">TechDoctorUK</a> &middot;
+              <a href="https://troypoint.com/projectivy-launcher/" target="_blank" rel="noopener noreferrer">TROYPOINT</a> &middot;
+              r/AndroidTV &amp; r/Projectivy_Launcher
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Progress checklist persisted in localStorage
+    const STORAGE_KEY = 'couch-kit-guide-done';
+    const boxes = Array.from(document.querySelectorAll('input[data-step]'));
+    const fill = document.getElementById('progress-fill');
+    const label = document.getElementById('progress-label');
+
+    function loadDone() {
+      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+    const doneSet = loadDone();
+
+    function syncProgress() {
+      for (const box of boxes) {
+        const step = box.dataset.step;
+        box.checked = doneSet.has(step);
+        const badge = document.querySelector(`[data-toc="${step}"]`);
+        if (badge) {
+          badge.classList.toggle('done', box.checked);
+          badge.textContent = box.checked ? '\u2713' : step;
+        }
+      }
+      const count = doneSet.size;
+      fill.style.width = `${Math.round((count / boxes.length) * 100)}%`;
+      label.textContent = `${count} of ${boxes.length}`;
+    }
+
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        if (box.checked) doneSet.add(box.dataset.step);
+        else doneSet.delete(box.dataset.step);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet])); } catch {}
+        syncProgress();
+      });
+    }
+    syncProgress();
+
+    // Interactive 9-theme previewer
+    const THEMES = {
+      quiet:    { name: 'Quiet',    bg: 'linear-gradient(160deg,#1a2233,#0f1420)', card: 'rgba(26,33,49,0.94)', text: '#f4f6fb', accent: '#8fb4ff', play: '' },
+      snow:     { name: 'Snow',     bg: 'linear-gradient(160deg,#24405f,#0d1a2b)', card: 'rgba(22,40,62,0.94)', text: '#f4f6fb', accent: '#bfe3ff', play: '' },
+      ember:    { name: 'Ember',    bg: 'linear-gradient(160deg,#3a1608,#170b07)', card: 'rgba(40,18,10,0.92)', text: '#f4f6fb', accent: '#ffb35c', play: '' },
+      aurora:   { name: 'Aurora',   bg: 'linear-gradient(160deg,#0f2a44,#060d18)', card: 'rgba(11,23,40,0.92)', text: '#f4f6fb', accent: '#63f5c8', play: '' },
+      beach:    { name: 'Beach',    bg: 'linear-gradient(180deg,#ffb27a,#6a5fa8 68%,#1f4f7a)', card: 'rgba(28,44,84,0.90)', text: '#ffffff', accent: '#ffe08a', play: '' },
+      vinyl:    { name: 'Vinyl',    bg: 'linear-gradient(155deg,#2d2018,#120d0a)', card: 'rgba(33,24,19,0.94)', text: '#f7efe4', accent: '#f0b56d', play: '' },
+      arcade:   { name: 'Arcade',   bg: 'linear-gradient(180deg,#160a30,#26104a 55%,#0c071b)', card: 'rgba(20,12,42,0.93)', text: '#f7f2ff', accent: '#4df0ff', play: '' },
+      tape:     { name: 'Tape',     bg: 'linear-gradient(160deg,#2c1f3a,#120f1c)', card: 'rgba(36,26,52,0.94)', text: '#f8f1ff', accent: '#ff4fa3', play: '\u25B6 PLAY ' },
+      terminal: { name: 'Terminal', bg: 'linear-gradient(160deg,#04140b,#020a05)', card: 'rgba(3,18,9,0.94)',   text: '#c9ffdc', accent: '#39ff8b', play: '' },
+    };
+    const bar = document.getElementById('theme-bar');
+    const sim = document.getElementById('board-sim');
+    const simClock = document.getElementById('sim-clock');
+    const simCards = [document.getElementById('sim-c1'), document.getElementById('sim-c2'), document.getElementById('sim-c3')];
+    const simHeads = [document.getElementById('sim-h1'), document.getElementById('sim-h2'), document.getElementById('sim-h3')];
+    const openLink = document.getElementById('open-theme-link');
+
+    function setTheme(id) {
+      const t = THEMES[id] || THEMES.aurora;
+      sim.style.background = t.bg;
+      sim.style.color = t.text;
+      simClock.textContent = `${t.play}6:40`;
+      for (const c of simCards) c.style.background = t.card;
+      for (const h of simHeads) h.style.color = t.accent;
+      openLink.href = `index.html?demo=1&theme=${id}`;
+      for (const b of bar.querySelectorAll('button')) {
+        b.setAttribute('aria-pressed', b.dataset.theme === id ? 'true' : 'false');
+      }
+    }
+
+    for (const [id, t] of Object.entries(THEMES)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-btn';
+      btn.dataset.theme = id;
+      btn.textContent = t.name;
+      btn.addEventListener('click', () => setTheme(id));
+      bar.append(btn);
+    }
+    setTheme('aurora');
+
+    // Expand / Collapse all troubleshooting disclosures
+    const toggleAll = document.getElementById('toggle-all');
+    const faqItems = Array.from(document.querySelectorAll('#faq-list > details'));
+    function syncToggleBtn() {
+      const allOpen = faqItems.every((d) => d.open);
+      toggleAll.setAttribute('aria-expanded', String(allOpen));
+      toggleAll.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    }
+    toggleAll.addEventListener('click', () => {
+      const expand = toggleAll.getAttribute('aria-expanded') !== 'true';
+      for (const d of faqItems) d.open = expand;
+      syncToggleBtn();
+    });
+    for (const d of faqItems) d.addEventListener('toggle', syncToggleBtn);
+
+    // Copy buttons for ADB commands
+    for (const btn of document.querySelectorAll('[data-copy]')) {
+      btn.addEventListener('click', async () => {
+        const pre = btn.parentElement.querySelector('pre');
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        } catch {
+          btn.textContent = 'Select';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

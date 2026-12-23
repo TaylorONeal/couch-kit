@@ -21,6 +21,9 @@ try {
     await page.waitForSelector('html[data-ready="1"]');
     await page.screenshot({ path: out(`board-${t}`) });
   }
+  await page.goto('http://localhost:8799/guide.html');
+  await page.waitForLoadState('load');
+  await page.screenshot({ path: out('guide') });
   const mocks = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   await mocks.goto(`file://${root}mocks/index.html`);
   await mocks.waitForLoadState('load');

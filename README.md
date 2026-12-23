@@ -76,7 +76,9 @@ npm run check
 node scripts/serve.mjs
 ```
 
-Open `http://localhost:8788/?demo=1` to preview the board, try themes like `?demo=1&theme=aurora`, `?demo=1&theme=arcade`, or `?demo=1&theme=vinyl`, and open `http://localhost:8788/setup.html` to test the Setup Helper.
+Open `http://localhost:8788/?demo=1` to preview the board, open `http://localhost:8788/guide.html` for the **interactive visual Help & Onboarding Guide** (with SVG architecture diagrams, remote cheat sheet, saved setup progress, 9-theme previewer, and searchable app quirks), and open `http://localhost:8788/setup.html` to generate `board/config.json`.
+
+![Interactive visual Help and Setup Guide](docs/images/guide.png)
 
 ## For AI agents
 
@@ -86,8 +88,8 @@ If you are using an AI agent to help set up your TV or maintain your fork's Home
 
 | Path | What it does |
 |---|---|
-| `docs/` | Complete 10-step guide plus [The ideas, credits and inspiration](docs/ideas.md) |
-| `board/` | Static Home board (`index.html`, `app.js`, `logic.js`, `sky.js`, `style.css`, `config.json`) plus visual `setup.html` helper |
+| `docs/` | Complete 10-step Markdown guide plus [The ideas, credits and inspiration](docs/ideas.md) |
+| `board/` | Static Home board (`index.html`, `app.js`, `logic.js`, `sky.js`, `style.css`, `config.json`), visual `setup.html` config builder, `guide.html` interactive Help Center, and `feed.example.json` |
 | `functions/api/` | Cloudflare Pages Functions: `calendar.js` (private iCal reader) and `feed.js` (optional live to-dos and agent feed) |
 | `lib/ics.js` | Dependency-free iCal recurrence parser with unit tests in `tests/` |
 | `mocks/` and `scripts/` | Illustration generator, image stripper (`shrink-images.py`), local preview server, and privacy/style checker (`check.mjs`) |
