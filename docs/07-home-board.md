@@ -109,7 +109,7 @@ You have two simple ways to let your household or AI agent keep the board fresh:
    - *"Add a countdown for our beach trip on July 12 and switch the summer theme to vinyl."*
    - *"Add SomaFM Illinois Street Lounge to the TV live radio list."*
    The agent updates `board/config.json`, runs `npm test && npm run check`, and pushes. Cloudflare Pages updates the TV automatically.
-2. **Optional live JSON feed (`BOARD_FEED_URL`):** if you want instant updates without git commits, point `BOARD_FEED_URL` (as a Cloudflare Secret) at any private HTTPS JSON file your agent or shortcut writes to, shaped like:
+2. **Optional live JSON feed (`BOARD_FEED_URL`):** if you want instant updates without git commits, point `BOARD_FEED_URL` (as a Cloudflare Secret) at any private HTTPS JSON file your agent or shortcut writes to (see [`board/feed.example.json`](../board/feed.example.json) for a ready-to-copy template):
 
 ```json
 {

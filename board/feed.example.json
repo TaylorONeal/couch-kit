@@ -1,0 +1,13 @@
+{
+  "_readme": "Sample payload for the optional BOARD_FEED_URL secret in Cloudflare Pages. Host your own private copy over HTTPS and point BOARD_FEED_URL at it. See docs/07-home-board.md.",
+  "todos": [
+    { "text": "Take out recycling tonight", "done": false, "tag": "Home" },
+    { "text": "Order coffee beans", "done": false, "tag": "Kitchen" },
+    { "text": "Water patio plants", "done": true, "tag": "Yard" }
+  ],
+  "agent": {
+    "enabled": true,
+    "name": "House Agent",
+    "note": "Rain clears by 6 PM. Fireplace playlist and Groove Salad radio are ready."
+  }
+}

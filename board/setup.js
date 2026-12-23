@@ -14,6 +14,16 @@ function splitLines(text) {
     .filter(Boolean);
 }
 
+function parsePlaces(text) {
+  return splitLines(text).map((line) => {
+    const [name, latStr, lonStr, timezone, note] = line.split('|').map((s) => s.trim());
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
+    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) || !timezone) return null;
+    return { name, lat, lon, timezone, ...(note ? { note } : {}) };
+  }).filter(Boolean).slice(0, 4);
+}
+
 function parseTodos(text) {
   return splitLines(text).map((line) => {
     const done = /^\[x\]\s*/i.test(line);
@@ -90,9 +100,7 @@ function buildConfig() {
       { from: '10-20', to: '10-31', theme: 'tape' },
     ],
     fallbackTheme: 'quiet',
-    places: [
-      { name: 'Lisbon', lat: 38.7223, lon: -9.1393, timezone: 'Europe/Lisbon', note: 'Sample place' },
-    ],
+    places: parsePlaces(data.get('places')),
     countdowns: parseCountdowns(data.get('countdowns')),
     todos: parseTodos(data.get('todos')),
     agent: {
@@ -171,7 +179,20 @@ fetch('config.json', { cache: 'no-store' })
     if (cfg.home?.timezone) document.getElementById('home-tz').value = cfg.home.timezone;
     if (cfg.home?.lat !== undefined) document.getElementById('home-lat').value = String(cfg.home.lat);
     if (cfg.home?.lon !== undefined) document.getElementById('home-lon').value = String(cfg.home.lon);
+    if (cfg.units === 'celsius' || cfg.units === 'fahrenheit') {
+      const radio = form.querySelector(`input[name="units"][value="${cfg.units}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (cfg.clock === '12h' || cfg.clock === '24h') {
+      const radio = form.querySelector(`input[name="clock"][value="${cfg.clock}"]`);
+      if (radio) radio.checked = true;
+    }
     if (cfg.theme) document.getElementById('theme').value = cfg.theme;
+    if (Array.isArray(cfg.places)) {
+      document.getElementById('places-input').value = cfg.places
+        .map((p) => `${p.name} | ${p.lat} | ${p.lon} | ${p.timezone}${p.note ? ` | ${p.note}` : ''}`)
+        .join('\n');
+    }
     if (cfg.agent?.name) document.getElementById('agent-name').value = cfg.agent.name;
     if (cfg.agent?.note) document.getElementById('agent-note').value = cfg.agent.note;
     if (Array.isArray(cfg.todos) && cfg.todos.length) {
