@@ -54,6 +54,8 @@ Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `
 
 ## Step C: personalize with the visual Setup Helper (5 minutes)
 
+![Setup Helper generating valid config.json for fictional Cedar Cabin](images/setup-demo.png)
+
 Instead of wrestling with JSON commas by hand:
 
 1. Open `https://your-board.pages.dev/setup.html` on your phone or laptop.

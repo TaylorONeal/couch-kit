@@ -287,13 +287,14 @@
     }
     .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 620px; }
 
-    /* Interactive Theme Previewer */
-    .theme-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.8rem 0 1rem; }
-    .theme-btn {
+    /* Interactive Theme Previewer inside OLED TV Frame */
+    .theme-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0.8rem 0 1rem; }
+    .theme-bar { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+    .theme-btn, .house-btn {
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 0.42rem 0.8rem;
+      padding: 0.38rem 0.76rem;
       border-radius: 99px;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.05);
@@ -305,20 +306,40 @@
       color: #0c1220;
       border-color: transparent;
     }
+    .house-btn[aria-pressed="true"] {
+      background: var(--accent2);
+      color: #16141c;
+      border-color: transparent;
+    }
+    .tv-frame-mini {
+      border-radius: 18px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2b3346, #0b0f18 45%, #1d2434);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+    .tv-stand-mini {
+      width: 140px;
+      height: 8px;
+      margin: 0 auto;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(90deg, #10141f, #394359, #10141f);
+    }
     .board-sim {
-      border-radius: 14px;
-      padding: 1.2rem;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: grid;
       gap: 0.9rem;
     }
     .sim-top { display: flex; justify-content: space-between; align-items: baseline; }
     .sim-clock { font-size: 2.3rem; font-weight: 300; line-height: 1; }
-    .sim-brand { font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
+    .sim-brand { font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
     .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
     @media (max-width: 640px) { .sim-grid { grid-template-columns: 1fr; } }
     .sim-card { border-radius: 10px; padding: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85rem; }
     .sim-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; margin-bottom: 0.4rem; }
+    .sim-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; opacity: 0.75; }
+    .sim-badge { background: rgba(255, 211, 138, 0.9); color: #16151c; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 99px; }
 
     /* Code blocks with copy */
     .cmd-block {
@@ -551,36 +572,46 @@
           </div>
           <a id="open-theme-link" href="index.html?demo=1&theme=aurora" class="time-tag">Open full-screen demo &rarr;</a>
         </div>
-        <p class="lead">Click any theme below to see its living-room palette. Every theme stays under 90 particles at 30 fps on a half-resolution canvas with zero CSS blur so it never lags on a 2 GB stick.</p>
-        <div class="theme-bar" id="theme-bar" role="toolbar" aria-label="Board theme selector"></div>
-        <div class="board-sim" id="board-sim">
-          <div class="sim-top">
-            <div>
-              <div style="font-size:0.8rem;opacity:0.75">Good evening</div>
-              <div class="sim-clock" id="sim-clock">6:40</div>
+        <p class="lead">Switch between <strong>fictional household profiles</strong> and all <strong>9 lag-free themes</strong> below. Every theme stays under 90 particles at 30 fps on a half-resolution canvas with zero CSS blur so it runs smoothly on a 2 GB stick.</p>
+        <div class="theme-controls">
+          <div class="theme-bar" id="theme-bar" role="toolbar" aria-label="Board theme selector"></div>
+          <div class="theme-bar" id="house-bar" role="toolbar" aria-label="Fictional household preset selector"></div>
+        </div>
+        <div class="tv-frame-mini">
+          <div class="board-sim" id="board-sim">
+            <div class="sim-top">
+              <div>
+                <div id="sim-greeting" style="font-size:0.8rem;opacity:0.75">Good evening</div>
+                <div class="sim-clock" id="sim-clock">6:40</div>
+              </div>
+              <div class="sim-brand" id="sim-brand">MH &middot; MAPLE HOUSE</div>
             </div>
-            <div class="sim-brand">MH &middot; MAPLE HOUSE</div>
-          </div>
-          <div class="sim-grid">
-            <div class="sim-card" id="sim-c1">
-              <div class="sim-h" id="sim-h1">Coming up &amp; To-dos</div>
-              <div>Today 7:00 PM &middot; Pizza night</div>
-              <div style="opacity:0.75;margin-top:0.25rem">&#9675; Pick up pizza dough</div>
-              <div style="opacity:0.7;margin-top:0.35rem;font-size:0.78rem">House Agent: Fireplace ready.</div>
+            <div class="sim-grid">
+              <div class="sim-card" id="sim-c1">
+                <div class="sim-h" id="sim-h1">Coming up &amp; To-dos</div>
+                <div id="sim-event">Today 7:00 PM &middot; Pizza night</div>
+                <div id="sim-todo" style="opacity:0.78;margin-top:0.25rem">&#9675; Pick up pizza dough</div>
+                <div id="sim-agent" style="opacity:0.72;margin-top:0.35rem;font-size:0.78rem">House Agent: Fireplace ready.</div>
+              </div>
+              <div class="sim-card" id="sim-c2">
+                <div class="sim-h" id="sim-h2">Weather in Duluth</div>
+                <div id="sim-temp" style="font-size:1.35rem;font-weight:300">27&deg; Partly cloudy</div>
+                <div id="sim-story" style="opacity:0.82;margin-top:0.2rem">Snow likely around 11 PM. Down to 22&deg;, so bundle up.</div>
+              </div>
+              <div class="sim-card" id="sim-c3">
+                <div class="sim-h" id="sim-h3">On the TV</div>
+                <div id="sim-radio">&#9654; Groove Salad (Live Radio)</div>
+                <div id="sim-media" style="opacity:0.82;margin-top:0.25rem">Harbor Live Cam &middot; Fireplace 4K</div>
+                <div id="sim-count" style="opacity:0.76;margin-top:0.25rem">93 days to Spring break</div>
+              </div>
             </div>
-            <div class="sim-card" id="sim-c2">
-              <div class="sim-h" id="sim-h2">Weather in Duluth</div>
-              <div style="font-size:1.35rem;font-weight:300">27&deg; Partly cloudy</div>
-              <div style="opacity:0.8;margin-top:0.2rem">Snow likely around 11 PM. Down to 22&deg;, so bundle up.</div>
-            </div>
-            <div class="sim-card" id="sim-c3">
-              <div class="sim-h" id="sim-h3">On the TV</div>
-              <div>&#9654; Groove Salad (Live Radio)</div>
-              <div style="opacity:0.8;margin-top:0.25rem">Harbor Live Cam &middot; Fireplace 4K</div>
-              <div style="opacity:0.75;margin-top:0.25rem">93 days to Spring break</div>
+            <div class="sim-foot">
+              <span id="sim-places">Lisbon 61&deg; &middot; Kyoto 44&deg; &middot; Reykjavik 33&deg;</span>
+              <span class="sim-badge">Fictional sample data</span>
             </div>
           </div>
         </div>
+        <div class="tv-stand-mini" aria-hidden="true"></div>
       </section>
 
       <!-- Step 1 -->
@@ -1051,23 +1082,104 @@ adb shell settings put system screen_off_timeout 600000</pre>
       terminal: { name: 'Terminal', bg: 'linear-gradient(160deg,#04140b,#020a05)', card: 'rgba(3,18,9,0.94)',   text: '#c9ffdc', accent: '#39ff8b', play: '' },
     };
     const bar = document.getElementById('theme-bar');
+    const houseBar = document.getElementById('house-bar');
     const sim = document.getElementById('board-sim');
     const simClock = document.getElementById('sim-clock');
     const simCards = [document.getElementById('sim-c1'), document.getElementById('sim-c2'), document.getElementById('sim-c3')];
     const simHeads = [document.getElementById('sim-h1'), document.getElementById('sim-h2'), document.getElementById('sim-h3')];
     const openLink = document.getElementById('open-theme-link');
 
+    const HOUSES = {
+      maple: {
+        label: 'Maple House',
+        theme: 'aurora',
+        greeting: 'Good evening',
+        time: '6:40',
+        brand: 'MH \u00b7 MAPLE HOUSE',
+        event: 'Today 7:00 PM \u00b7 Pizza night',
+        todo: '\u25cb Pick up pizza dough',
+        agent: 'House Agent: Fireplace ready.',
+        wxHead: 'Weather in Duluth',
+        temp: '27\u00b0 Partly cloudy',
+        story: 'Snow likely around 11 PM. Down to 22\u00b0, so bundle up.',
+        radio: '\u25b6 Groove Salad (Live Radio)',
+        media: 'Harbor Live Cam \u00b7 Fireplace 4K',
+        count: '93 days to Spring break',
+        places: 'Lisbon 61\u00b0 \u00b7 Kyoto 44\u00b0 \u00b7 Reykjavik 33\u00b0',
+      },
+      cedar: {
+        label: 'Cedar Cabin',
+        theme: 'vinyl',
+        greeting: 'Good evening',
+        time: '8:15',
+        brand: 'CC \u00b7 CEDAR CABIN',
+        event: 'Tomorrow 8:00 AM \u00b7 Trailhead hike',
+        todo: '\u25cb Restock espresso beans',
+        agent: 'Cabin Agent: Clear sky. Jazz radio queued.',
+        wxHead: 'Weather in Bend',
+        temp: '41\u00b0 Clear',
+        story: 'Dry for the next 12 hours. Between 34\u00b0 and 49\u00b0.',
+        radio: '\u25b6 Lush Lounge (Live Radio)',
+        media: 'Mountain Ridge Cam \u00b7 Vinyl Room 4K',
+        count: '18 days to Ski weekend',
+        places: 'Portland 48\u00b0 \u00b7 Austin 64\u00b0 \u00b7 Tokyo 52\u00b0',
+      },
+      harbor: {
+        label: 'Harbor Loft',
+        theme: 'arcade',
+        greeting: 'Good night',
+        time: '9:30',
+        brand: 'HL \u00b7 HARBOR LOFT',
+        event: 'Fri 7:30 PM \u00b7 Board game night',
+        todo: '\u25cb Charge spare game controllers',
+        agent: 'Loft Agent: Rain clears before 10 PM.',
+        wxHead: 'Weather in Portland, ME',
+        temp: '39\u00b0 Light rain',
+        story: 'Rain now, so grab a jacket. Between 36\u00b0 and 44\u00b0.',
+        radio: '\u25b6 Drone Zone (Live Radio)',
+        media: 'Shibuya Live Cam \u00b7 Slow Trains 4K',
+        count: '42 days to Summer ferry',
+        places: 'Dublin 47\u00b0 \u00b7 Montreal 29\u00b0 \u00b7 Miami 74\u00b0',
+      },
+    };
+
+    let activeTheme = 'aurora';
+    let activeHouse = 'maple';
+
     function setTheme(id) {
-      const t = THEMES[id] || THEMES.aurora;
+      activeTheme = THEMES[id] ? id : 'aurora';
+      const t = THEMES[activeTheme];
+      const h = HOUSES[activeHouse];
       sim.style.background = t.bg;
       sim.style.color = t.text;
-      simClock.textContent = `${t.play}6:40`;
+      simClock.textContent = `${t.play}${h.time}`;
       for (const c of simCards) c.style.background = t.card;
-      for (const h of simHeads) h.style.color = t.accent;
-      openLink.href = `index.html?demo=1&theme=${id}`;
+      for (const hd of simHeads) hd.style.color = t.accent;
+      openLink.href = `index.html?demo=1&theme=${activeTheme}`;
       for (const b of bar.querySelectorAll('button')) {
-        b.setAttribute('aria-pressed', b.dataset.theme === id ? 'true' : 'false');
+        b.setAttribute('aria-pressed', b.dataset.theme === activeTheme ? 'true' : 'false');
       }
+    }
+
+    function setHouse(id) {
+      activeHouse = HOUSES[id] ? id : 'maple';
+      const h = HOUSES[activeHouse];
+      document.getElementById('sim-greeting').textContent = h.greeting;
+      document.getElementById('sim-brand').textContent = h.brand;
+      document.getElementById('sim-event').textContent = h.event;
+      document.getElementById('sim-todo').textContent = h.todo;
+      document.getElementById('sim-agent').textContent = h.agent;
+      document.getElementById('sim-h2').textContent = h.wxHead;
+      document.getElementById('sim-temp').textContent = h.temp;
+      document.getElementById('sim-story').textContent = h.story;
+      document.getElementById('sim-radio').textContent = h.radio;
+      document.getElementById('sim-media').textContent = h.media;
+      document.getElementById('sim-count').textContent = h.count;
+      document.getElementById('sim-places').textContent = h.places;
+      for (const b of houseBar.querySelectorAll('button')) {
+        b.setAttribute('aria-pressed', b.dataset.house === activeHouse ? 'true' : 'false');
+      }
+      setTheme(h.theme);
     }
 
     for (const [id, t] of Object.entries(THEMES)) {
@@ -1079,7 +1191,16 @@ adb shell settings put system screen_off_timeout 600000</pre>
       btn.addEventListener('click', () => setTheme(id));
       bar.append(btn);
     }
-    setTheme('aurora');
+    for (const [id, h] of Object.entries(HOUSES)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'house-btn';
+      btn.dataset.house = id;
+      btn.textContent = h.label;
+      btn.addEventListener('click', () => setHouse(id));
+      houseBar.append(btn);
+    }
+    setHouse('maple');
 
     // Expand / Collapse all troubleshooting disclosures
     const toggleAll = document.getElementById('toggle-all');

@@ -4,9 +4,9 @@
 
 No sponsored rows, no autoplaying trailers, no lag. Just your everyday U.S. apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one crisp row, unused clutter hidden yet reachable, plus a free **Cloudflare Pages Home board** with your calendar, household to-dos, AI agent brief, plain-English weather, live internet radio, live webcams, nine lag-free seasonal themes, and custom screensavers.
 
-![The Home board on a TV in the Snow theme, with sample data](docs/images/board-snow.png)
+![Couch Kit pro product demo: OLED TV running Aurora Home board next to phone Setup Helper, fictional sample data](docs/images/hero-product.png)
 
-*The Home board, hosted free on Cloudflare Pages with zero database and zero runtime dependencies. Sample data.*
+*Couch Kit in action: an ad-free onn 4K TV stick paired with your own free Cloudflare Pages Home board and mobile Setup Helper. Fictional sample data.*
 
 ---
 
@@ -61,10 +61,11 @@ Unlike generic TV dashboards that require servers, subscriptions, or heavy frame
 
 | | |
 |---|---|
-| ![YouTube playlist on a phone and a fireplace playing on the TV](docs/images/playlist.png) | ![A clean home screen with one row of favorites](docs/images/home.png) |
-| ![A screensaver with a clock and a family note](docs/images/screensaver.png) | ![How the calendar and feed reach the TV through Cloudflare](docs/images/cloudflare.png) |
+| ![Clean Projectivy home screen with everyday U.S. apps](docs/images/home.png) | ![Zero-code Setup Helper generating config.json for fictional Cedar Cabin](docs/images/setup-demo.png) |
+| ![YouTube playlist on a phone and a fireplace playing on the TV](docs/images/playlist.png) | ![DIY Aerial Views screensaver with clock and family note](docs/images/screensaver.png) |
+| ![VPN split tunneling for U.S. streaming and cable apps](docs/images/vpn.png) | ![How the calendar and feed reach the TV through Cloudflare](docs/images/cloudflare.png) |
 
-*Every picture in this repo is an illustration or the real Home board running on made-up sample data.*
+*Every picture in this repo is a studio product demo illustration or the real Home board running on fictional sample data.*
 
 ---
 
