@@ -54,7 +54,7 @@ body.theme-arcade .clock { text-shadow: 0 0 1.2vw rgba(77, 240, 255, 0.35); }
   padding: 2.3vw 5vw 2.1vw;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
-  gap: 1.2vw;
+  gap: 0.95vw;
 }
 @media (prefers-reduced-motion: no-preference) {
   #board { transition: transform 2s ease; }
@@ -63,7 +63,7 @@ body.theme-arcade .clock { text-shadow: 0 0 1.2vw rgba(77, 240, 255, 0.35); }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5vw; }
 .top-right { display: flex; align-items: center; gap: 1.2vw; }
 .greeting { color: var(--dim); font-size: 1.2vw; letter-spacing: 0.04em; }
-.clock { font-family: var(--display); font-size: 6.4vw; font-weight: 300; line-height: 0.95; letter-spacing: -0.02em; }
+.clock { font-family: var(--display); font-size: 6vw; font-weight: 300; line-height: 0.95; letter-spacing: -0.02em; }
 .date { font-size: 1.45vw; color: var(--dim); margin-top: 0.3vw; }
 
 .brand { display: flex; align-items: center; gap: 0.75vw; opacity: 0.88; }
@@ -85,7 +85,7 @@ body.theme-arcade .clock { text-shadow: 0 0 1.2vw rgba(77, 240, 255, 0.35); }
 }
 
 .grid { display: grid; grid-template-columns: 1.08fr 1.18fr 0.98fr; gap: 1.2vw; min-height: 0; }
-.col-stack { display: grid; grid-template-rows: 1.02fr 0.98fr; gap: 1.1vw; min-height: 0; }
+.col-stack { display: grid; grid-template-rows: fit-content(62%) minmax(0, 1fr); gap: 0.95vw; min-height: 0; }
 .col-stack.single { grid-template-rows: 1fr; }
 
 .card {
@@ -97,7 +97,7 @@ body.theme-arcade .clock { text-shadow: 0 0 1.2vw rgba(77, 240, 255, 0.35); }
   overflow: hidden;
   backdrop-filter: none;
 }
-.card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6vw; margin-bottom: 0.55vw; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6vw; margin-bottom: 0.4vw; }
 .card-head h2 { margin: 0; }
 h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent); font-weight: 600; }
 .muted { color: var(--dim); }
@@ -115,8 +115,8 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .event .time { font-size: 0.98vw; color: var(--dim); }
 .event .title { font-size: 1.22vw; line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.desk { display: flex; flex-direction: column; justify-content: space-between; gap: 0.45vw; }
-.todos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.34vw; }
+.desk { display: flex; flex-direction: column; justify-content: space-between; gap: 0.34vw; }
+.todos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.26vw; }
 .todo { display: flex; align-items: baseline; gap: 0.55vw; font-size: 1.04vw; line-height: 1.2; }
 .todo-box { color: var(--accent); font-weight: 700; flex: none; }
 .todo.done { color: var(--dim); text-decoration: line-through; }
@@ -146,7 +146,7 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .count-n { font-size: 2.1vw; font-weight: 300; color: var(--accent2); min-width: 2.9vw; }
 .count-label { font-size: 1.06vw; color: var(--dim); }
 
-.tonight { display: flex; flex-direction: column; gap: 0.52vw; }
+.tonight { display: flex; flex-direction: column; gap: 0.4vw; }
 .sub-block { display: grid; gap: 0.3vw; }
 .sub-label { font-size: 0.76vw; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
 .pill-row { display: flex; flex-wrap: wrap; gap: 0.36vw; }
@@ -163,7 +163,7 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .pill .sub { color: var(--dim); font-size: 0.76vw; }
 .pill.playing { border-color: var(--accent); color: var(--accent); background: rgba(255, 255, 255, 0.12); }
 
-.playlists { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.32vw; }
+.playlists { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.32vw 1.1vw; }
 .pl { display: flex; align-items: center; gap: 0.55vw; font-size: 1.02vw; }
 .pl-icon { width: 1.35vw; height: 1.35vw; color: var(--accent); flex: none; }
 
@@ -182,9 +182,11 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .foot-btn, .foot-link, .chip-btn {
   appearance: none;
   font: inherit; font-size: 0.84vw; color: var(--dim); text-decoration: none;
-  background: transparent; border: 1px solid var(--line); border-radius: 1.2vw;
+  background: var(--card); border: 1px solid var(--line); border-radius: 1.2vw;
   padding: 0.14vw 0.65vw; cursor: pointer;
 }
+/* The sky runs behind the footer, so its text gets a solid backing. */
+.foot-status { background: var(--card); border-radius: 1.2vw; padding: 0.14vw 0.75vw; margin-left: -0.75vw; }
 .demo-tag { color: #14121c; background: var(--accent2); padding: 0.14vw 0.68vw; border-radius: 1vw; font-weight: 600; }
 
 /* High-contrast TV D-pad focus indicator */
@@ -194,9 +196,22 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
   color: var(--text);
 }
 
+/* One entrance when the board opens, transform and opacity only. `data-live` is
+   missing on frozen screenshots (?now=), so those are never caught mid-move. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a) { transition: transform 0.18s ease-out; }
+  :is(button, a):focus-visible { transform: scale(1.06); }
+  [data-live] :is(.top, .card, .place, .foot) { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  [data-live] .weather { animation-delay: 0.08s; }
+  [data-live] .side .card { animation-delay: 0.16s; }
+  [data-live] .place { animation-delay: 0.24s; }
+  [data-live] .foot { animation-delay: 0.32s; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(1.2vw); } }
+
 [hidden] { display: none !important; }
 
 /* Beach sits on a bright sunset, so the top line gets a little shade. */
-body.theme-beach { --dim: rgba(255, 255, 255, 0.84); }
-body.theme-beach .top { text-shadow: 0 0.1vw 0.6vw rgba(90, 30, 60, 0.35); }
+body.theme-beach { --dim: rgba(255, 255, 255, 0.88); }
+body.theme-beach .top { text-shadow: 0 0.1vw 0.6vw rgba(60, 20, 60, 0.6); }
 body.theme-beach .brand .mark { border-color: #fff; color: #fff; }

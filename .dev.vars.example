@@ -1,0 +1,19 @@
+# For testing the calendar and feed functions locally with Wrangler.
+# Copy to .dev.vars (git-ignored) and fill in your copy. Never edit real
+# values into this file. On the live site these go in Cloudflare Pages:
+# Settings > Variables and Secrets, type Secret.
+
+# Secret iCal address of your calendar
+CALENDAR_ICS_URL=
+
+# Optional: asks for ?key=... once per browser before showing the calendar or feed
+BOARD_KEY=
+
+# Optional: private JSON feed, same shape as board/feed.example.json
+BOARD_FEED_URL=
+
+# Optional: set to busy to hide event titles
+CALENDAR_PRIVACY=
+
+# Optional: days ahead to show, 1 to 31
+CALENDAR_DAYS=7

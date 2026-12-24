@@ -1,6 +1,9 @@
 // Redraws every picture in docs/images: the real board with sample data in
 // each theme, then the illustrations in mocks/index.html.
-// Needs Playwright with Chromium: npm i -D playwright && npx playwright install chromium
+// Needs Playwright with Chromium, kept out of package.json on purpose:
+//   npm i --no-save playwright && npx playwright install chromium
+// To use the Chrome you already have, skip the second command and set
+// PLAYWRIGHT_CHANNEL=chrome.
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +16,7 @@ const themes = ['quiet', 'snow', 'ember', 'aurora', 'beach', 'vinyl', 'arcade', 
 
 const server = spawn(process.execPath, ['scripts/serve.mjs'], { cwd: root, env: { ...process.env, PORT: '8799' } });
 await new Promise((r) => setTimeout(r, 800));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, timezoneId: 'America/Chicago' });
   for (const t of themes) {

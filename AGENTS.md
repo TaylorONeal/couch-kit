@@ -6,9 +6,9 @@ Guidance for any AI agent that works in this repo or helps a person set up their
 
 A person with an inexpensive **onn 4K** Google TV stick (or another compatible Google TV / Android TV device) finishes with:
 
-1. **Fast, debloated everyday TV (Steps 1 to 4):** their priority apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one clean row on **Projectivy Launcher**, unwanted apps hidden without deleting them, and known quirks (like Netflix Back/Home exit and Xfinity casting) handled smoothly.
+1. **A calm everyday TV (Steps 1 to 4):** their priority apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one clean row on **Projectivy Launcher**, unwanted apps hidden without deleting them, and known quirks (like Netflix Back/Home exit and Xfinity casting) handled smoothly.
 2. **Privacy and ambient channels (Steps 5 to 6):** a VPN with **split tunneling** for U.S. streaming/cable apps, YouTube playlists as ambient channels, live webcams, and live internet radio.
-3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, plain-English weather, places, countdowns, playable live radio, nine crisp lag-free themes, and custom screensavers.
+3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, plain-English weather, places, countdowns, playable live radio, nine animated themes, and custom screensavers.
 
 The guide in `docs/` is the source of truth, in order 01 to 10. `README.md` is the overview. `docs/ideas.md` holds the design principles and credits.
 
@@ -54,7 +54,10 @@ Menus on Google TV move between updates. If a path in the guide does not match w
 | `board/` | Static page (`index.html`, `app.js`, `logic.js`, `sky.js`, `style.css`, `config.json`) plus `setup.html` and `setup.js` config generator |
 | `functions/api/calendar.js` | Cloudflare Pages Function. Reads `CALENDAR_ICS_URL` from `env`, returns at most 20 upcoming events |
 | `functions/api/feed.js` | Optional Cloudflare Pages Function. Reads `BOARD_FEED_URL` from `env` for live to-dos and agent notes |
-| `lib/ics.js` | Calendar reader, zero dependencies |
+| `lib/ics.js` | Calendar reader, no dependencies |
+| `docs/architecture.md` | How the board fits together, the sky budget, how to add a scene |
+| `THIRD_PARTY_NOTICES.md` | Services, projects, licenses and trademarks. Add a line when you add a service, stream or credited project |
+| `CHANGELOG.md` | What changed in each version |
 | `tests/` | `node --test`. Every pure rule in `logic.js`, `feed.js`, and every calendar case has a test |
 | `mocks/index.html` | Every illustration in `docs/images`, drawn in HTML |
 | `scripts/` | `check.mjs` (privacy and style), `serve.mjs` (local preview), `render-mocks.mjs` and `shrink-images.py` (pictures) |
@@ -63,6 +66,8 @@ Rules:
 
 - No build step and no runtime dependencies. The board must run from plain files on Cloudflare Pages or any static host.
 - Keep it cheap on a TV stick: one canvas, at most 90 particles, 30 frames a second, half resolution, no CSS backdrop blur, a still frame under reduced motion, and a Pause sky button. Cards stay nearly opaque (`0.90+`) so text reads from across a room.
+- Sky scenes paint gradients and detail once into offscreen pictures, then only move and fade them, within `MAX_DRAWS`. Nothing is built inside the frame loop. Read [docs/architecture.md](docs/architecture.md#the-sky-budget) before touching `sky.js`.
+- Do not claim something was tested on a device unless a person did it. Link prices, limits and device facts to a source.
 - Text from config, the calendar, or the feed is set with `textContent`, never `innerHTML`. Only `https://` URLs are allowed for links and audio streams.
 - No em dashes or en dashes anywhere. No model names or tool-specific setup in shared files.
 - A change to what the board shows comes with a test and, when it is visible, redrawn pictures.

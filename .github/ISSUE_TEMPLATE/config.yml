@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a leak or security problem privately
+    url: https://github.com/TaylorONeal/couch-kit/security/advisories/new
+    about: Anything that could expose a calendar, feed or key. Please do not open a public issue.
+  - name: Troubleshooting guide
+    url: https://github.com/TaylorONeal/couch-kit/blob/main/docs/10-troubleshooting.md
+    about: Common problems and their fixes.

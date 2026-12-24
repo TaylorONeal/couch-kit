@@ -71,7 +71,9 @@ const PLAY_ICONS = {
 let baseConfig;
 let config;
 let timeZone;
-let skyPaused = false;
+let skyPaused = !fixedNow && localStorage.getItem('sky-paused') === '1';
+let skyState = '';
+if (!fixedNow) document.documentElement.dataset.live = '1';
 let activeStation = null;
 
 async function loadConfig() {
@@ -104,6 +106,9 @@ function currentTheme() {
 
 function applyTheme() {
   const theme = currentTheme();
+  const state = `${theme} ${skyPaused}`;
+  if (state === skyState) return; // called every 30 minutes; do not restart a running sky
+  skyState = state;
   document.body.className = `theme-${theme}`;
   startSky($('sky'), theme, { paused: skyPaused });
 }
@@ -497,10 +502,13 @@ function status() {
   $('demo-tag').hidden = !demo;
 }
 
+const labelSkyButton = () => { $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky'; };
+labelSkyButton();
 $('radio-stop').addEventListener('click', stopRadio);
 $('motion-toggle').addEventListener('click', () => {
   skyPaused = !skyPaused;
-  $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky';
+  localStorage.setItem('sky-paused', skyPaused ? '1' : '0');
+  labelSkyButton();
   if (config) applyTheme();
 });
 

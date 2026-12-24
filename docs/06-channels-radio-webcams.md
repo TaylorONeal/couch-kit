@@ -4,11 +4,11 @@
 
 ![A playlist on a phone playing as a fireplace channel on the TV](images/playlist.png)
 
-This is where a $40 stick stops feeling like a generic streaming box and starts feeling like part of your house. Instead of installing six ad-heavy "fireplace", "rain", or "radio" apps, you combine three zero-bloat channels: **YouTube playlists**, **live webcams**, and **live internet radio**.
+Instead of installing separate "fireplace", "rain", and "radio" apps, use three things you already have: **YouTube playlists**, **live webcams**, and **live internet radio**.
 
 ## Part A: YouTube playlists as TV channels
 
-A YouTube playlist you build on your phone becomes an endless TV channel with zero storage used on the stick.
+A YouTube playlist you build on your phone becomes a TV channel with nothing extra to install. Ads depend on your YouTube account and the video.
 
 | A playlist | A single-purpose app |
 |---|---|
@@ -16,7 +16,7 @@ A YouTube playlist you build on your phone becomes an endless TV channel with ze
 | Plays one long 4K video after another automatically | Often loops one short clip |
 | Anyone in the household can add videos | One login, one taste |
 | Seasonal swap in seconds (cabin fire in winter, ocean waves in July) | New season, new app |
-| Zero RAM or storage used on the stick | Every app eats memory |
+| Nothing extra to install | One more app to store and update |
 
 ### Build your first channel: Crackling fireplace
 
@@ -48,10 +48,12 @@ Live cams turn your TV into a real-time window onto another city, harbor, beach,
 
 ## Part C: Live internet radio (plays right on your Home board)
 
-You do not need a heavy music app to put great radio on your TV speakers. Your Home board ([step 7](07-home-board.md)) has a built-in **Live radio** strip that plays direct HTTPS audio streams right inside TV Bro with one press of the remote:
+Your Home board ([step 7](07-home-board.md)) has a built-in **Live radio** strip that plays direct HTTPS audio streams right inside TV Bro with one press of the remote:
 
-- **SomaFM** ([somafm.com](https://somafm.com)): listener-supported, commercial-free stations with direct HTTPS streams like Groove Salad (ambient), Drone Zone (calm), Lush (lounge), and Illinois Street Lounge.
+- **SomaFM** ([somafm.com](https://somafm.com)): listener-supported, commercial-free stations with direct HTTPS streams like Groove Salad (ambient), Drone Zone (calm), Lush (lounge), and Illinois Street Lounge. If you listen often, [support them](https://somafm.com/support/).
 - **Radio Browser** ([radio-browser.info](https://www.radio-browser.info)): a free, community-run directory of tens of thousands of public, college, jazz, classical, news, and local FM streams worldwide. Copy any direct `https://` MP3 or AAC stream URL into your `board/config.json` `radio` list.
+
+The board plays each stream straight from the station and never copies or rebroadcasts it. Stations own their streams and set their own terms, so check them before using a stream anywhere public, such as a shop or a waiting room.
 
 Every station in `config.json` shows up as a remote-friendly button in the **On the TV** card. Press **Select** to start listening while your Home board stays up showing the clock, weather, calendar, and to-dos. Press **Stop** (or click the station again) to stop.
 

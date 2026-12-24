@@ -1,0 +1,88 @@
+# How the Home board works
+
+For anyone changing the code. If you only want a board, go to [step 7](07-home-board.md).
+
+```mermaid
+flowchart LR
+  subgraph CF[Your Cloudflare Pages project]
+    Files["board/ (plain files)"]
+    Cal["/api/calendar"]
+    Feed["/api/feed"]
+    Sec[("Secrets")]
+  end
+  TV["TV browser"] --> Files
+  TV -->|every 10 min| Cal
+  TV -->|every 10 min| Feed
+  Sec -.-> Cal
+  Sec -.-> Feed
+  Cal --> ICS["Your calendar (.ics)"]
+  Feed --> JSON["Your private JSON (optional)"]
+  TV -->|every 30 min| WX["Open-Meteo"]
+  TV -->|when you press play| Radio["Radio station"]
+```
+
+## The pieces
+
+| File | Job |
+|---|---|
+| `board/logic.js` | Rules with no page or network: greetings, weather wording, theme by season, countdowns. Test these first. |
+| `board/app.js` | Loads the config, calendar, feed and weather, and fills in the page |
+| `board/sky.js` | One animated scene per theme |
+| `board/style.css` | Layout, and one colour block per theme |
+| `board/setup.html`, `setup.js` | Builds a `config.json` in the browser. Nothing you type is uploaded. |
+| `functions/api/calendar.js` | Reads the secret calendar address and returns up to 20 events |
+| `functions/api/feed.js` | Reads the optional private feed and passes on only the fields it knows |
+| `lib/ics.js` | iCal reader, including common repeating events |
+
+## Choices worth keeping
+
+- **No build and no runtime dependencies.** What is in `board/` is what the TV runs, so a fork still works years from now.
+- **Secrets stay on Cloudflare.** The browser asks a function, and the function holds the address. Errors never include it.
+- **Text is text.** Anything from the config, calendar or feed is set with `textContent`, and links and streams must be `https://`.
+- **A failure is one quiet card.** If the weather or calendar is down, the rest of the board carries on.
+
+| Refreshes | How often |
+|---|---|
+| Clock | 15 seconds |
+| Calendar and feed | 10 minutes |
+| Weather, places, automatic theme | 30 minutes |
+| Whole page, to pick up a new version | 6 hours |
+
+## The sky budget
+
+A streaming stick has a small graphics chip, and the cards cover most of the screen. So:
+
+- One canvas at half resolution, 30 frames a second.
+- At most 90 moving pieces and `MAX_DRAWS` (110) draw calls a frame.
+- Gradients, blurs and detailed art are painted **once**, into offscreen pictures, when the scene starts. A frame only moves, scales and fades those pictures.
+- It stops while the page is hidden, and shows one still frame for reduced motion, **Pause sky**, or `?now=`.
+
+`tests/sky.test.js` runs every scene for two simulated minutes and fails if one goes over. It counts work; it cannot tell you how a scene feels on a real stick, so watch it on a TV too.
+
+## Adding a sky scene
+
+1. Add a `.theme-yourname` colour block to `board/style.css`, with cards at `0.90` opacity or higher.
+2. Add `yourname` to `THEMES` in `board/logic.js`.
+3. Add a `yourname(s)` function to `scenes` in `board/sky.js`. Paint the art first, then return the function that runs each frame:
+
+   ```js
+   yourname(s) {
+     const { ctx, W, H, u, rnd } = s;
+     const spark = s.glow('255,200,120', 0.1);        // soft round light, painted once
+     const back = s.layer(W, H, (g) => { /* hills, moon */ });
+     const dots = list(20, () => ({ x: rnd(), p: rnd() * TAU }));
+     return (t, dt) => {                              // milliseconds
+       ctx.drawImage(back, 0, 0);
+       for (const d of dots) s.put(spark, d.x * W, H * 0.12, 12 * u, 12 * u, 0.5 + 0.5 * wave(t, 4000, d.p));
+     };
+   },
+   ```
+
+4. Run `npm test`, then look at `http://localhost:8788/?demo=1&theme=yourname`.
+
+Things we learned drawing the first nine:
+
+- **Put the interesting part where people can see it:** the band beside the clock (the top fifth), the side margins and the bottom edge. `FOCUS_X` and `HORIZON` mark the spot.
+- **Paint soft light small and strong, then stretch it once.** Many faint full-size gradients on top of each other show up as a visible grid.
+- **Move by `dt`, not by frame.** The speed then stays right when a stick drops frames.
+- **Use `rnd`, not `Math.random`,** so pictures and tests come out the same each time.

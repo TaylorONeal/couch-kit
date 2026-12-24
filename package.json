@@ -2,9 +2,26 @@
   "name": "couch-kit",
   "version": "1.0.0",
   "private": true,
-  "description": "Make a cheap Google TV stick feel like yours: a guide plus a Home board you host for free.",
+  "description": "A guide to calming down a Google TV stick, plus a free self-hosted Home board.",
+  "keywords": [
+    "google-tv",
+    "android-tv",
+    "home-dashboard",
+    "cloudflare-pages",
+    "onn-4k",
+    "screensaver"
+  ],
+  "homepage": "https://github.com/TaylorONeal/couch-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TaylorONeal/couch-kit.git"
+  },
+  "bugs": "https://github.com/TaylorONeal/couch-kit/issues",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "check": "node scripts/check.mjs",

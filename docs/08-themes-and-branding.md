@@ -1,34 +1,37 @@
 # 8. Fun themes and house branding
 
-**Time:** 15 minutes, and as much tweaking as you want later.
+**Time:** 10 minutes, and as much tweaking as you want later.
 
 ![The board in all nine themes, sample data](images/themes.png)
 
-Apple TV looks clean, but it always looks like Apple's living room, not yours. Couch Kit includes **nine crisp, fun themes** that give your TV real personality while staying light enough to run smoothly on a $40 stick.
+The board has nine themes. Each one is a colour palette plus an animated scene drawn in the space around the cards.
 
 ## Nine built-in themes
 
-| Theme | The vibe | When it fits |
+| Theme | The scene | When it fits |
 |---|---|---|
-| `quiet` | Deep midnight blue with softly breathing stars (default) | Any evening |
-| `snow` | Gentle snowfall behind opaque cards, never over text | December and winter |
-| `ember` | Warm fireplace glow from below with rising sparks | January, February, cozy nights |
-| `aurora` | Crisp emerald and violet northern lights ribbons | Spring nights, northern sky mood |
-| `beach` | Warm coral sunset sky with slow ocean waves | Summer, or escaping winter |
-| `vinyl` | Espresso and warm amber hi-fi lounge with subtle record grooves | Music nights, live radio, dinner |
-| `arcade` | Midnight synthwave horizon grid with crisp cyan and magenta glow | Game night, Friday evenings |
-| `tape` | 1985 VHS deck with subtle tracking bar and PLAY badge | Halloween week, retro movie nights |
-| `terminal` | 1977 green-phosphor CRT with scanlines | For anyone who loves the command line |
+| `quiet` | Crescent moon, drifting clouds and mist over mountain ridges, with the odd shooting star (default) | Any evening |
+| `snow` | Full moon, snowy hills and pines, with snow falling behind the cards | December and winter |
+| `ember` | Flames along the bottom edge with sparks rising off them | January, February, cozy nights |
+| `aurora` | Green and violet curtains over a dark ridge, a lake and pines | Spring nights, northern sky mood |
+| `beach` | Sunset on the horizon, birds, sea glints and slow waves in front | Summer, or escaping winter |
+| `vinyl` | A spinning record and tonearm, a warm lamp, dust in the light and a level meter | Music nights, live radio, dinner |
+| `arcade` | Striped neon sun, wireframe mountains and a grid that scrolls toward you | Game night, Friday evenings |
+| `tape` | Colour bars on a worn VHS tape, bent by a rolling tracking line | Halloween week, retro movie nights |
+| `terminal` | Falling columns of green glyphs on an old phosphor screen | For anyone who loves the command line |
 
 Preview any theme instantly without editing files by adding `?theme=aurora` (or `arcade`, `vinyl`, `ember`, etc.) to your board URL.
 
-## Built to never lag on a 2 GB stick
+## Built for a small graphics chip
 
-Every scene in `board/sky.js` follows a strict GPU budget:
+Every scene in `board/sky.js` keeps to the same budget:
 - One single `<canvas>`, drawn at **half resolution** and capped at **30 frames per second**.
-- **Under 90 moving particles** (or just a few geometric lines/ribbons).
-- Nearly opaque cards (`0.90` to `0.94` opacity) with **no** expensive CSS `backdrop-filter: blur()` so text stays razor-sharp from the couch.
-- Respects system reduced motion automatically, and includes a **Pause sky** button in the footer so anyone can freeze the background with the remote.
+- Soft art (moons, clouds, glows, hills) is painted **once** when the theme loads. Each frame only moves those pictures around, with **no more than 110 draws** and no more than 90 particles.
+- It stops completely while the page is hidden.
+- Cards are nearly opaque (`0.90` or higher) with **no** CSS `backdrop-filter: blur()`, so text stays readable from the couch.
+- Respects system reduced motion automatically, and includes a **Pause sky** button in the footer so anyone can freeze the background with the remote. The board remembers that choice.
+
+The budget is enforced by `tests/sky.test.js`. We have measured it in a slowed-down desktop browser, not on every stick. If a theme stutters on yours, press **Pause sky** and [tell us which device](../CONTRIBUTING.md).
 
 ## Let the calendar pick your themes
 
@@ -64,11 +67,11 @@ Themes are CSS custom properties in `board/style.css`. Copy one line, give it a 
 .theme-forest { --bg: #0b1a12; --bg2: #1d3b2a; --accent: #9fe0a8; --accent2: #f2c46d; --card: rgba(14, 34, 24, 0.94); }
 ```
 
-Then add `'forest'` to the `THEMES` array at the top of `board/logic.js`. It automatically uses the calm starfield scene unless you also add a custom canvas scene in `board/sky.js`.
+Then add `'forest'` to the `THEMES` array at the top of `board/logic.js`. It uses the `quiet` scene unless you also add your own in `board/sky.js`. [Architecture](architecture.md#adding-a-sky-scene) explains how.
 
 ## Match your launcher to your board
 
-In **Projectivy Settings › Appearance › Wallpaper**, pick a deep solid color or subtle gradient (or a custom photo if you unlocked Projectivy Premium) that matches your favorite board theme. Jumping between Projectivy and TV Bro will feel like one unified system.
+In **Projectivy Settings › Appearance › Wallpaper**, pick a deep solid color or subtle gradient (or a custom photo if you unlocked Projectivy Premium) that matches your favorite board theme. 
 
 ## Done when
 

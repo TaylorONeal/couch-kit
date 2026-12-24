@@ -4,14 +4,14 @@
 
 ![The Home board in the Quiet theme, with sample data](images/board-quiet.png)
 
-The Home board is a lightweight static web page hosted free on **Cloudflare Pages**. There is no database to manage, no third-party account with us, and no lag on a 2 GB stick.
+The Home board is a lightweight static web page hosted free on **Cloudflare Pages**. There is no database and no account with us.
 
 It brings everything that belongs on a living-room screen into one calm view:
 
 - **Clock, date, and greeting** sized to read across the room.
 - **Coming up:** your next calendar events, fetched privately on Cloudflare.
 - **To-dos & Agent brief:** your household checklist plus a short status note your AI agent can update.
-- **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com).
+- **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com). Their free API is for [non-commercial use](https://open-meteo.com/en/terms), so a board in a business needs their paid plan.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
 - **On the TV:** one-press **Live radio** audio buttons, clickable **Live webcams**, and your **YouTube channel** names.
 - **Places:** local time and weather for up to four cities where your family or friends live.
@@ -50,7 +50,7 @@ Publishing first gives you your own live **Setup Helper** page so you do not hav
 4. Click **Save and Deploy**. About a minute later you get a URL like `https://your-board.pages.dev`.
 5. Open `https://your-board.pages.dev/?demo=1` to verify the board loads with sample data.
 
-Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `/api/feed`). The free plan allows 100,000 requests per day; one TV checking every 10 minutes uses around 300 requests per day.
+Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `/api/feed`). On the free plan, [static files are unlimited and functions share a 100,000 requests per day limit](https://developers.cloudflare.com/pages/functions/pricing/). One TV checks two functions every 10 minutes, which is about 300 requests a day.
 
 ## Step C: personalize with the visual Setup Helper (5 minutes)
 
@@ -88,6 +88,7 @@ In Cloudflare: open your Pages project › **Settings › Variables and Secrets 
 | `CALENDAR_ICS_URL` | Your iCal URL (for multiple calendars, separate URLs with spaces) | Secret |
 | `BOARD_KEY` | A long random phrase, like `otter-lantern-47-maple` (recommended) | Secret |
 | `CALENDAR_PRIVACY` | `busy` shows "Busy" instead of titles; omit to show titles | Text, optional |
+| `CALENDAR_DAYS` | How many days ahead to show, 1 to 31 (default 7) | Text, optional |
 | `BOARD_FEED_URL` | Optional private HTTPS JSON URL for live To-dos and Agent updates | Secret, optional |
 
 Trigger one redeploy (**Deployments › ... › Retry deployment**) so the functions pick up the new secrets.
@@ -106,7 +107,7 @@ The board saves the key in that browser's local storage and removes `?key=...` f
 
 You have two simple ways to let your household or AI agent keep the board fresh:
 
-1. **GitHub edit (zero extra setup):** tell your AI agent connected to your fork (which reads [AGENTS.md](../AGENTS.md)) things like:
+1. **GitHub edit (no extra setup):** tell your AI agent connected to your fork (which reads [AGENTS.md](../AGENTS.md)) things like:
    - *"Add 'Buy firewood' to the living room TV to-dos and update the agent note."*
    - *"Add a countdown for our beach trip on July 12 and switch the summer theme to vinyl."*
    - *"Add SomaFM Illinois Street Lounge to the TV live radio list."*

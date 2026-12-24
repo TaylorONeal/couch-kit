@@ -4,9 +4,9 @@
 
 ![A home screen with one row of favorites, illustration](images/home.png)
 
-Google TV's default home screen is built to push sponsored trailers and rows of apps you never open. This step gives you a crisp, calm home screen with **your everyday apps front and center**, and **everything else hidden out of sight yet still reachable whenever you need it**.
+Google TV's default home screen is built to push sponsored trailers and rows of apps you never open. This step gives you a calm home screen with **your everyday apps front and center**, and **everything else hidden out of sight yet still reachable whenever you need it**.
 
-Pick **Level 2** (recommended default). Use Level 1 if you want zero extra apps, or Level 3 if you want the stock Google TV launcher completely disabled so the Home button never slips back.
+Pick **Level 2** (recommended default). Use Level 1 if you want no extra apps, or Level 3 if you want the stock Google TV launcher completely disabled so the Home button never slips back.
 
 ## Level 1: tidy Google TV (no extra apps)
 
@@ -16,7 +16,7 @@ Pick **Level 2** (recommended default). Use Level 1 if you want zero extra apps,
 
 ## Level 2: Projectivy Launcher (recommended default)
 
-[Projectivy Launcher](https://github.com/spocky/miproja1) gives you a fast, Apple TV crispness with none of the ads and way more personality.
+[Projectivy Launcher](https://github.com/spocky/miproja1) replaces the stock home screen with rows you choose. It is free, with optional paid extras. It is not open source.
 
 1. Open **Projectivy Launcher** from your Apps list.
 2. When it asks for **Accessibility** permission, allow it (**Settings › System › Accessibility › Projectivy Launcher › Enable**). That lets Projectivy catch the **Home** button.
@@ -32,9 +32,9 @@ Pick **Level 2** (recommended default). Use Level 1 if you want zero extra apps,
 
 ## Level 3: make Projectivy permanent and debloat over Wi-Fi (optional, needs a computer)
 
-If a Google TV update keeps resetting the Home button override (this happened after early 2026 updates), or you want maximum free memory on a 2 GB stick, disable the stock Google TV launcher via `adb`. Nothing is deleted, nothing is rooted, and every command has a one-line undo.
+If a Google TV update keeps resetting the Home button override ([reported in 2026](https://www.androidauthority.com/google-tv-update-blocks-projectivy-override-3649445)), or you want maximum free memory on a 2 GB stick, disable the stock Google TV launcher via `adb`. Nothing is deleted or rooted, and every command has a one-line undo.
 
-**Before you run this, know one remote tradeoff:** on some onn and Google TV remotes, the hardcoded branded shortcut buttons (Netflix, YouTube, Disney+, Paramount+) route through the stock launcher or firmware. On some models they keep working; on others they stop responding until you re-enable the stock launcher (or remap non-Netflix buttons). Test your remote right after step 7 and keep the undo line handy.
+**Before you run this, know one remote tradeoff:** on some onn and Google TV remotes, the hardcoded branded shortcut buttons (Netflix, YouTube, Disney+, Paramount+) route through the stock launcher or firmware. On some models they keep working; on others they stop responding until you re-enable the stock launcher (or remap non-Netflix buttons). Test your remote at step 8 and keep the undo line handy.
 
 1. On the TV: **Settings › System › About** › click **Android TV OS build** seven times to unlock Developer options.
 2. Go to **Settings › System › Developer options** › turn on **USB debugging** and **Wireless debugging**.
@@ -59,7 +59,8 @@ adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
 adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
 ```
 
-8. Restart the stick: **Settings › System › Restart**. The stick now boots straight into Projectivy, and pressing **Home** from Netflix or any other app lands directly in Projectivy with zero flicker.
+8. **Test before you restart.** While the computer is still connected, press **Home** on the remote. If Projectivy opens, continue. If you get a black screen or anything odd, run the undo lines now. Wireless debugging turns off when the stick restarts, so undoing is easiest at this point.
+9. Restart the stick: **Settings › System › Restart**. It should start in Projectivy, and **Home** should return there from any app.
 
 **Undo, anytime:**
 
@@ -68,14 +69,16 @@ adb shell pm enable com.google.android.apps.tv.launcherx
 adb shell pm enable com.google.android.tungsten.setupwraith
 ```
 
-Then restart the stick. If you ever get a black screen after disabling the stock launcher (for instance if Projectivy was uninstalled), running the two undo lines brings Google TV right back. As an ultimate fallback, **Settings › System › About › Factory reset** restores the device completely because `disable-user` never modifies the system partition.
+Then restart the stick. Keep Projectivy installed for as long as the stock launcher is disabled, because it is the only home screen left.
+
+**If you are stuck after a restart:** open Settings with the remote's settings button, or reinstall Projectivy from your phone's Play Store. Turn Wireless debugging back on, reconnect, and run the undo lines. A factory reset is the last resort: it erases every app, sign-in and setting on the stick.
 
 *(Note: the IP addresses above are made-up examples. Use the exact IP and ports displayed on your TV. Wireless debugging turns itself off on every reboot.)*
 
 ## Done when
 
-- [ ] Pressing **Home** lands on one clean row of your everyday apps, with no ads or trailers.
+- [ ] Pressing **Home** lands on one row of your everyday apps.
 - [ ] Unused preinstalled apps are hidden (and you know how to reach them if needed).
-- [ ] Opening Netflix and pressing **Home** takes you smoothly back to your launcher.
+- [ ] Opening Netflix and pressing **Home** takes you back to your launcher.
 
 Next: [5. VPN and split tunneling](05-vpn.md)

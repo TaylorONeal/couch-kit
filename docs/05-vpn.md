@@ -4,12 +4,12 @@
 
 ![A VPN on the TV, illustration](images/vpn.png)
 
-A VPN puts your stick's traffic inside an encrypted tunnel so your internet provider, hotel Wi-Fi, or rental network cannot watch everything you stream. Installing it **after** your streaming apps lets you set up **split tunneling** right away so apps that check your home IP never break.
+A VPN puts your stick's traffic inside an encrypted tunnel so your internet provider, hotel Wi-Fi, or rental network cannot see which sites and services it reaches. The VPN company can, so pick one you trust. Install it **after** your streaming apps so you can set up **split tunneling** right away for apps that check your home IP.
 
 ## When a VPN helps most
 
 - **Traveling (hotel, Airbnb, dorm, guest Wi-Fi):** strongly recommended.
-- **At home:** keeps your internet provider from logging your TV activity.
+- **At home:** optional. It hides your TV's traffic from your internet provider. The apps you sign in to still know what you watch.
 
 ## Crucial step: split tunneling for US streaming and cable apps
 
@@ -17,11 +17,11 @@ Many U.S. streaming and cable apps either block VPN servers or check your home I
 
 | App | What happens if a VPN is on | Recommended setting |
 |---|---|---|
-| **Hulu / Disney+** | Often refuses playback or counts a VPN IP as a "home network change" (limited to 4 per year) | Add to **Split Tunneling** (bypass VPN) |
-| **DIRECTV** | May treat your TV as out-of-home (capped at 2 TV streams) or trigger local sports blackouts | Add to **Split Tunneling** (bypass VPN) |
-| **Comcast / Xfinity Stream** | Casting full in-home cable lineup requires your stick and phone to appear on your Xfinity home network | Pause VPN while casting Xfinity, or bypass Chromecast / local LAN |
-| **Netflix** | May show a proxy error on some free servers | Use a streaming-friendly server or bypass if needed |
-| **YouTube, TV Bro (Home Board), Live Radio** | Works great through a VPN | Keep protected by VPN |
+| **Hulu / Disney+** | May refuse playback. Hulu + Live TV may also see a VPN as a different home network, and you can change that [up to four times in 12 months](https://help.disneyplus.com/en-US/article/disneyplus-home-network-trouble) | Add to **Split Tunneling** (bypass VPN) |
+| **DIRECTV** | May treat your TV as [away from home](https://www.directv.com/support/article/000079946), which has lower stream limits | Add to **Split Tunneling** (bypass VPN) |
+| **Comcast / Xfinity Stream** | The full in-home lineup needs your stick and phone on your Xfinity home network | Pause VPN while casting Xfinity, or bypass Chromecast / local LAN |
+| **Netflix** | May show a proxy error on some servers | Use a streaming-friendly server or bypass if needed |
+| **YouTube, TV Bro (Home Board), Live Radio** | Usually fine through a VPN | Leave on the VPN |
 
 Look for **Split Tunneling** (sometimes called "Bypass VPN" or "Allow apps to bypass") inside your VPN app's settings and check **Hulu**, **Disney+**, and **DIRECTV**. Also turn on **Allow LAN connections** so phone casting and local devices keep working while the VPN is connected.
 
@@ -31,7 +31,7 @@ Follow each streaming service's own terms of service.
 
 Any reputable VPN on the Google Play Store works. One well-known starting point:
 
-- **Proton VPN** has an Android TV app on the Play Store with a free privacy tier and paid tiers that include streaming servers and split tunneling. Setup guide: [protonvpn.com/support/android-tv](https://protonvpn.com/support/android-tv).
+- **Proton VPN** has an [Android TV app](https://protonvpn.com/support/android-tv) with QR code sign-in. The free plan works on a TV, but streaming support is paid only. Check that your plan includes split tunneling before you rely on it. This is an example, not a sponsorship.
 
 Avoid unknown "free unlimited" VPN apps; check how a free service funds its servers before trusting it with your home network traffic.
 
@@ -40,7 +40,7 @@ Avoid unknown "free unlimited" VPN apps; check how a free service funds its serv
 1. Install your VPN app from the Play Store.
 2. Open it and sign in using the **QR code** with your phone (no typing passwords with the remote).
 3. Press **Connect** (choose the fastest or nearest server).
-4. In the VPN app's settings:
+4. In the VPN app's settings (names vary, and not every app has all three):
    - Turn on **Connect on boot** (or **Always-on**).
    - Turn on **Allow LAN connections** (so casting stays working).
    - Open **Split Tunneling** and bypass any apps that require your home IP (Hulu, Disney+, DIRECTV).

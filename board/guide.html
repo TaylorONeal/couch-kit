@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Couch Kit Visual Help &amp; Setup Guide</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
     :root {
       --bg: #0c1220;
@@ -460,7 +461,7 @@
         <li><a href="#themes-tour"><span class="num">&#9670;</span> Interactive theme tour</a></li>
       </ul>
 
-      <div class="toc-group">Phase 1: Everyday TV (35 min)</div>
+      <div class="toc-group">Phase 1: Everyday TV (40 min)</div>
       <ul class="toc">
         <li><a href="#step-1"><span class="num" data-toc="1">1</span> Buy the right stick</a></li>
         <li><a href="#step-2"><span class="num" data-toc="2">2</span> Wi-Fi, privacy &amp; speed</a></li>
@@ -468,7 +469,7 @@
         <li><a href="#step-4"><span class="num" data-toc="4">4</span> Calm home screen</a></li>
       </ul>
 
-      <div class="toc-group">Phase 2: Make It Yours (60 min)</div>
+      <div class="toc-group">Phase 2: Make It Yours (75 min)</div>
       <ul class="toc">
         <li><a href="#step-5"><span class="num" data-toc="5">5</span> VPN &amp; split tunneling</a></li>
         <li><a href="#step-6"><span class="num" data-toc="6">6</span> Channels, radio &amp; cams</a></li>
@@ -491,13 +492,13 @@
 
     <main>
       <header class="hero" id="overview">
-        <span class="kicker">Open-Source Living Room Handbook</span>
-        <h1>Turn a $40 onn 4K stick into a fast, private, personal TV hub</h1>
-        <p>Follow Phase 1 (about 35 minutes) for an ad-free, Apple-TV-crisp living room with YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity working smoothly. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, nine themes, and DIY screensavers.</p>
+        <span class="kicker">The Couch Kit guide</span>
+        <h1>Make a cheap TV stick calm, tidy and yours</h1>
+        <p>Follow Phase 1 (about 40 minutes) for one tidy row of the apps you use: YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity by phone. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, nine themes, and DIY screensavers.</p>
         <div class="hero-pills">
-          <span class="pill">Tested on onn 4K Stick, Plus &amp; Pro</span>
-          <span class="pill">Zero database, zero build step</span>
-          <span class="pill">100% reversible steps</span>
+          <span class="pill">Written for onn 4K, works on most Google TV</span>
+          <span class="pill">No database, no build step</span>
+          <span class="pill">Every TV command has an undo</span>
           <span class="pill">Secrets stay on Cloudflare</span>
         </div>
 
@@ -515,7 +516,7 @@
             <rect x="14" y="18" width="278" height="224" rx="14" fill="#182540" stroke="#8fb4ff" stroke-opacity="0.45"/>
             <text x="32" y="44" fill="#8fb4ff" font-size="13" font-weight="700" letter-spacing="1.4">YOUR LIVING ROOM TV (ONN 4K)</text>
             <rect x="30" y="58" width="246" height="52" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
-            <text x="44" y="80" fill="#f3f6fc" font-size="14" font-weight="700">Projectivy Launcher (Ad-Free)</text>
+            <text x="44" y="80" fill="#f3f6fc" font-size="14" font-weight="700">Projectivy Launcher</text>
             <text x="44" y="99" fill="#9fb0cf" font-size="12">YouTube, Netflix, Hulu, Disney+, DIRECTV</text>
 
             <rect x="30" y="120" width="246" height="50" rx="10" fill="#0f182b" stroke="rgba(255,255,255,0.16)"/>
@@ -572,7 +573,7 @@
           </div>
           <a id="open-theme-link" href="index.html?demo=1&theme=aurora" class="time-tag">Open full-screen demo &rarr;</a>
         </div>
-        <p class="lead">Switch between <strong>fictional household profiles</strong> and all <strong>9 lag-free themes</strong> below. Every theme stays under 90 particles at 30 fps on a half-resolution canvas with zero CSS blur so it runs smoothly on a 2 GB stick.</p>
+        <p class="lead">Switch between <strong>fictional household profiles</strong> and all <strong>nine themes</strong> below. Each one animates a single half-resolution canvas at 30 frames a second, inside a fixed drawing budget, because a TV stick has little graphics power to spare.</p>
         <div class="theme-controls">
           <div class="theme-bar" id="theme-bar" role="toolbar" aria-label="Board theme selector"></div>
           <div class="theme-bar" id="house-bar" role="toolbar" aria-label="Fictional household preset selector"></div>
@@ -623,27 +624,27 @@
           </div>
           <span class="time-tag">5 min</span>
         </div>
-        <p class="lead">Couch Kit is tested first on Walmart's <strong>onn 4K</strong> lineup (U.S. setup region), and also works on other Google TV and Android TV devices.</p>
+        <p class="lead">Couch Kit is written for Walmart's <strong>onn 4K</strong> lineup in the U.S. Most steps also apply to other Google TV and Android TV devices, though menus differ. Prices are from December 2026, so check before you buy.</p>
         <div class="grid-3">
           <div class="mini featured">
             <h4>onn 4K Stick (2026) <span class="price">~$40-$50</span></h4>
-            <p>4K, 2 GB RAM, 8 GB storage, Wi-Fi 5, voice remote. Best budget starter with a clean app list.</p>
+            <p>4K, 2 GB RAM, 8 GB storage. A good start if your app list is short.</p>
             <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/18355665352" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
             <span class="tag">Recommended starter</span>
           </div>
           <div class="mini">
             <h4>onn 4K Plus <span class="price">~$50-$60</span></h4>
-            <p>4K Dolby Vision &amp; Atmos, 2 GB RAM, 16 GB storage, snappier chip for extra apps.</p>
+            <p>4K, 2 GB RAM, 16 GB storage. Room for more apps.</p>
             <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/15557424949" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
           </div>
           <div class="mini">
-            <h4>onn 4K Pro Gen 2 <span class="price">~$70</span></h4>
-            <p>3 GB RAM, 32 GB storage, Wi-Fi 6, Find Remote. Best headroom for heavy apps like DIRECTV.</p>
+            <h4>onn 4K Pro Gen 2 <span class="price">~$50-$70</span></h4>
+            <p>4K, 3 GB RAM, 32 GB storage. The most headroom for heavy apps like DIRECTV.</p>
             <p style="margin-top:0.55rem"><a href="https://www.walmart.com/ip/18318066383" target="_blank" rel="noopener noreferrer">View at Walmart &rarr;</a></p>
           </div>
         </div>
         <div class="callout">
-          <strong>Hardware must-dos:</strong> Always power the stick from the <strong>wall adapter in the box</strong> (never the TV's USB port) and use the included <strong>HDMI extender</strong> for stronger Wi-Fi. Outside the U.S., use a Google TV Streamer (4K), Chromecast with Google TV, NVIDIA Shield TV, or built-in Google TV set because onn devices are U.S. region-locked on initial setup.
+          <strong>Hardware must-dos:</strong> Always power the stick from the <strong>wall adapter in the box</strong> (never the TV's USB port) and use the included <strong>HDMI extender</strong> for stronger Wi-Fi. Outside the U.S., use a Google TV Streamer (4K), Chromecast with Google TV, NVIDIA Shield TV, or a TV with Google TV built in. Walmart lists the onn 4K Plus for <a href="https://www.walmart.com/ip/15557424949" target="_blank" rel="noopener noreferrer">the U.S. and Puerto Rico only</a>, and onn boxes have been <a href="https://9to5google.com/2024/10/29/walmart-onn-pro-update-region-lock/" target="_blank" rel="noopener noreferrer">reported to refuse setup elsewhere</a>.
         </div>
         <div class="done-row">
           <input type="checkbox" id="chk-1" data-step="1">
@@ -656,7 +657,7 @@
         <div class="sec-head">
           <div class="sec-title-wrap">
             <span class="step-badge">Step 2</span>
-            <h2>Wi-Fi, privacy &amp; 0.5x speed boost</h2>
+            <h2>Wi-Fi, privacy &amp; shorter animations</h2>
           </div>
           <span class="time-tag">10 min</span>
         </div>
@@ -666,9 +667,9 @@
             <thead><tr><th>Menu Path</th><th>Set To</th><th>Why</th></tr></thead>
             <tbody>
               <tr><td><code>Settings &rsaquo; Privacy &rsaquo; Ads</code></td><td>Delete ad ID, personalization Off</td><td>Cuts ad tracking</td></tr>
-              <tr><td><code>Settings &rsaquo; Privacy &rsaquo; Usage &amp; diagnostics</code></td><td>Off</td><td>Stops background telemetry</td></tr>
+              <tr><td><code>Settings &rsaquo; Privacy &rsaquo; Usage &amp; diagnostics</code></td><td>Off</td><td>Sends Google less usage data</td></tr>
               <tr><td><code>Settings &rsaquo; System &rsaquo; About</code></td><td>Click OS build 7x &rarr; Developer options</td><td>Unlocks speed tuning</td></tr>
-              <tr><td><code>Developer options &rsaquo; Animation scales (3)</code></td><td><strong>0.5x</strong> (undo: set back to 1x)</td><td>Feels twice as snappy on 2 GB RAM</td></tr>
+              <tr><td><code>Developer options &rsaquo; Animation scales (3)</code></td><td><strong>0.5x</strong> (undo: set back to 1x)</td><td>Menus spend less time animating</td></tr>
             </tbody>
           </table>
         </div>
@@ -695,22 +696,22 @@
           </div>
           <div class="mini">
             <h4>Netflix</h4>
-            <p>Play Store. Pressing <strong>Back</strong> traps you inside Netflix; press <strong>Home</strong> to return straight to Projectivy (or Back to sidebar &rsaquo; Get Help &rsaquo; Exit).</p>
+            <p>Play Store. <strong>Back</strong> does not take you to your home screen. Press <strong>Home</strong> instead.</p>
             <span class="tag warn">Quirk handled</span>
           </div>
           <div class="mini">
             <h4>Hulu &amp; Disney+</h4>
-            <p>Play Store. Both block most VPN servers and cap Home-network changes at 4/year. Bypass both in VPN split tunneling (Step 5).</p>
+            <p>Play Store. VPN servers are often blocked. Hulu + Live TV also allows only <a href="https://help.disneyplus.com/en-US/article/disneyplus-home-network-trouble" target="_blank" rel="noopener noreferrer">four Home network changes in 12 months</a>. Bypass both in VPN split tunneling (Step 5).</p>
             <span class="tag warn">Split-tunnel VPN</span>
           </div>
           <div class="mini">
             <h4>DIRECTV</h4>
-            <p>Play Store (<code>com.att.tv</code>). Works for satellite &amp; Stream. RAM-heavy on 2 GB sticks; bypass VPN to keep unlimited in-home streams.</p>
+            <p>Play Store (<code>com.att.tv</code>). Works for satellite &amp; Stream. Can feel slow on a 2 GB stick. Bypass the VPN, or DIRECTV may <a href="https://www.directv.com/support/article/000079946" target="_blank" rel="noopener noreferrer">treat your TV as away from home</a>.</p>
             <span class="tag warn">Debloat + split-tunnel</span>
           </div>
           <div class="mini">
             <h4>Comcast / Xfinity Stream</h4>
-            <p><strong>No native Google TV app.</strong> Open Xfinity Stream on your phone on the same home Wi-Fi and tap <strong>Cast</strong> to stream live cable to your stick.</p>
+            <p><strong><a href="https://www.xfinity.com/support/articles/xfinity-tv-app-requirements" target="_blank" rel="noopener noreferrer">Cannot be installed on Android TV</a>.</strong> Open Xfinity Stream on your phone on the same home Wi-Fi and tap <strong>Cast</strong> to stream live cable to your stick.</p>
             <span class="tag warn">Use phone Cast</span>
           </div>
           <div class="mini featured">
@@ -741,7 +742,7 @@
             <text x="18" y="24" fill="#ffd38a" font-size="13" font-weight="700" letter-spacing="1.4">REMOTE CONTROL CHEAT SHEET (SMOOTH EVERYDAY NAVIGATION)</text>
             <rect x="18" y="40" width="210" height="118" rx="12" fill="#182540" stroke="#8fb4ff" stroke-opacity="0.45"/>
             <text x="34" y="68" fill="#8fb4ff" font-size="15" font-weight="700">HOME Button</text>
-            <text x="34" y="92" fill="#f3f6fc" font-size="12.5">Exits Netflix cleanly back</text>
+            <text x="34" y="92" fill="#f3f6fc" font-size="12.5">Leaves Netflix and returns</text>
             <text x="34" y="110" fill="#f3f6fc" font-size="12.5">to Projectivy from any app.</text>
             <text x="34" y="136" fill="#9fb0cf" font-size="11.5">Fix slip: toggle Accessibility</text>
 
@@ -775,7 +776,8 @@ adb connect 192.168.1.50:41234
 adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
 adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith</pre>
           </div>
-          <p><strong>Undo anytime</strong> (restores stock Google TV launcher and branded remote buttons):</p>
+          <p><strong>Test before you restart.</strong> Check that Projectivy is installed first. After the commands, press <strong>Home</strong> while the computer is still connected. If Projectivy does not open, run the undo lines now: Wireless debugging turns off when the stick restarts.</p>
+          <p><strong>Undo</strong> (brings back the stock Google TV launcher and branded remote buttons, then restart):</p>
           <div class="cmd-block">
             <button type="button" class="copy-btn" data-copy>Copy</button>
             <pre>adb shell pm enable com.google.android.apps.tv.launcherx
@@ -785,7 +787,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
 
         <div class="done-row">
           <input type="checkbox" id="chk-4" data-step="4">
-          <label for="chk-4">Done: Home lands on one clean favorites row with zero ads, and Netflix exits cleanly via Home.</label>
+          <label for="chk-4">Done: Home lands on one row of your favorites, and Home also gets you out of Netflix.</label>
         </div>
       </section>
 
@@ -798,7 +800,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           </div>
           <span class="time-tag">10 min</span>
         </div>
-        <p class="lead">Install a Play Store VPN (such as Proton VPN), sign in via QR code, turn on <strong>Connect on boot</strong> and <strong>Allow LAN connections</strong>, and configure split tunneling so U.S. home-IP apps never break.</p>
+        <p class="lead">Install a Play Store VPN (such as Proton VPN), sign in via QR code, turn on <strong>Connect on boot</strong> and <strong>Allow LAN connections</strong>, and configure split tunneling so apps that expect your home internet can skip the VPN.</p>
         <div class="grid-2">
           <div class="mini">
             <h4>Protected by VPN</h4>
@@ -826,7 +828,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           </div>
           <span class="time-tag">15 min</span>
         </div>
-        <p class="lead">Zero extra apps required. Program your own channels on your phone and play direct HTTPS audio streams right on your Home board.</p>
+        <p class="lead">No extra apps needed. Program your own channels on your phone and play direct HTTPS audio streams right on your Home board.</p>
         <div class="grid-3">
           <div class="mini">
             <h4>YouTube Playlists</h4>
@@ -896,7 +898,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           <span class="time-tag">10 min</span>
         </div>
         <p class="lead">Set <code>"theme": "auto"</code> in <code>board/config.json</code> so your board shifts automatically through the year (Snow in December, Ember in January, Aurora in spring, Beach in summer, Tape for Halloween), or pin <code>vinyl</code>, <code>arcade</code>, <code>terminal</code>, or <code>quiet</code>.</p>
-        <p class="lead">Want to invent your own? Copy one <code>.theme-*</code> color block in <code>board/style.css</code> (keeping card opacity at <code>0.90+</code> with zero CSS blur) and add its name to <code>THEMES</code> in <code>board/logic.js</code>.</p>
+        <p class="lead">Want to invent your own? Copy one <code>.theme-*</code> color block in <code>board/style.css</code> (keeping card opacity at <code>0.90+</code> and no CSS blur) and add its name to <code>THEMES</code> in <code>board/logic.js</code>.</p>
         <div class="done-row">
           <input type="checkbox" id="chk-8" data-step="8">
           <label for="chk-8">Done: House monogram and seasonal or favorite theme are live on the TV.</label>
@@ -916,7 +918,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
         <div class="grid-3">
           <div class="mini">
             <h4>Route 1: Google Photos</h4>
-            <p>Zero computer needed. Create a landscape album on your phone and choose it under <strong>Settings &rsaquo; System &rsaquo; Ambient mode</strong>.</p>
+            <p>No computer needed. Create a landscape album on your phone and choose it under <strong>Settings &rsaquo; System &rsaquo; Ambient mode</strong>.</p>
           </div>
           <div class="mini featured">
             <h4>Route 2: Aerial Views</h4>
@@ -924,7 +926,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           </div>
           <div class="mini">
             <h4>Route 3: Home Board Ambient</h4>
-            <p>Leave TV Bro on your Home board while playing live radio. Built-in subtle pixel drift protects against static burn-in.</p>
+            <p>Leave TV Bro on your Home board while playing live radio. It shifts by a few pixels to lower the risk of burn-in, but do not leave it on an OLED all day.</p>
           </div>
         </div>
         <details style="margin-top:0.9rem">
@@ -932,13 +934,17 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           <p>Google TV hides third-party screensavers, so run once over Wi-Fi ADB (and turn off <strong>Projectivy &rsaquo; Power &rsaquo; Enable internal idle detection</strong>):</p>
           <div class="cmd-block">
             <button type="button" class="copy-btn" data-copy>Copy</button>
-            <pre>adb shell settings put secure screensaver_components com.neilturner.aerialviews/.ui.screensaver.DreamActivity
+            <pre>adb shell settings get secure screensaver_components
+adb shell settings get system screen_off_timeout
+adb shell settings put secure screensaver_components com.neilturner.aerialviews/.ui.screensaver.DreamActivity
 adb shell settings put system screen_off_timeout 600000</pre>
           </div>
-          <p><strong>Undo anytime</strong> (restore Google Ambient mode):</p>
+          <p>The first two lines only print your current settings. <strong>Write them down</strong>, because defaults differ between devices.</p>
+          <p><strong>Undo</strong> (put back Google Ambient mode; if your device printed something else, use those values):</p>
           <div class="cmd-block">
             <button type="button" class="copy-btn" data-copy>Copy</button>
-            <pre>adb shell settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop</pre>
+            <pre>adb shell settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop
+adb shell settings put system screen_off_timeout YOUR_OLD_NUMBER</pre>
           </div>
         </details>
         <div class="done-row">
@@ -961,19 +967,19 @@ adb shell settings put system screen_off_timeout 600000</pre>
         <div id="faq-list">
           <details>
             <summary>Netflix will not exit when pressing Back (or Home flashes Google TV)</summary>
-            <p>Netflix intercepts the Back button instead of closing cleanly. Press the <strong>Home</strong> button to jump straight to Projectivy, or press Back to the left sidebar &rsaquo; <strong>Get Help &rsaquo; Exit Netflix</strong>. If Home flashes Google TV, toggle <strong>Settings &rsaquo; System &rsaquo; Accessibility &rsaquo; Projectivy</strong> Off and back On, or use Step 4 Level 3.</p>
+            <p>Netflix handles the Back button itself. Press <strong>Home</strong> to go to Projectivy. To close Netflix fully, use <strong>Settings &rsaquo; Apps &rsaquo; Netflix &rsaquo; Force stop</strong>. If Home flashes Google TV, toggle <strong>Settings &rsaquo; System &rsaquo; Accessibility &rsaquo; Projectivy</strong> Off and back On, or use Step 4 Level 3.</p>
           </details>
           <details>
             <summary>Cannot find Comcast / Xfinity Stream in the Play Store (or casting fails)</summary>
-            <p>Comcast does not publish a native Google TV app. Open Xfinity Stream on your phone on the <strong>same non-guest home Wi-Fi</strong> and tap <strong>Cast</strong>. Turn on <strong>Allow LAN connections</strong> in your VPN and pause the VPN on the stick so Xfinity recognizes your home network for full cable channels.</p>
+            <p>Comcast says the app <a href="https://www.xfinity.com/support/articles/xfinity-tv-app-requirements" target="_blank" rel="noopener noreferrer">cannot be installed on Android TV</a>. Open Xfinity Stream on your phone on the <strong>same non-guest home Wi-Fi</strong> and tap <strong>Cast</strong>. Turn on <strong>Allow LAN connections</strong> in your VPN and pause the VPN on the stick so Xfinity recognizes your home network for full cable channels.</p>
           </details>
           <details>
             <summary>DIRECTV feels sluggish or warns about out-of-home stream limits</summary>
-            <p>Trim unused apps, set animation scales to <strong>0.5x</strong> (Step 2), restart the stick, and add DIRECTV to your VPN's <strong>Split Tunneling</strong> bypass list so it stays on your home IP (unlimited in-home streams). Heavy daily DIRECTV households benefit from the 3 GB RAM onn 4K Pro.</p>
+            <p>Trim unused apps, set animation scales to <strong>0.5x</strong> (Step 2), restart the stick, and add DIRECTV to your VPN's <strong>Split Tunneling</strong> bypass list so it sees your home internet. If you watch DIRECTV every day, the onn 4K Pro has more memory.</p>
           </details>
           <details>
             <summary>Hulu or Disney+ shows a location or Home-network error</summary>
-            <p>Both services block most VPN servers and limit Home-network updates to 4 per year. Add Hulu and Disney+ to VPN <strong>Split Tunneling</strong> before signing in.</p>
+            <p>VPN addresses are often blocked, and Hulu + Live TV allows four Home network changes in 12 months. Add Hulu and Disney+ to VPN <strong>Split Tunneling</strong> before signing in.</p>
           </details>
           <details>
             <summary>Need to open an app I hid in Projectivy</summary>
@@ -998,17 +1004,16 @@ adb shell settings put system screen_off_timeout 600000</pre>
             <h2>Credits &amp; community inspiration</h2>
           </div>
         </div>
-        <p class="lead">Couch Kit builds on and recommends great work from independent developers, open data projects, and educators. No third-party code was copied into this repo.</p>
+        <p class="lead">Couch Kit points to work by independent developers, open data projects and educators. None of their code is copied here, and none of them endorse it. Licenses and trademarks are in the <a href="https://github.com/TaylorONeal/couch-kit/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">third-party notices</a>.</p>
         <div class="grid-2">
           <div class="mini">
-            <h4>Open-Source TV Apps &amp; Debloat Repos</h4>
+            <h4>TV apps &amp; debloat projects</h4>
             <p>
               <a href="https://github.com/spocky/miproja1" target="_blank" rel="noopener noreferrer">Projectivy Launcher</a> &middot;
               <a href="https://github.com/theothernt/AerialViews" target="_blank" rel="noopener noreferrer">Aerial Views</a> &middot;
               <a href="https://github.com/truefedex/tv-bro" target="_blank" rel="noopener noreferrer">TV Bro</a> &middot;
               <a href="https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation" target="_blank" rel="noopener noreferrer">Universal Android Debloater NG</a> &middot;
               <a href="https://github.com/seun-novodev/android-tv-debloat-toolkit" target="_blank" rel="noopener noreferrer">Android TV Debloat Toolkit</a> &middot;
-              <a href="https://github.com/eurafaeldecarvalho/awesome-tv-debloat" target="_blank" rel="noopener noreferrer">awesome-tv-debloat</a> &middot;
               <a href="https://github.com/Gathin23/cleanyourtv" target="_blank" rel="noopener noreferrer">cleanyourtv</a> &middot;
               <a href="https://github.com/AryamanSi17/tv-debloat" target="_blank" rel="noopener noreferrer">tv-debloat</a> &middot;
               <a href="https://github.com/localsend/localsend" target="_blank" rel="noopener noreferrer">LocalSend</a>
@@ -1122,7 +1127,7 @@ adb shell settings put system screen_off_timeout 600000</pre>
         radio: '\u25b6 Lush Lounge (Live Radio)',
         media: 'Mountain Ridge Cam \u00b7 Vinyl Room 4K',
         count: '18 days to Ski weekend',
-        places: 'Portland 48\u00b0 \u00b7 Austin 64\u00b0 \u00b7 Tokyo 52\u00b0',
+        places: 'Portland 48\u00b0 \u00b7 Tucson 64\u00b0 \u00b7 Tokyo 52\u00b0',
       },
       harbor: {
         label: 'Harbor Loft',
@@ -1139,7 +1144,7 @@ adb shell settings put system screen_off_timeout 600000</pre>
         radio: '\u25b6 Drone Zone (Live Radio)',
         media: 'Shibuya Live Cam \u00b7 Slow Trains 4K',
         count: '42 days to Summer ferry',
-        places: 'Dublin 47\u00b0 \u00b7 Montreal 29\u00b0 \u00b7 Miami 74\u00b0',
+        places: 'Dublin 47\u00b0 \u00b7 Montreal 29\u00b0 \u00b7 Honolulu 81\u00b0',
       },
     };
 

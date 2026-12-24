@@ -1,0 +1,10 @@
+name: Idea
+description: A theme, a playlist, a card, or a better way to explain a step
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and when would you use it?
+    validations:
+      required: true
