@@ -27,10 +27,12 @@
   ],
   "fallbackTheme": "quiet",
 
-  "places": [
-    { "name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "timezone": "Europe/Lisbon", "note": "Grandma's" },
-    { "name": "Kyoto", "lat": 35.0116, "lon": 135.7681, "timezone": "Asia/Tokyo", "note": "Someday trip" },
-    { "name": "Reykjavik", "lat": 64.1466, "lon": -21.9426, "timezone": "Atlantic/Reykjavik", "note": "Northern lights?" }
+  "locations": [
+    { "kind": "home", "weather": true, "alerts": true },
+    { "kind": "place", "name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "timezone": "Europe/Lisbon", "note": "Grandma's", "weather": true, "alerts": true },
+    { "kind": "place", "name": "Kyoto", "lat": 35.0116, "lon": 135.7681, "timezone": "Asia/Tokyo", "note": "Someday trip", "weather": true, "alerts": true },
+    { "kind": "place", "name": "Reykjavik", "lat": 64.1466, "lon": -21.9426, "timezone": "Atlantic/Reykjavik", "note": "Northern lights?", "weather": true, "alerts": false },
+    { "kind": "vpn", "weather": false, "alerts": false }
   ],
 
   "countdowns": [

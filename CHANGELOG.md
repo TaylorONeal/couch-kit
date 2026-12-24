@@ -6,7 +6,9 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
 
 - **Cards:** notes, quotes, lists, numbers and pictures take turns under the weather. Select one to see them all. Write them in `config.json` or the Setup Helper.
 - **Push:** an AI agent or phone shortcut can send cards, alerts, to-dos and notes to `/api/push`, with no commit. Off until you add a KV namespace and `BOARD_PUSH_KEY`.
-- **Alerts:** one line beside the clock, with **Dismiss**, that ends by itself.
+- **Places in your order:** home, this TV, your VPN and other cities sit in one `locations` list. Each has its own **Weather** and **Alerts** switch, and the Setup Helper moves them up and down. An older `config.json` with `places` still works.
+- **Weather alerts:** the board watches each place with **Alerts** on. United States places use the National Weather Service, and others get a note from the forecast. This is on for the places you already have.
+- **Alerts:** what, where and until when beside the clock, with **Details** and **Dismiss**. **Details** opens one page with what to do and what to expect. A button at the bottom brings dismissed alerts back while they last.
 - **Webcam pages:** each webcam opens on its own page, with a still picture when there is one. More than two are now reachable from the board.
 - **Days ahead:** **See all** opens the calendar on one page, and `CALENDAR_LABELS` names each calendar.
 - **Places open up:** select a city to fill the screen with its own clock and date, the gap from home, the next 12 hours and the webcams you added there. **Back**, **Escape** or the button returns to the same card.

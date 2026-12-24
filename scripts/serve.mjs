@@ -7,14 +7,16 @@ import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as alerts from '../functions/api/alerts.js';
 import * as calendar from '../functions/api/calendar.js';
 import * as feed from '../functions/api/feed.js';
+import * as here from '../functions/api/here.js';
 import * as push from '../functions/api/push.js';
 
 const root = fileURLToPath(new URL('../board/', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const port = Number(process.env.PORT || 8788);
-const api = { '/api/calendar': calendar, '/api/feed': feed, '/api/push': push };
+const api = { '/api/alerts': alerts, '/api/calendar': calendar, '/api/feed': feed, '/api/here': here, '/api/push': push };
 
 // Stands in for the Cloudflare KV namespace.
 const kept = new Map();

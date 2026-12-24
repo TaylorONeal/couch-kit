@@ -13,10 +13,10 @@ It brings everything that belongs on a living-room screen into one calm view:
 - **To-dos & Agent brief:** your household checklist plus a short status note your AI agent can update.
 - **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com). Their free API is for [non-commercial use](https://open-meteo.com/en/terms), so a board in a business needs their paid plan.
 - **Cards:** up to six notes, quotes, lists, numbers or pictures that take turns under the weather. Select one to see them all. You write them, or your AI agent does.
-- **Alerts:** one line beside the clock for something that matters now, with a **Dismiss** button. It ends by itself.
+- **Alerts:** something that matters now, beside the clock: what, where and until when. **Details** opens a page with what to do and what to expect. Weather warnings for your places arrive by themselves, and your agent can [send others](#let-an-agent-send-cards-push). Each one ends by itself.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
 - **On the TV:** one-press **Live radio** audio buttons, **Live webcams** that open on their own page with a still picture when the camera has one, and your **YouTube channel** names.
-- **Places:** local time and weather for up to four cities where your family or friends live. Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
+- **Places:** local time and weather for the cities where your family or friends live, [in your order](#places-weather-and-alerts). Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
 - **Time zone note:** if the TV is set to a different time from your home (a VPN, or a trip), one line under the date says so. The board keeps showing home time.
 - **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
 
@@ -24,7 +24,9 @@ It brings everything that belongs on a living-room screen into one calm view:
 
 ![The calendar page after selecting See all: six days of labeled events, sample data](images/calendar.png)
 
-![An alert beside the clock with a Dismiss button, sample data](images/alert.png)
+![An alert beside the clock with Details and Dismiss buttons, sample data](images/alert.png)
+
+![The alert's own page: what to do and what to expect, sample data](images/alert-page.png)
 
 ## How it works (simple and privacy-safe)
 
@@ -59,7 +61,7 @@ Publishing first gives you your own live **Setup Helper** page so you do not hav
 4. Click **Save and Deploy**. About a minute later you get a URL like `https://your-board.pages.dev`.
 5. Open `https://your-board.pages.dev/?demo=1` to verify the board loads with sample data.
 
-Cloudflare automatically wires up the `functions/` folder (`/api/calendar`, `/api/feed` and `/api/push`). On the free plan, [static files are unlimited and functions share a 100,000 requests per day limit](https://developers.cloudflare.com/pages/functions/pricing/). One TV checks two functions every 10 minutes, which is about 300 requests a day. With push turned on it checks for updates every 2 minutes, about 860 a day.
+Cloudflare automatically wires up the `functions/` folder (`/api/calendar`, `/api/feed`, `/api/alerts` and the rest). On the free plan, [static files are unlimited and functions share a 100,000 requests per day limit](https://developers.cloudflare.com/pages/functions/pricing/). One TV checks the calendar and feed every 10 minutes and alerts every 5, which is about 580 requests a day. With push turned on it checks for updates every 2 minutes, about 1,150 a day.
 
 ## Step C: personalize with the visual Setup Helper (5 minutes)
 
@@ -77,6 +79,34 @@ Instead of wrestling with JSON commas by hand:
 - **Time zone:** use an IANA name like `America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles` ([full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
 
 Within a minute, Cloudflare Pages updates your board automatically.
+
+### Places, weather and alerts
+
+Every place is one row in the Setup Helper, or one entry in `locations`:
+
+| `kind` | What it is |
+|---|---|
+| `home` | Your city from `home`. The clock and calendar always run on home time, wherever home sits in the list. |
+| `device` | This TV, only if it is somewhere else, like a cabin. |
+| `vpn` | Where your VPN comes out. Cloudflare tells the board, so there is nothing to type. Off until you turn it on. |
+| `place` | Any other city. |
+
+- **Order:** move a row with **Up** and **Down**. The first place with **Weather** on gets the big weather card, and the next four get the row at the bottom.
+- **Weather** and **Alerts** are separate switches. Turn off Weather to watch a place for warnings without showing it.
+- You can list up to 8 places, counting home, this TV and the VPN.
+- **The VPN place is a guess.** It appears when your connection comes out more than 300 km from home and from this TV. A trip can look like a VPN, and a nearby VPN city does not show up.
+
+```json
+"locations": [
+  { "kind": "home", "weather": true, "alerts": true },
+  { "kind": "place", "name": "Lisbon", "lat": 38.72, "lon": -9.14, "timezone": "Europe/Lisbon", "weather": true, "alerts": false },
+  { "kind": "vpn", "weather": true, "alerts": false }
+]
+```
+
+**Where alerts come from.** Places with a United States time zone use the [National Weather Service](https://www.weather.gov/documentation/services-web-alerts), checked every 5 minutes. Tests and minor notices are left out. Other places have no official source here, so the board notes thunderstorms, freezing rain, heavy snow or heavy rain likely in the next 12 hours, and says it comes from the forecast.
+
+**Do not rely on the TV for safety.** The TV may be off, asleep or offline. Keep emergency alerts on your phone turned on.
 
 ## Step D: connect your calendar privately (5 minutes)
 
@@ -201,7 +231,7 @@ The answer lists what was saved and explains anything that was left out, so an a
 4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, **Places**, and **Pause sky**. Press **Select** to play or stop radio right on the board, or to open a card, a webcam, a place or the days ahead. **Back** returns to the board.
 5. Make sure **TV Bro** sits in your Projectivy Favorites row ([step 4](04-home-screen.md)). One press opens your Home board.
 
-The board refreshes itself automatically: clock every 15 seconds, calendar and feed every 10 minutes (the feed every 2 with push turned on), cards every 20 seconds, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
+The board refreshes itself automatically: clock every 15 seconds, calendar and feed every 10 minutes (the feed every 2 with push turned on), cards every 20 seconds, weather alerts every 5 minutes, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
 
 ## What the calendar reader handles
 

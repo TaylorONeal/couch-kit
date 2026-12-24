@@ -33,6 +33,7 @@ try {
     ['calendar', 'theme=quiet', '#agenda-open'],
     ['webcam', 'theme=beach', '#cams-list button'],
     ['alert', 'theme=snow&alert=1', null],
+    ['alert-page', 'theme=snow&alert=1', '#alert-open'],
   ];
   for (const [name, query, button] of extras) {
     await page.goto(`http://localhost:8799/?demo=1&now=2026-12-12T18:40&${query}`);

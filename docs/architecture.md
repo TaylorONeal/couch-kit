@@ -22,6 +22,7 @@ flowchart LR
   Sec -.-> Push
   Cal --> ICS["Your calendar (.ics)"]
   Feed --> JSON["Your private JSON (optional)"]
+  TV -->|every 5 min| Alerts["/api/alerts"] --> NWS["National Weather Service"]
   TV -->|every 30 min| WX["Open-Meteo"]
   TV -->|when you press play| Radio["Radio station"]
 ```
@@ -33,12 +34,15 @@ flowchart LR
 | `board/logic.js` | Rules with no page or network: greetings, weather wording, theme by season, countdowns. Test these first. |
 | `board/app.js` | Loads the config, calendar, feed and weather, and fills in the page |
 | `board/cards.js` | What a card, an alert and every other live field may contain. The board, the feed and push all use it. |
+| `board/places.js` | The ordered places, their weather and alerts switches, and which alerts are worth showing |
 | `board/sky.js` | One animated scene per theme |
 | `board/style.css` | Layout, and one colour block per theme |
 | `board/setup.html`, `setup.js` | Builds a `config.json` in the browser. Nothing you type is uploaded. |
 | `functions/api/calendar.js` | Reads the secret calendar address and returns up to 20 events |
 | `functions/api/feed.js` | Merges the optional private feed with what was pushed, and passes on only the fields it knows. A pushed field wins. |
 | `functions/api/push.js` | Checks the push key, cleans what was sent and saves it |
+| `functions/api/alerts.js`, `lib/nws.js` | Ask the National Weather Service about up to 8 spots, drop tests and minor notices, and keep the first sentences |
+| `functions/api/here.js` | Says roughly where the connection comes out, from what Cloudflare already knows. Called only when the `vpn` place is on |
 | `lib/store.js` | Saves each field as its own KV entry, so two updates close together do not undo each other |
 | `lib/http.js` | Small helpers the functions share |
 | `lib/ics.js` | iCal reader, including common repeating events |
@@ -49,6 +53,8 @@ flowchart LR
 - **Secrets stay on Cloudflare.** The browser asks a function, and the function holds the address. Errors never include it.
 - **Text is text.** Anything from the config, calendar or feed is set with `textContent`, and links and streams must be `https://`.
 - **Two keys.** `BOARD_KEY` reads and `BOARD_PUSH_KEY` writes. They must differ, so a TV can never change its own board.
+- **An alert stays through a hiccup.** If a check fails, the board keeps the last alerts until each one ends, and the footer says alerts are offline.
+- **Alerts are filtered, not ranked by guesswork.** Severity comes from the National Weather Service. Without an official source the board says so on the alert.
 - **A failure is one quiet card.** If the weather or calendar is down, the rest of the board carries on.
 
 | Refreshes | How often |
@@ -58,7 +64,8 @@ flowchart LR
 | Webcam still, while its page is open | 1 minute |
 | Calendar | 10 minutes |
 | Feed | 10 minutes, or 2 with push turned on |
-| Weather, places, automatic theme | 30 minutes |
+| Weather alerts | 5 minutes |
+| Weather, places, VPN city, automatic theme | 30 minutes |
 | Whole page, to pick up a new version | 6 hours |
 
 ## The sky budget
