@@ -9,7 +9,7 @@
 1. Pair the remote when prompted: hold the two buttons shown on screen until the remote light blinks.
 2. Pick your language and region.
 3. Choose **Set up with your phone** in the Google Home app. It hands your Wi-Fi credentials and Google account straight to the stick so you barely type with the remote.
-4. **Skip every pre-checked bundle of extra streaming apps** during onboarding. Uncheck anything you do not actually pay for or use. Keeping the install list short is half the speed boost on a 2 GB stick.
+4. **Skip every pre-checked bundle of extra streaming apps** during onboarding. Uncheck anything you do not actually pay for or use. A short install list matters most on a 2 GB stick.
 5. Let the stick finish its first system update. It can take 10 minutes and restart once or twice.
 
 ## Pick the right Wi-Fi network
@@ -27,19 +27,19 @@ Do these four quick changes before installing apps:
 | Where | Setting | Why |
 |---|---|---|
 | **Settings › Privacy › Ads** | Delete advertising ID, turn off ad personalization | Cuts ad tracking |
-| **Settings › Privacy › Usage & diagnostics** | Off | Stops background telemetry |
-| **Settings › Accounts & Sign In ›** your account › **Your services** | Turn off services you do not subscribe to | Reduces sponsored rows |
+| **Settings › Privacy › Usage & diagnostics** | Off | Sends less usage data to Google |
+| **Settings › Accounts & Sign In ›** your account › **Your services** | Turn off services you do not subscribe to | Fewer suggestions from services you do not use |
 | **Settings › System › Power & Energy** | Check sleep timer so the TV does not turn off too early during ambient channels | Keeps fireplace and screensavers running |
 
 Menu labels move slightly across Google TV updates. If a label looks slightly different, check one level up or use Settings search.
 
 ## Optional speed boost: turn down UI animations (1 minute)
 
-On a 2 GB stick, cutting menu animation time makes moving around the TV feel twice as snappy, closer to an Apple TV:
+Shorter animations make menus feel quicker. The stick itself is not any faster; you just wait less between screens.
 
 1. Go to **Settings › System › About** and click **Android TV OS build** seven times until you see "You are now a developer."
 2. Go back to **Settings › System › Developer options**.
-3. Scroll to **Window animation scale**, **Transition animation scale**, and **Animator duration scale**. Set all three to **0.5x** (crisp and quick) or **Animation off** (instant).
+3. Scroll to **Window animation scale**, **Transition animation scale**, and **Animator duration scale**. Set all three to **0.5x** (quick) or **Animation off** (instant).
 
 **Undo anytime:** set all three back to **1x** in the same menu.
 

@@ -6,8 +6,8 @@ Plain fixes for the real-world quirks people hit on an onn 4K stick and Google T
 
 | What you see | Why it happens & how to fix it |
 |---|---|
-| Pressing **Back** inside Netflix will not exit to the home screen | Netflix intercepts the Back button instead of quitting cleanly. Press the **Home** button on your remote to jump straight to Projectivy. If you want to fully close Netflix, press **Back** until the left sidebar opens › **Get Help** › **Exit Netflix**. |
-| Pressing **Home** inside Netflix (or another app) flashes or returns to Google TV | Google TV occasionally pauses Projectivy's Accessibility service after an update. Open **Settings › System › Accessibility › Projectivy Launcher**, toggle it **Off**, wait 3 seconds, and toggle it **On**. Also check **Projectivy Settings › Accessibility › Enable button remapping**. For a permanent fix, use [step 4, level 3](04-home-screen.md#level-3-make-projectivy-permanent-and-debloat-over-wi-fi-optional-needs-a-computer). |
+| Pressing **Back** inside Netflix will not exit to the home screen | Netflix intercepts the Back button instead of quitting cleanly. Press the **Home** button on your remote to jump straight to Projectivy. To close it fully, use **Settings › Apps › Netflix › Force stop**. |
+| Pressing **Home** inside Netflix (or another app) flashes or returns to Google TV | A Google TV update can [break Projectivy's Home button override](https://www.androidauthority.com/google-tv-update-blocks-projectivy-override-3649445). Open **Settings › System › Accessibility › Projectivy Launcher**, toggle it **Off**, wait 3 seconds, and toggle it **On**. Also check **Projectivy Settings › Accessibility › Enable button remapping**. If it keeps happening, use [step 4, level 3](04-home-screen.md#level-3-make-projectivy-permanent-and-debloat-over-wi-fi-optional-needs-a-computer). |
 | The hardcoded **Netflix** remote button stopped working after Level 3 | On some remotes, branded buttons call the stock launcher. Run the undo lines in [step 4](04-home-screen.md) and restart, or launch Netflix from your Projectivy Favorites row instead. |
 | Netflix says "You seem to be using a proxy or unblocker" | Your VPN server is blocked by Netflix. Pause the VPN from your Favorites row or add Netflix to VPN split tunneling ([step 5](05-vpn.md)). |
 
@@ -15,11 +15,11 @@ Plain fixes for the real-world quirks people hit on an onn 4K stick and Google T
 
 | What you see | Why it happens & how to fix it |
 |---|---|
-| Cannot find **Xfinity Stream** in the Google TV Play Store | Comcast does not offer a native Google TV / Android TV Play Store app. Open the **Xfinity Stream** app on your phone on the same home Wi-Fi and tap the **Cast** button to send live channels to your onn stick's built-in Chromecast. |
+| Cannot find **Xfinity Stream** in the Google TV Play Store | Comcast says the app [cannot be installed on Android TV](https://www.xfinity.com/support/articles/xfinity-tv-app-requirements). Open the **Xfinity Stream** app on your phone on the same home Wi-Fi and tap the **Cast** button to send live channels to your onn stick's built-in Chromecast. |
 | Xfinity Stream casting fails or hides local/cable channels | Make sure your phone and onn stick are on the **same non-guest Wi-Fi**, turn on **Allow LAN connections** in your VPN, and pause the VPN on the stick so Xfinity sees your home internet IP. |
-| **DIRECTV** feels slow or stutters on an onn 4K stick | The DIRECTV Android TV app uses a lot of RAM. Trim unused apps ([step 3](03-apps.md)), turn animation scales to **0.5x** ([step 2](02-wifi-and-setup.md)), hide clutter ([step 4](04-home-screen.md)), and restart (**Settings › System › Restart**). If you watch DIRECTV daily, the **onn 4K Pro (3 GB RAM)** gives noticeably more headroom. |
-| DIRECTV says you hit the out-of-home stream limit while at home | A VPN makes DIRECTV think your TV is outside your home network (capped at 2 TV devices). Add DIRECTV to your VPN's **Split Tunneling** bypass list ([step 5](05-vpn.md)). |
-| **Hulu** or **Disney+** shows a location / Home network error | Both services block most VPN IPs and limit Home network updates to 4 per year. Add Hulu and Disney+ to VPN **Split Tunneling** ([step 5](05-vpn.md)) before signing in. |
+| **DIRECTV** feels slow or stutters on an onn 4K stick | Live TV apps have less room on a 2 GB stick. Trim unused apps ([step 3](03-apps.md)), turn animation scales to **0.5x** ([step 2](02-wifi-and-setup.md)), hide clutter ([step 4](04-home-screen.md)), and restart (**Settings › System › Restart**). If you watch DIRECTV daily, the **onn 4K Pro (3 GB RAM)** has more headroom. |
+| DIRECTV says you hit the out-of-home stream limit while at home | A VPN can make DIRECTV think your TV is [away from home](https://www.directv.com/support/article/000079946), where stream limits are lower. Add DIRECTV to your VPN's **Split Tunneling** bypass list ([step 5](05-vpn.md)). |
+| **Hulu** or **Disney+** shows a location / Home network error | VPN addresses are often blocked, and Hulu + Live TV allows [four Home network changes in 12 months](https://help.disneyplus.com/en-US/article/disneyplus-home-network-trouble). Add Hulu and Disney+ to VPN **Split Tunneling** ([step 5](05-vpn.md)) before signing in. |
 
 ## The stick and remote
 
@@ -27,7 +27,7 @@ Plain fixes for the real-world quirks people hit on an onn 4K stick and Google T
 |---|---|
 | Random restarts, lag, or "low power" warnings | Plug into the **wall power adapter** from the box, never the TV's USB port. |
 | Wi-Fi drops or 4K buffers | Attach the **HDMI extender** to move the stick away from the TV's metal back. Switch between 5 GHz (faster close up) and 2.4 GHz (stronger through walls). |
-| Setup says device is not supported in your region | Walmart onn devices are U.S. region-locked during initial setup. Outside the U.S., use a Google TV Streamer, Chromecast with Google TV, or NVIDIA Shield ([step 1](01-buy.md)). |
+| Setup says device is not supported in your region | onn devices are [reported to refuse setup outside the U.S. and Puerto Rico](https://9to5google.com/2024/10/29/walmart-onn-pro-update-region-lock/). Outside the U.S., use a Google TV Streamer, Chromecast with Google TV, or NVIDIA Shield ([step 1](01-buy.md)). |
 | Everything feels sluggish after a few weeks | Uninstall apps you did not open this month, then **Settings › System › Restart**. |
 | Volume or power buttons do not control the TV | Enable HDMI-CEC on your TV (called Anynet+, SimpLink, or Bravia Sync), or run **Settings › Remotes & Accessories › Set up remote buttons**. |
 
@@ -36,7 +36,7 @@ Plain fixes for the real-world quirks people hit on an onn 4K stick and Google T
 | What you see | Try this |
 |---|---|
 | Need an app you hid in Projectivy | Open **Projectivy Settings › Edit Categories › Show hidden**, or open Android **Settings › Apps › See all apps**. Nothing hidden was deleted. |
-| Black screen after restarting from Level 3 | Reconnect via `adb` from your computer and run the two `pm enable` undo lines in [step 4](04-home-screen.md), then restart. Worst case: **Settings › System › About › Factory reset**. |
+| Black screen after restarting from Level 3 | Follow "If you are stuck after a restart" in [step 4](04-home-screen.md). Wireless debugging is off after a restart, so you have to turn it back on before `adb` can connect. A factory reset is the last resort and erases everything on the stick. |
 | Aerial Views screensaver never kicks in | Turn **Off** **Projectivy Settings › Power › Enable internal idle detection**, and verify `screensaver_components` with `adb` ([step 9](09-screensavers.md)). |
 
 ## YouTube channels, radio and webcams

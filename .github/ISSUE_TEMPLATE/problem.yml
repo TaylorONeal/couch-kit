@@ -1,0 +1,33 @@
+name: Something does not work
+description: A step in the guide or part of the Home board went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Keep private things out of this form.** No calendar addresses, `BOARD_KEY`, feed URLs, or screenshots with real events, names or places."
+  - type: input
+    id: where
+    attributes:
+      label: Which step or page?
+      placeholder: Step 4, or the board's radio card
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and software version
+      description: On the TV, Settings › System › About
+      placeholder: onn 4K Plus, Android TV OS 14
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed secrets and personal details
+          required: true

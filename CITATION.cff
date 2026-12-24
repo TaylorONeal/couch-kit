@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you refer to this project, please cite it as below."
+title: "Couch Kit: a Google TV setup guide and self-hosted Home board"
+type: software
+authors:
+  - name: "The Couch Kit contributors"
+version: 1.0.0
+date-released: "2026-12-24"
+license: MIT
+repository-code: "https://github.com/TaylorONeal/couch-kit"

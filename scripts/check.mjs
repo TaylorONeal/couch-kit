@@ -24,7 +24,7 @@ const fail = (file, msg) => problems.push(`${file}: ${msg}`);
 const files = execSync('git ls-files --cached --others --exclude-standard', { cwd: root, encoding: 'utf8' })
   .split('\n').filter(Boolean).filter((f) => existsSync(join(root, f)));
 
-const TEXT = new Set(['.md', '.js', '.mjs', '.json', '.html', '.css', '.yml', '.yaml', '.txt', '.py', '.toml', '']);
+const TEXT = new Set(['.md', '.js', '.mjs', '.json', '.html', '.css', '.yml', '.yaml', '.txt', '.py', '.toml', '.cff', '.svg', '.example', '']);
 const DASHES = /[\u2013\u2014]/;
 
 const SECRETS = [

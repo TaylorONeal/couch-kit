@@ -1,0 +1,30 @@
+name: Device report
+description: Tell us how the guide or a theme went on your device, good or bad
+labels: [device-report]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and software version
+      description: On the TV, Settings › System › About
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go?
+      options:
+        - Everything I tried worked
+        - Some menus or steps were different
+        - Something did not work
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Which steps, and what was different?
+      placeholder: "Step 2: Developer options is under a different menu"
+  - type: input
+    id: theme
+    attributes:
+      label: Board themes you tried, and whether they ran smoothly
