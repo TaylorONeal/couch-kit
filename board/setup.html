@@ -66,7 +66,10 @@
       min-height: 48px;
     }
     textarea { min-height: 6.5rem; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.94rem; }
-    input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: var(--bad); }
+    input:user-invalid, select:user-invalid, textarea:user-invalid, textarea[aria-invalid="true"] { border-color: var(--bad); }
+    .formats { list-style: none; margin: 0 0 0.35rem; padding: 0; }
+    .problem { margin: 0; font-size: 0.95rem; color: var(--bad); }
+    .problem:empty { display: none; }
     :is(input, select, textarea, button, a):focus-visible {
       outline: 3px solid var(--accent2);
       outline-offset: 2px;
@@ -223,6 +226,27 @@ Replace living room remote batteries | TV</textarea>
       </fieldset>
 
       <fieldset>
+        <legend>Cards</legend>
+        <div class="field">
+          <label for="cards-input">Cards that take turns on the board (one per line, up to 6)</label>
+          <textarea id="cards-input" name="cards" rows="5" aria-describedby="cards-help cards-problem">note | From the kitchen | Chili is in the slow cooker. | Imani
+list | Lake bag | Skates; Thermos; Hand warmers
+quote | Heard at dinner | Snow is just the sky doing laundry. | Theo, age six</textarea>
+          <span id="cards-problem" class="problem" role="status"></span>
+          <div id="cards-help" class="hint">
+            <ul class="formats">
+              <li><code>note | Title | Text | From</code></li>
+              <li><code>quote | Title | Text | Who said it</code></li>
+              <li><code>list | Title | One; Two; Three</code></li>
+              <li><code>number | Title | 23 | Words under it</code></li>
+              <li><code>picture | Title | https://image | Caption</code></li>
+            </ul>
+            Add <code>until=2027-01-05</code> as a last part to take a card down after that day.
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
         <legend>Countdowns, Live Radio &amp; Webcams</legend>
         <div class="field">
           <label for="countdowns-input">Countdowns (one per line: Label | YYYY-MM-DD)</label>
@@ -236,11 +260,11 @@ Drone Zone | Calm | https://ice1.somafm.com/dronezone-128-mp3
 Lush | Lounge | https://ice1.somafm.com/lush-128-mp3</textarea>
         </div>
         <div class="field">
-          <label for="webcams-input">Live webcams (one per line: Name | Place | https://url)</label>
+          <label for="webcams-input">Live webcams (one per line: Name | Place | https://url | https://picture, optional)</label>
           <textarea id="webcams-input" name="webcams" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="webcams-help">Harbor Live Cam | Lake Superior | https://www.youtube.com/results?search_query=duluth+harbor+live+cam
 Tokyo Crossing | Shibuya | https://www.youtube.com/results?search_query=shibuya+crossing+live+cam
 Tram 28 Live Cam | Lisbon | https://www.youtube.com/results?search_query=lisbon+live+cam</textarea>
-          <span id="webcams-help" class="hint">The first two show on the board. A webcam whose place matches one of your places, like Lisbon, also shows on that place's page.</span>
+          <span id="webcams-help" class="hint">The first two get a button on the board, and the rest are behind it. A webcam whose place matches one of your places, like Lisbon, also shows on that place's page. The last part is a still picture to show, if the camera publishes one.</span>
         </div>
         <div class="field">
           <label for="playlists-input">YouTube playlist names (one per line: Name | icon)</label>

@@ -8,13 +8,18 @@ flowchart LR
     Files["board/ (plain files)"]
     Cal["/api/calendar"]
     Feed["/api/feed"]
+    Push["/api/push (optional)"]
+    KV[("BOARD_KV (optional)")]
     Sec[("Secrets")]
   end
   TV["TV browser"] --> Files
   TV -->|every 10 min| Cal
-  TV -->|every 10 min| Feed
+  TV -->|every 10 min, or 2 with push| Feed
+  Agent["Your agent or shortcut"] -->|push key| Push
+  Push --> KV --> Feed
   Sec -.-> Cal
   Sec -.-> Feed
+  Sec -.-> Push
   Cal --> ICS["Your calendar (.ics)"]
   Feed --> JSON["Your private JSON (optional)"]
   TV -->|every 30 min| WX["Open-Meteo"]
@@ -27,11 +32,15 @@ flowchart LR
 |---|---|
 | `board/logic.js` | Rules with no page or network: greetings, weather wording, theme by season, countdowns. Test these first. |
 | `board/app.js` | Loads the config, calendar, feed and weather, and fills in the page |
+| `board/cards.js` | What a card, an alert and every other live field may contain. The board, the feed and push all use it. |
 | `board/sky.js` | One animated scene per theme |
 | `board/style.css` | Layout, and one colour block per theme |
 | `board/setup.html`, `setup.js` | Builds a `config.json` in the browser. Nothing you type is uploaded. |
 | `functions/api/calendar.js` | Reads the secret calendar address and returns up to 20 events |
-| `functions/api/feed.js` | Reads the optional private feed and passes on only the fields it knows |
+| `functions/api/feed.js` | Merges the optional private feed with what was pushed, and passes on only the fields it knows. A pushed field wins. |
+| `functions/api/push.js` | Checks the push key, cleans what was sent and saves it |
+| `lib/store.js` | Saves each field as its own KV entry, so two updates close together do not undo each other |
+| `lib/http.js` | Small helpers the functions share |
 | `lib/ics.js` | iCal reader, including common repeating events |
 
 ## Choices worth keeping
@@ -39,12 +48,16 @@ flowchart LR
 - **No build and no runtime dependencies.** What is in `board/` is what the TV runs, so a fork still works years from now.
 - **Secrets stay on Cloudflare.** The browser asks a function, and the function holds the address. Errors never include it.
 - **Text is text.** Anything from the config, calendar or feed is set with `textContent`, and links and streams must be `https://`.
+- **Two keys.** `BOARD_KEY` reads and `BOARD_PUSH_KEY` writes. They must differ, so a TV can never change its own board.
 - **A failure is one quiet card.** If the weather or calendar is down, the rest of the board carries on.
 
 | Refreshes | How often |
 |---|---|
 | Clock | 15 seconds |
-| Calendar and feed | 10 minutes |
+| Card on show | 20 seconds |
+| Webcam still, while its page is open | 1 minute |
+| Calendar | 10 minutes |
+| Feed | 10 minutes, or 2 with push turned on |
 | Weather, places, automatic theme | 30 minutes |
 | Whole page, to pick up a new version | 6 hours |
 

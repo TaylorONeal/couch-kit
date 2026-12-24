@@ -12,6 +12,15 @@ BOARD_KEY=
 # Optional: private JSON feed, same shape as board/feed.example.json
 BOARD_FEED_URL=
 
+# Optional: lets an agent or phone shortcut send cards to /api/push. At least
+# 24 characters, and not the same as BOARD_KEY. Also needs a KV namespace named
+# BOARD_KV: npx wrangler pages dev board --kv=BOARD_KV
+BOARD_PUSH_KEY=
+
+# Optional: names for your calendars, in the same order as the addresses,
+# separated by commas. Example: Family, School
+CALENDAR_LABELS=
+
 # Optional: set to busy to hide event titles
 CALENDAR_PRIVACY=
 

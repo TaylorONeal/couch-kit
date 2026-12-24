@@ -51,6 +51,13 @@
     "updated": "Updated via config.json"
   },
 
+  "cards": [
+    { "type": "note", "title": "From the kitchen", "text": "Chili is in the slow cooker. Give it a stir around seven.", "from": "Imani" },
+    { "type": "number", "title": "Reading streak", "value": "23", "text": "nights in a row. The library books go back on Tuesday." },
+    { "type": "list", "title": "Lake bag", "items": ["Skates and thick socks", "Thermos", "Hand warmers", "Spare mittens"], "from": "House Agent" },
+    { "type": "quote", "title": "Heard at dinner", "text": "Snow is just the sky doing laundry.", "by": "Theo, age six" }
+  ],
+
   "radio": [
     { "name": "Groove Salad", "genre": "Ambient", "url": "https://ice1.somafm.com/groovesalad-128-mp3" },
     { "name": "Drone Zone", "genre": "Calm", "url": "https://ice1.somafm.com/dronezone-128-mp3" },
@@ -73,7 +80,7 @@
   "calendar": {
     "enabled": true,
     "days": 7,
-    "show": 5
+    "show": 4
   },
 
   "drift": true

@@ -85,7 +85,56 @@ export function mergeFeed(config, feed) {
   if (Array.isArray(feed.webcams) && feed.webcams.length) {
     out.webcams = feed.webcams;
   }
+  // Kept beside config.cards: when every sent card has run out, yours come back.
+  if (Array.isArray(feed.cards)) out.sentCards = feed.cards;
+  if (feed.alert && typeof feed.alert === 'object') out.alert = feed.alert;
   return out;
+}
+
+// Whether a card or an alert should still be up. `until` is a day at home, which
+// lasts through that day, or an exact moment. No `until` means it stays.
+export function isLive(item, now, timeZone) {
+  if (!item) return false;
+  const until = item.until;
+  if (!until) return true;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(until)) return daysUntil(until, now, timeZone) >= 0;
+  const ms = Date.parse(until);
+  return !Number.isNaN(ms) && ms > now.getTime();
+}
+
+// The cards to show now: sent ones first choice, your own from config.json otherwise.
+export function cardsNow(config, now, timeZone) {
+  const live = (list) => (Array.isArray(list) ? list : []).filter((c) => isLive(c, now, timeZone));
+  const sent = live(config.sentCards);
+  return sent.length ? sent : live(config.cards);
+}
+
+// One line for the event that matters now: happening, or starting within 90 minutes.
+// All-day events never count, since they say nothing about this minute.
+export function eventNow(events, now) {
+  const t = now.getTime();
+  const timed = (Array.isArray(events) ? events : []).filter((e) => !e.allDay);
+  const soon = timed.filter((e) => e.start > t && e.start - t <= 90 * 60000).sort((a, b) => a.start - b.start)[0];
+  if (soon) {
+    const min = Math.max(1, Math.round((soon.start - t) / 60000));
+    const size = min < 60 ? `${min} min` : [`${Math.floor(min / 60)} hr`, min % 60 ? `${min % 60} min` : ''].filter(Boolean).join(' ');
+    return { event: soon, when: 'soon', text: `In ${size}` };
+  }
+  const on = timed.filter((e) => e.start <= t && e.end > t).sort((a, b) => b.start - a.start)[0];
+  return on ? { event: on, when: 'now', text: 'Now' } : null;
+}
+
+// Events grouped by day for the calendar page: [{ label, date, events }].
+export function eventDays(events, now, timeZone) {
+  const days = [];
+  for (const e of Array.isArray(events) ? events : []) {
+    const at = Math.max(e.start, now.getTime() - 86400000);
+    const date = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(at));
+    let day = days.find((d) => d.date === date);
+    if (!day) days.push(day = { label: dayLabel(at, now, timeZone), date, events: [] });
+    day.events.push(e);
+  }
+  return days;
 }
 
 // WMO weather codes (Open-Meteo) to a small set of pictures and words.

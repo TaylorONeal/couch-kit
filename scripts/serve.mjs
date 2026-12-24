@@ -1,23 +1,37 @@
 // Preview the board on your computer: node scripts/serve.mjs, then open
-// http://localhost:8788/?demo=1 . /api/calendar and /api/feed run the same
-// code as Cloudflare Pages, reading CALENDAR_ICS_URL, BOARD_FEED_URL and
-// BOARD_KEY from your shell.
+// http://localhost:8788/?demo=1 . Everything under /api runs the same code as
+// Cloudflare Pages, reading CALENDAR_ICS_URL, BOARD_FEED_URL, BOARD_KEY and
+// BOARD_PUSH_KEY from your shell. What you push is kept in memory only.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { onRequestGet as getCalendar } from '../functions/api/calendar.js';
-import { onRequestGet as getFeed } from '../functions/api/feed.js';
+import * as calendar from '../functions/api/calendar.js';
+import * as feed from '../functions/api/feed.js';
+import * as push from '../functions/api/push.js';
 
 const root = fileURLToPath(new URL('../board/', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const port = Number(process.env.PORT || 8788);
+const api = { '/api/calendar': calendar, '/api/feed': feed, '/api/push': push };
+
+// Stands in for the Cloudflare KV namespace.
+const kept = new Map();
+const BOARD_KV = {
+  get: async (key) => kept.get(key) ?? null,
+  put: async (key, value) => { kept.set(key, value); },
+  delete: async (key) => { kept.delete(key); },
+};
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
-  if (url.pathname === '/api/calendar' || url.pathname === '/api/feed') {
-    const handler = url.pathname === '/api/calendar' ? getCalendar : getFeed;
-    const r = await handler({ request: new Request(url, { headers: req.headers }), env: process.env });
+  if (Object.hasOwn(api, url.pathname)) {
+    const handler = { GET: api[url.pathname].onRequestGet, POST: api[url.pathname].onRequestPost }[req.method];
+    if (!handler) { res.writeHead(405); res.end(); return; }
+    const init = { method: req.method, headers: req.headers };
+    if (req.method === 'POST') Object.assign(init, { body: Readable.toWeb(req), duplex: 'half' });
+    const r = await handler({ request: new Request(url, init), env: { ...process.env, BOARD_KV } });
     res.writeHead(r.status, Object.fromEntries(r.headers));
     res.end(await r.text());
     return;
@@ -31,4 +45,4 @@ http.createServer(async (req, res) => {
   } catch {
     res.writeHead(404); res.end('Not found');
   }
-}).listen(port, () => console.log(`Board at http://localhost:${port}/?demo=1`));
+}).listen(port, '127.0.0.1', () => console.log(`Board at http://localhost:${port}/?demo=1`));

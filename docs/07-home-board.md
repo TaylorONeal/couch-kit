@@ -4,21 +4,27 @@
 
 ![The Home board in the Quiet theme, with sample data](images/board-quiet.png)
 
-The Home board is a lightweight static web page hosted free on **Cloudflare Pages**. There is no database and no account with us.
+The Home board is a lightweight static web page hosted free on **Cloudflare Pages**. There is no account with us, and nothing to keep running. Storage is only involved if you turn on the optional [push](#let-an-agent-send-cards-push) feature, and then it sits in your own Cloudflare account.
 
 It brings everything that belongs on a living-room screen into one calm view:
 
 - **Clock, date, and greeting** sized to read across the room.
-- **Coming up:** your next calendar events, fetched privately on Cloudflare.
+- **Coming up:** your next calendar events, fetched privately on Cloudflare. Have several calendars? Give each one a label, like Family or School. **See all** opens the days ahead on one page.
 - **To-dos & Agent brief:** your household checklist plus a short status note your AI agent can update.
 - **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com). Their free API is for [non-commercial use](https://open-meteo.com/en/terms), so a board in a business needs their paid plan.
+- **Cards:** up to six notes, quotes, lists, numbers or pictures that take turns under the weather. Select one to see them all. You write them, or your AI agent does.
+- **Alerts:** one line beside the clock for something that matters now, with a **Dismiss** button. It ends by itself.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
-- **On the TV:** one-press **Live radio** audio buttons, clickable **Live webcams**, and your **YouTube channel** names.
+- **On the TV:** one-press **Live radio** audio buttons, **Live webcams** that open on their own page with a still picture when the camera has one, and your **YouTube channel** names.
 - **Places:** local time and weather for up to four cities where your family or friends live. Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
 - **Time zone note:** if the TV is set to a different time from your home (a VPN, or a trip), one line under the date says so. The board keeps showing home time.
 - **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
 
 ![A place's own page: Lisbon's clock, date and next 12 hours, sample data](images/place.png)
+
+![The calendar page after selecting See all: six days of labeled events, sample data](images/calendar.png)
+
+![An alert beside the clock with a Dismiss button, sample data](images/alert.png)
 
 ## How it works (simple and privacy-safe)
 
@@ -27,7 +33,7 @@ It brings everything that belongs on a living-room screen into one calm view:
 - Your settings live in one plain file: `board/config.json` in your own GitHub copy of this repo.
 - **Cloudflare Pages** automatically publishes the board about a minute after every edit.
 - Your calendar's **secret iCal address** stays in a Cloudflare secret (`CALENDAR_ICS_URL`). The tiny function in `functions/api/calendar.js` reads it on Cloudflare and sends only the next few upcoming events to the TV. The secret address never sits in a file and never reaches the TV.
-- Optional: if you want an AI agent or phone shortcut to push live **To-dos** and **Agent notes** without committing to GitHub, store a private JSON URL in Cloudflare's `BOARD_FEED_URL` secret (`functions/api/feed.js`).
+- Optional: an AI agent or phone shortcut can update cards, alerts, to-dos and notes without committing to GitHub. Either it **pushes** them to your board (`functions/api/push.js`), or your board **reads** a private JSON address (`BOARD_FEED_URL`). [Step E](#step-e-update-to-dos-and-talk-to-your-board-with-ai-agents) covers both.
 
 ## Step A: make your own copy on GitHub (3 minutes)
 
@@ -53,7 +59,7 @@ Publishing first gives you your own live **Setup Helper** page so you do not hav
 4. Click **Save and Deploy**. About a minute later you get a URL like `https://your-board.pages.dev`.
 5. Open `https://your-board.pages.dev/?demo=1` to verify the board loads with sample data.
 
-Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `/api/feed`). On the free plan, [static files are unlimited and functions share a 100,000 requests per day limit](https://developers.cloudflare.com/pages/functions/pricing/). One TV checks two functions every 10 minutes, which is about 300 requests a day.
+Cloudflare automatically wires up the `functions/` folder (`/api/calendar`, `/api/feed` and `/api/push`). On the free plan, [static files are unlimited and functions share a 100,000 requests per day limit](https://developers.cloudflare.com/pages/functions/pricing/). One TV checks two functions every 10 minutes, which is about 300 requests a day. With push turned on it checks for updates every 2 minutes, about 860 a day.
 
 ## Step C: personalize with the visual Setup Helper (5 minutes)
 
@@ -62,7 +68,7 @@ Cloudflare automatically wires up the `functions/` folder (`/api/calendar` and `
 Instead of wrestling with JSON commas by hand:
 
 1. Open `https://your-board.pages.dev/setup.html` on your phone or laptop.
-2. Fill in your house name, monogram, city (`lat`, `lon`, `timezone`), theme, to-dos, agent note, countdowns, live radio streams, live webcams, and playlists.
+2. Fill in your house name, monogram, city (`lat`, `lon`, `timezone`), theme, to-dos, agent note, cards, countdowns, live radio streams, live webcams, and playlists.
 3. Click **Generate config.json** › **Copy JSON**.
 4. Open `board/config.json` in your GitHub repo › click the pencil icon › paste › **Commit changes**.
 
@@ -91,8 +97,10 @@ In Cloudflare: open your Pages project › **Settings › Variables and Secrets 
 | `CALENDAR_ICS_URL` | Your iCal URL (for multiple calendars, separate URLs with spaces) | Secret |
 | `BOARD_KEY` | A long random phrase, like `otter-lantern-47-maple` (recommended) | Secret |
 | `CALENDAR_PRIVACY` | `busy` shows "Busy" instead of titles; omit to show titles | Text, optional |
+| `CALENDAR_LABELS` | Names for your calendars, in the same order as the addresses, like `Family, School` | Text, optional |
 | `CALENDAR_DAYS` | How many days ahead to show, 1 to 31 (default 7) | Text, optional |
-| `BOARD_FEED_URL` | Optional private HTTPS JSON URL for live To-dos and Agent updates | Secret, optional |
+| `BOARD_FEED_URL` | Optional private HTTPS JSON URL for live updates | Secret, optional |
+| `BOARD_PUSH_KEY` | Lets an agent send cards to your board. See [push](#let-an-agent-send-cards-push) | Secret, optional |
 
 Trigger one redeploy (**Deployments › ... › Retry deployment**) so the functions pick up the new secrets.
 
@@ -106,16 +114,20 @@ https://your-board.pages.dev/?key=otter-lantern-47-maple
 
 The board saves the key in that browser's local storage and removes `?key=...` from the address bar immediately. For stronger protection, you can also put your `pages.dev` site behind **Cloudflare Access** (Zero Trust, free tier).
 
+Cards, notes and alerts can be personal too. If you use a feed or push, set `BOARD_KEY`, or anyone who has your board's address can read them.
+
 ## Step E: update to-dos and talk to your board with AI agents
 
-You have two simple ways to let your household or AI agent keep the board fresh:
+There are three ways to let your household or AI agent keep the board fresh:
 
 1. **GitHub edit (no extra setup):** tell your AI agent connected to your fork (which reads [AGENTS.md](../AGENTS.md)) things like:
    - *"Add 'Buy firewood' to the living room TV to-dos and update the agent note."*
    - *"Add a countdown for our beach trip on July 12 and switch the summer theme to vinyl."*
    - *"Add SomaFM Illinois Street Lounge to the TV live radio list."*
+   - *"Put up a card with the packing list for the lake, and take it down after July 2."*
    The agent updates `board/config.json`, runs `npm test && npm run check`, and pushes. Cloudflare Pages updates the TV automatically.
-2. **Optional live JSON feed (`BOARD_FEED_URL`):** if you want instant updates without git commits, point `BOARD_FEED_URL` (as a Cloudflare Secret) at any private HTTPS JSON file your agent or shortcut writes to (see [`board/feed.example.json`](../board/feed.example.json) for a ready-to-copy template):
+2. **Push (instant, no commits):** your agent sends cards, alerts, to-dos or notes straight to your board. Set it up [below](#let-an-agent-send-cards-push).
+3. **Live JSON feed (`BOARD_FEED_URL`):** if your agent already writes a file somewhere, point `BOARD_FEED_URL` (as a Cloudflare Secret) at any private HTTPS JSON file your agent or shortcut writes to (see [`board/feed.example.json`](../board/feed.example.json) for a ready-to-copy template):
 
 ```json
 {
@@ -131,17 +143,65 @@ You have two simple ways to let your household or AI agent keep the board fresh:
 }
 ```
 
-The board polls `/api/feed` every 10 minutes and overlays those to-dos and agent notes on top of `config.json`.
+The board checks `/api/feed` every 10 minutes, or every 2 with push turned on. What it finds goes on top of `config.json`. If you use both a feed and push, the pushed field wins.
+
+### Let an agent send cards (push)
+
+![The cards page with four cards, sample data](images/cards.png)
+
+Setup takes about five minutes, once:
+
+1. In Cloudflare, go to **Storage & Databases › KV** and create a namespace. Any name works, like `home-board`.
+2. Open your Pages project › **Settings › Bindings › Add › KV namespace**. Set the variable name to exactly `BOARD_KV` and pick your namespace ([Cloudflare's steps](https://developers.cloudflare.com/pages/functions/bindings/#kv-namespaces)).
+3. Under **Settings › Variables and Secrets**, add a Secret named `BOARD_PUSH_KEY`. Use at least 24 random characters, for example from your password manager. It has to differ from `BOARD_KEY`, so a TV that can read the board can't write to it.
+4. Redeploy (**Deployments › ... › Retry deployment**).
+5. Save the push key wherever your agent or shortcut app keeps its secrets. Don't type it into a chat or put it in a file in your repo.
+
+Then anything that can send a web request can update the TV:
+
+```
+curl -X POST https://your-board.pages.dev/api/push \
+  -H "Authorization: Bearer $BOARD_PUSH_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"cards":[{"type":"note","title":"From the kitchen","text":"Chili is in the slow cooker."}]}'
+```
+
+The answer lists what was saved and explains anything that was left out, so an agent can fix its own mistakes.
+
+**What you can send.** Send only the fields you want to change. Each one replaces what was pushed before, and `null` takes it away, so the board goes back to the feed or `config.json`.
+
+| Field | Holds |
+|---|---|
+| `cards` | Up to 6 cards |
+| `alert` | One alert: `text`, and optionally `detail`, `urgent` and `until`. Without `until` it ends after 12 hours |
+| `todos`, `agent` | The same shape as in `config.json` |
+| `countdowns`, `radio`, `webcams` | The same shape as in `config.json` |
+
+**Card types.** Every card can also have a `title`, a `from` name and an `until`.
+
+| `type` | Also needs | Can have |
+|---|---|---|
+| `note` | `text` | |
+| `quote` | `text` | `by` |
+| `list` | `items` (up to 5) | |
+| `number` | `value` | `text` |
+| `picture` | `image`, an `https://` address | `text`, `credit` |
+
+`until` takes a date (`2027-07-02` shows through that day) or a date and time with its offset (`2027-07-02T18:00:00-05:00`). [`board/feed.example.json`](../board/feed.example.json) has examples to copy.
+
+**Good jobs for an agent:** a packing list the night before a trip, tonight's dinner, a school closing as an alert, a photo of the week. If yours can run on a schedule, ask it to refresh the cards every morning. Tell it to keep private details off a screen that guests can see.
+
+**Limits.** Cloudflare's free plan allows [1,000 KV writes and 100,000 reads a day](https://developers.cloudflare.com/kv/platform/limits/), and each field you send is one write. A change can take [a minute or more](https://developers.cloudflare.com/kv/concepts/how-kv-works/) to show up everywhere, plus up to 2 minutes until the TV next checks.
 
 ## Step F: put it on the TV (5 minutes)
 
 1. Open **TV Bro** on your onn stick ([step 3](03-apps.md)).
 2. Open `https://your-board.pages.dev/?key=your-key` (or without `?key=` if you skipped `BOARD_KEY`).
 3. Bookmark it and set it as TV Bro's **Home page** in TV Bro settings.
-4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, **Places**, and **Pause sky**. Press **Select** to play or stop radio right on the board, or to open a place.
+4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, **Places**, and **Pause sky**. Press **Select** to play or stop radio right on the board, or to open a card, a webcam, a place or the days ahead. **Back** returns to the board.
 5. Make sure **TV Bro** sits in your Projectivy Favorites row ([step 4](04-home-screen.md)). One press opens your Home board.
 
-The board refreshes itself automatically: clock every 15 seconds, calendar/to-dos/agent feed every 10 minutes, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
+The board refreshes itself automatically: clock every 15 seconds, calendar and feed every 10 minutes (the feed every 2 with push turned on), cards every 20 seconds, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
 
 ## What the calendar reader handles
 
@@ -151,6 +211,7 @@ The board refreshes itself automatically: clock every 15 seconds, calendar/to-do
 
 - [ ] `https://your-board.pages.dev/?demo=1` loads cleanly.
 - [ ] Without `?demo=1` it displays your house name, weather, places, to-dos, radio stations, and calendar events.
+- [ ] If you set up push: a card you send shows on the TV within a few minutes.
 - [ ] TV Bro opens it in one click from your home screen, and pressing a live radio station plays audio.
 
 Next: [8. Fun themes and house branding](08-themes-and-branding.md)

@@ -8,13 +8,13 @@ A person with an inexpensive **onn 4K** Google TV stick (or another compatible G
 
 1. **A calm everyday TV (Steps 1 to 4):** their priority apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one clean row on **Projectivy Launcher**, unwanted apps hidden without deleting them, and known quirks (like Netflix Back/Home exit and Xfinity casting) handled smoothly.
 2. **Privacy and ambient channels (Steps 5 to 6):** a VPN with **split tunneling** for U.S. streaming/cable apps, YouTube playlists as ambient channels, live webcams, and live internet radio.
-3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, plain-English weather, places, countdowns, playable live radio, nine animated themes, and custom screensavers.
+3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, cards and alerts, plain-English weather, places, countdowns, playable live radio, nine animated themes, and custom screensavers.
 
 The guide in `docs/` is the source of truth, in order 01 to 10. `README.md` is the overview. `docs/ideas.md` holds the design principles and credits.
 
 ## Hard limits
 
-- **Secrets never go in a file.** A calendar iCal address (`CALENDAR_ICS_URL`), `BOARD_FEED_URL`, `BOARD_KEY`, or any token goes only into Cloudflare Pages (Pages project › Settings › Variables and Secrets, type Secret). Never into `config.json`, code, commits, issues, pull requests, or chat logs. If the person pastes one to you, tell them where it belongs and do not repeat it back. If one was committed, removing it is not enough: tell them to reset it at the source (see `SECURITY.md`).
+- **Secrets never go in a file.** A calendar iCal address (`CALENDAR_ICS_URL`), `BOARD_FEED_URL`, `BOARD_KEY`, `BOARD_PUSH_KEY`, or any token goes only into Cloudflare Pages (Pages project › Settings › Variables and Secrets, type Secret). Never into `config.json`, code, commits, issues, pull requests, or chat logs. If the person pastes one to you, tell them where it belongs and do not repeat it back. If one was committed, removing it is not enough: tell them to reset it at the source (see `SECURITY.md`).
 - **The person decides anything that changes their TV.** `adb` commands, disabling apps, the launcher swap, and the screensaver change run only when the person is at the TV and has said yes. Always provide the command and its undo line together. Never run a command that deletes, roots, or flashes.
 - **Made-up data only in this repo.** Examples, tests, and pictures use invented names, events, and places, and every picture is labeled on the image as an illustration or sample data. Never put the person's real calendar, address, places, or photos into this public repo or a pull request.
 - **Do not publish for them.** Forking, deploying to Cloudflare Pages, making a repo public, and adding secrets are the person's clicks, or need their clear yes.
@@ -31,7 +31,7 @@ Work through `docs/` in order and pause at each "Done when" checklist. Ask for t
 | 4 Home screen | Explain Levels 1 to 3, how to hide apps while keeping access, and give exact ADB + undo commands if choosing Level 3 | Sets up Projectivy and runs any `adb` line at the TV |
 | 5 VPN | Help configure split tunneling (bypass Hulu, Disney+, DIRECTV) and Allow LAN connections | Signs in by QR code and connects |
 | 6 Channels, radio & cams | Suggest YouTube ambient searches, live webcams, and HTTPS radio streams (SomaFM, Radio Browser) | Builds playlists on phone and picks favorites |
-| 7 Home board | Generate or update their `board/config.json` (city lat/lon, time zones, to-dos, agent note, countdowns, radio, webcams) or `BOARD_FEED_URL` JSON, validate JSON | Forks, deploys on Cloudflare Pages, adds Cloudflare Secrets |
+| 7 Home board | Generate or update their `board/config.json` (city lat/lon, time zones, to-dos, agent note, cards, countdowns, radio, webcams) or `BOARD_FEED_URL` JSON, validate JSON | Forks, deploys on Cloudflare Pages, adds Cloudflare Secrets |
 | 8 Themes | Pick from the 9 themes, set up seasonal auto-switching, or author a custom CSS theme block | Commits |
 | 9 Screensavers | Explain Google Photos, Aerial Views custom media + messages, and Home board ambient mode; give ADB + undo | Runs any `adb` line |
 | 10 Troubleshooting | Match symptoms (Netflix exit, Xfinity cast, DIRECTV lag, VPN blocks, ADB pairing) to the tables | Applies fix |
@@ -40,7 +40,11 @@ Work through `docs/` in order and pause at each "Done when" checklist. Ask for t
 
 When a user with their own fork asks you to update their TV board (for example "add milk to the TV to-dos", "post a note about tonight's weather", "add a new countdown", or "add a jazz radio station"):
 
-- Edit only `board/config.json` (or their private JSON feed if they use `BOARD_FEED_URL`).
+- Edit only `board/config.json`, their private JSON feed if they use `BOARD_FEED_URL`, or push if they set it up.
+- **Pushing:** send the fields to change to `/api/push` with the push key in an `Authorization: Bearer` header. Read the key from the environment or secret store they set up; never ask for it in chat or print it. Card shapes and limits are in [step 7](docs/07-home-board.md#let-an-agent-send-cards-push). `GET /api/push` with the same key shows what is saved now.
+- A push replaces the whole field, so read the saved cards first and send them back with yours added. Then read `problems` in the answer and fix what was left out.
+- Give anything that goes stale an `until`. Keep `alert` for things that matter today.
+- Other people see this screen. Leave out health, money, addresses, codes and when the home is empty.
 - Validate every radio or webcam URL uses `https://`.
 - Keep to-dos concise (the board displays the top 3 open items cleanly from across the room) and keep `agent.note` under ~140 characters.
 - Run `npm test` and `npm run check` before committing.
@@ -53,7 +57,9 @@ Menus on Google TV move between updates. If a path in the guide does not match w
 |---|---|
 | `board/` | Static page (`index.html`, `app.js`, `logic.js`, `sky.js`, `style.css`, `config.json`) plus `setup.html` and `setup.js` config generator |
 | `functions/api/calendar.js` | Cloudflare Pages Function. Reads `CALENDAR_ICS_URL` from `env`, returns at most 20 upcoming events |
-| `functions/api/feed.js` | Optional Cloudflare Pages Function. Reads `BOARD_FEED_URL` from `env` for live to-dos and agent notes |
+| `functions/api/feed.js` | Optional. Merges `BOARD_FEED_URL` with pushed fields from the `BOARD_KV` binding |
+| `functions/api/push.js` | Optional. Saves cards, alerts and other fields to `BOARD_KV`, guarded by `BOARD_PUSH_KEY` |
+| `board/cards.js`, `lib/store.js` | What each live field may contain, and how it is saved |
 | `lib/ics.js` | Calendar reader, no dependencies |
 | `docs/architecture.md` | How the board fits together, the sky budget, how to add a scene |
 | `THIRD_PARTY_NOTICES.md` | Services, projects, licenses and trademarks. Add a line when you add a service, stream or credited project |

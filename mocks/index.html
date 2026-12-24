@@ -833,15 +833,15 @@
 <section class="frame" id="cloudflare">
   <span class="kicker">How It Fits Together</span>
   <h1>Your board, hosted free on Cloudflare Pages</h1>
-  <p class="sub">Your calendar link and optional feed URL stay in Cloudflare Secrets. The TV gets the events, never the link.</p>
+  <p class="sub">Your calendar link and keys stay in Cloudflare Secrets. The TV gets the events, never the link.</p>
   <div class="diagram">
-    <div class="node secret"><div class="ic">&#128197;</div><b>Calendar &amp; Feed</b><span>Secret iCal URL &amp; optional agent JSON</span></div>
+    <div class="node secret"><div class="ic">&#128197;</div><b>Calendar &amp; Agent</b><span>Secret iCal URL, plus cards from your agent</span></div>
     <div class="link">&rarr;</div>
-    <div class="node secret"><div class="ic">&#128274;</div><b>Cloudflare Secrets</b><span>CALENDAR_ICS_URL &amp; BOARD_FEED_URL</span></div>
+    <div class="node secret"><div class="ic">&#128274;</div><b>Cloudflare Secrets</b><span>Calendar link, feed link &amp; push key</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#9881;</div><b>Pages Functions</b><span>/api/calendar &amp; /api/feed</span></div>
+    <div class="node"><div class="ic">&#9881;</div><b>Pages Functions</b><span>/api/calendar, /api/feed &amp; /api/push</span></div>
     <div class="link">&rarr;</div>
-    <div class="node"><div class="ic">&#128250;</div><b>Board on TV Bro</b><span>Events, to-dos, agent note &amp; radio</span></div>
+    <div class="node"><div class="ic">&#128250;</div><b>Board on TV Bro</b><span>Events, cards, to-dos &amp; radio</span></div>
   </div>
   <div class="lane-title">Editing and live extras</div>
   <div class="lane">
