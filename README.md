@@ -47,7 +47,7 @@ Only two optional steps use a computer to change the TV. Each lists its undo com
 - **Plain files.** No build step, no database, no runtime dependencies. Two small Cloudflare Pages Functions read your calendar and an optional private feed.
 - **Your calendar address stays on Cloudflare.** The TV receives event titles and times, not the secret link. Set `BOARD_KEY` as well, or anyone who has your board's address can see those events.
 - **No JSON by hand.** `setup.html` builds `board/config.json` from a form.
-- **Works with a remote.** Radio, webcams and **Pause sky** are all reachable with the D-pad.
+- **Works with a remote.** Radio, webcams, places and **Pause sky** are all reachable with the D-pad.
 - **Made for small graphics chips.** One half-resolution canvas at 30 frames a second, art painted once and then only moved, and a still picture for anyone who has asked for reduced motion.
 
 | | |

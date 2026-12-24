@@ -14,8 +14,11 @@ It brings everything that belongs on a living-room screen into one calm view:
 - **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com). Their free API is for [non-commercial use](https://open-meteo.com/en/terms), so a board in a business needs their paid plan.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
 - **On the TV:** one-press **Live radio** audio buttons, clickable **Live webcams**, and your **YouTube channel** names.
-- **Places:** local time and weather for up to four cities where your family or friends live.
+- **Places:** local time and weather for up to four cities where your family or friends live. Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
+- **Time zone note:** if the TV is set to a different time from your home (a VPN, or a trip), one line under the date says so. The board keeps showing home time.
 - **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
+
+![A place's own page: Lisbon's clock, date and next 12 hours, sample data](images/place.png)
 
 ## How it works (simple and privacy-safe)
 
@@ -135,7 +138,7 @@ The board polls `/api/feed` every 10 minutes and overlays those to-dos and agent
 1. Open **TV Bro** on your onn stick ([step 3](03-apps.md)).
 2. Open `https://your-board.pages.dev/?key=your-key` (or without `?key=` if you skipped `BOARD_KEY`).
 3. Bookmark it and set it as TV Bro's **Home page** in TV Bro settings.
-4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, and **Pause sky**, and press **Select** to play or stop radio right on the board.
+4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, **Places**, and **Pause sky**. Press **Select** to play or stop radio right on the board, or to open a place.
 5. Make sure **TV Bro** sits in your Projectivy Favorites row ([step 4](04-home-screen.md)). One press opens your Home board.
 
 The board refreshes itself automatically: clock every 15 seconds, calendar/to-dos/agent feed every 10 minutes, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.

@@ -27,6 +27,8 @@ Look for **Split Tunneling** (sometimes called "Bypass VPN" or "Allow apps to by
 
 Follow each streaming service's own terms of service.
 
+**If the clock looks wrong:** a TV that sets its time zone from its internet connection can pick the VPN server's zone. The [Home board](07-home-board.md) always shows your home city's time, and adds a line under the date when the TV is set to something else.
+
 ## Pick a VPN with a clean Android TV app
 
 Any reputable VPN on the Google Play Store works. One well-known starting point:

@@ -11,6 +11,11 @@ import {
   safeUrl,
   sortTodos,
   mergeFeed,
+  zoneOffset,
+  placeClock,
+  zoneNote,
+  camsFor,
+  camStill,
 } from '../board/logic.js';
 import { onRequestGet as feedGet } from '../functions/api/feed.js';
 
@@ -124,4 +129,50 @@ test('countdowns and greetings', () => {
   assert.equal(countdownText(-2), null);
   assert.equal(greeting(8), 'Good morning');
   assert.equal(greeting(23), 'Good night');
+});
+
+test('a place shows its own time and date, and how far it is from home', () => {
+  const at = new Date('2026-12-13T00:40:00Z');
+  const home = 'America/Chicago';
+  assert.deepEqual(placeClock(at, 'Asia/Tokyo', home), {
+    time: '9:40 AM', date: 'Sunday, December 13', day: 'Sun', fromHome: '15 hr ahead of',
+  });
+  assert.equal(placeClock(at, 'America/Los_Angeles', home).fromHome, '2 hr behind');
+  assert.equal(placeClock(at, 'America/Los_Angeles', home).day, '');
+  assert.equal(placeClock(at, 'Asia/Kolkata', home).fromHome, '11 hr 30 min ahead of');
+  assert.equal(placeClock(at, 'America/Menominee', home).fromHome, 'Same time as');
+  assert.equal(placeClock(at, 'Asia/Tokyo', home, '24h').time, '09:40');
+});
+
+test('zone offsets follow daylight saving', () => {
+  assert.equal(zoneOffset(new Date('2026-12-12T12:00:00Z'), 'America/Chicago'), -360);
+  assert.equal(zoneOffset(new Date('2026-07-12T12:00:00Z'), 'America/Chicago'), -300);
+});
+
+test('a TV clock that disagrees with home gets a note, one that agrees does not', () => {
+  const at = new Date('2026-12-13T00:40:00Z');
+  assert.equal(zoneNote(at, 'America/Chicago', 'Europe/Lisbon', 'Duluth'), 'Duluth time. This TV is set to 12:40 AM (VPN or travel?)');
+  assert.equal(zoneNote(at, 'America/Chicago', 'America/Menominee', 'Duluth'), null);
+  assert.equal(zoneNote(at, 'America/Chicago', undefined, 'Duluth'), null);
+});
+
+test('webcams join a place by name, https only', () => {
+  const cams = [
+    { name: 'Tram', place: ' lisbon ', url: 'https://example.com/tram' },
+    { name: 'Old', place: 'Lisbon', url: 'http://example.com/old' },
+    { name: 'Harbor', place: 'Lake Superior', url: 'https://example.com/harbor' },
+  ];
+  assert.deepEqual(camsFor(cams, 'Lisbon'), [{ name: 'Tram', url: 'https://example.com/tram' }]);
+  assert.deepEqual(camsFor(cams, ''), []);
+  assert.deepEqual(camsFor(undefined, 'Lisbon'), []);
+});
+
+test('only a YouTube video link has a still picture', () => {
+  const still = 'https://i.ytimg.com/vi/abcdefghijk/hqdefault_live.jpg';
+  assert.equal(camStill('https://www.youtube.com/watch?v=abcdefghijk&t=5'), still);
+  assert.equal(camStill('https://youtu.be/abcdefghijk'), still);
+  assert.equal(camStill('https://www.youtube.com/live/abcdefghijk'), still);
+  assert.equal(camStill('https://www.youtube.com/results?search_query=lisbon+live+cam'), null);
+  assert.equal(camStill('https://example.com/watch?v=abcdefghijk'), null);
+  assert.equal(camStill('http://youtu.be/abcdefghijk'), null);
 });

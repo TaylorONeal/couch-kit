@@ -24,6 +24,10 @@ try {
     await page.waitForSelector('html[data-ready="1"]');
     await page.screenshot({ path: out(`board-${t}`) });
   }
+  await page.goto('http://localhost:8799/?demo=1&now=2026-12-12T18:40&theme=snow');
+  await page.waitForSelector('html[data-ready="1"]');
+  await page.click('.place');
+  await page.screenshot({ path: out('place') });
   await page.goto('http://localhost:8799/guide.html');
   await page.waitForLoadState('load');
   await page.screenshot({ path: out('guide') });

@@ -2,6 +2,12 @@
 
 Notable changes, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Places open up:** select a city to fill the screen with its own clock and date, the gap from home, the next 12 hours and the webcams you added there. **Back**, **Escape** or the button returns to the same card.
+- **The right day:** a place card shows the weekday when that city is on a different date from home.
+- **Time zone note:** a line under the date when the TV's time differs from home, as it can with a VPN or on a trip.
+
 ## 1.0.0 (2026-12-24)
 
 First open-source release.

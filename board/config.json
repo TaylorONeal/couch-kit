@@ -59,7 +59,8 @@
 
   "webcams": [
     { "name": "Harbor Live Cam", "place": "Lake Superior", "url": "https://www.youtube.com/results?search_query=duluth+harbor+live+cam" },
-    { "name": "Tokyo Crossing", "place": "Shibuya", "url": "https://www.youtube.com/results?search_query=shibuya+crossing+live+cam" }
+    { "name": "Tokyo Crossing", "place": "Shibuya", "url": "https://www.youtube.com/results?search_query=shibuya+crossing+live+cam" },
+    { "name": "Tram 28 Live Cam", "place": "Lisbon", "url": "https://www.youtube.com/results?search_query=lisbon+live+cam" }
   ],
 
   "playlists": [
