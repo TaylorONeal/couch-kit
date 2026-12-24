@@ -45,6 +45,7 @@ Live cams turn your TV into a real-time window onto another city, harbor, beach,
 
 1. Search YouTube for `live cam` plus a place you love (for example `Tokyo Shibuya live cam`, `Venice canal live cam`, `Jackson Hole live cam`, `Monterey Bay live cam`, or `ISS Earth live`). Filter by **Live**.
 2. Save your favorites into a YouTube playlist called **Windows**, **and** add your top two URLs into the `webcams` list in `board/config.json` ([step 7](07-home-board.md)) so they appear as clickable buttons right on your Home board.
+3. To see a cam on a city's own page, add it with a `place` that matches one of your **Places** by name (for example `Lisbon`). Only your first two webcams show on the board itself, so list city cams after those. YouTube links to a single video also show a still picture there.
 
 ## Part C: Live internet radio (plays right on your Home board)
 

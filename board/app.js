@@ -21,6 +21,10 @@ import {
   safeUrl,
   sortTodos,
   mergeFeed,
+  placeClock,
+  zoneNote,
+  camsFor,
+  camStill,
   THEMES,
 } from './logic.js';
 import { startSky } from './sky.js';
@@ -127,6 +131,10 @@ function renderClock() {
     .format(t).replace(/\s?[AP]M$/, '');
   $('date').textContent = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', month: 'long', day: 'numeric' }).format(t);
   const hour = +new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hour12: false }).format(t) % 24;
+  // Skipped in the demo, whose sample home is nobody's real time zone.
+  const note = demo ? null : zoneNote(t, timeZone, Intl.DateTimeFormat().resolvedOptions().timeZone, config.home?.name, config.clock);
+  $('zone-note').textContent = note || '';
+  $('zone-note').hidden = !note;
   $('greeting').textContent = config.brand?.greeting === false ? '' : greeting(hour);
 }
 
@@ -250,13 +258,48 @@ function demoWeather(place, i = 0) {
   const rain = [5, 5, 10, 20, 35, 60, 70, 65, 40, 20, 10, 5, 5];
   const codes = [2, 2, 3, 3, 3, 73, 73, 71, 3, 3, 2, 1, 1];
   const time = temps.map((_, k) => new Date(t0.getTime() + k * 3600000).toISOString().slice(0, 16));
-  const samples = [[27, 2, 1], [61, 1, 1], [44, 61, 1], [33, 3, 0]];
+  const samples = [[27, 2, 1], [61, 1, 0], [44, 61, 1], [33, 3, 0]];
   const [temp, code, isDay] = samples[i % samples.length];
+  if (i > 0) {
+    temps.forEach((v, k) => { temps[k] = v + temp - 27; });
+    rain.forEach((v, k) => { rain[k] = code === 61 ? Math.max(20, 80 - k * 8) : Math.round(v / 5); });
+    codes.fill(code);
+  }
   return {
     current: { temperature_2m: temp, weather_code: code, is_day: isDay },
     hourly: { time, temperature_2m: temps, precipitation_probability: rain, weather_code: codes },
     utc_offset_seconds: 0, demoPlace: place.name,
   };
+}
+
+// The next 12 hours of a forecast as real instants, so any time zone can label them.
+function nextHours(w) {
+  const offset = (w.utc_offset_seconds || 0) * 1000;
+  return (w.hourly?.time || []).map((t, i) => ({
+    time: demo ? new Date(t + 'Z') : new Date(Date.parse(t + 'Z') - offset),
+    temp: w.hourly.temperature_2m[i],
+    rain: w.hourly.precipitation_probability[i] ?? 0,
+    code: w.hourly.weather_code[i],
+  })).filter((h) => h.time.getTime() >= now().getTime() - 3600000).slice(0, 12);
+}
+
+function fillHours(strip, hours, zone) {
+  strip.replaceChildren();
+  const max = Math.max(...hours.map((h) => h.temp));
+  const min = Math.min(...hours.map((h) => h.temp));
+  hours.forEach((h, i) => {
+    const col = el('div', 'hour');
+    const bar = el('div', 'rainbar');
+    bar.style.height = `${Math.max(4, h.rain)}%`;
+    bar.title = `${h.rain}% chance`;
+    const dot = el('div', 'tempdot');
+    dot.style.bottom = `${20 + ((h.temp - min) / Math.max(1, max - min)) * 60}%`;
+    const plot = el('div', 'plot');
+    plot.append(bar, dot);
+    col.append(el('span', 'deg', `${Math.round(h.temp)}\u00b0`), plot,
+      el('span', 'hl', i === 0 ? 'Now' : hourLabel(h.time, zone, config.clock)));
+    strip.append(col);
+  });
 }
 
 async function renderWeather() {
@@ -267,60 +310,130 @@ async function renderWeather() {
     $('wx-icon').innerHTML = icon(k.kind);
     $('wx-temp').textContent = `${Math.round(cur.temperature_2m)}\u00b0`;
     $('wx-label').textContent = `${k.label} in ${config.home.name}`;
-    const offset = (w.utc_offset_seconds || 0) * 1000;
-    const hours = (w.hourly?.time || []).map((t, i) => ({
-      time: demo ? new Date(t + 'Z') : new Date(Date.parse(t + 'Z') - offset),
-      temp: w.hourly.temperature_2m[i],
-      rain: w.hourly.precipitation_probability[i] ?? 0,
-      code: w.hourly.weather_code[i],
-    })).filter((h) => h.time.getTime() >= now().getTime() - 3600000).slice(0, 12);
+    const hours = nextHours(w);
     $('wx-story').textContent = weatherStory(hours, { timeZone, clock: config.clock, unit: unitLetter() });
-    const strip = $('wx-hours');
-    strip.replaceChildren();
-    const max = Math.max(...hours.map((h) => h.temp));
-    const min = Math.min(...hours.map((h) => h.temp));
-    hours.forEach((h, i) => {
-      const col = el('div', 'hour');
-      const bar = el('div', 'rainbar');
-      bar.style.height = `${Math.max(4, h.rain)}%`;
-      bar.title = `${h.rain}% chance`;
-      const dot = el('div', 'tempdot');
-      dot.style.bottom = `${20 + ((h.temp - min) / Math.max(1, max - min)) * 60}%`;
-      const plot = el('div', 'plot');
-      plot.append(bar, dot);
-      col.append(el('span', 'deg', `${Math.round(h.temp)}\u00b0`), plot,
-        el('span', 'hl', i === 0 ? 'Now' : hourLabel(h.time, timeZone, config.clock)));
-      strip.append(col);
-    });
+    fillHours($('wx-hours'), hours, timeZone);
   } catch {
     $('wx-story').textContent = 'Weather is offline. Trying again soon.';
   }
 }
 
+const shownPlaces = () => (config.places || []).slice(0, 4);
+let placeWeather = [];
+let openPlace = -1;
+
+function placeTime(p) {
+  const c = placeClock(now(), p.timezone, timeZone, config.clock);
+  return c.day ? `${c.day} ${c.time}` : c.time;
+}
+
 async function renderPlaces() {
   const wrap = $('places');
-  const places = config.places || [];
+  const places = shownPlaces();
   wrap.hidden = !places.length;
-  const cards = await Promise.all(places.slice(0, 4).map(async (p, i) => {
-    const card = el('article', 'place');
-    const t = new Intl.DateTimeFormat('en-US', { timeZone: p.timezone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(now());
-    const top = el('div', 'place-top');
-    top.append(el('span', 'place-name', p.name), el('span', 'place-time', t));
+  const cards = await Promise.all(places.map(async (p, i) => {
+    const card = el('button', 'place');
+    card.type = 'button';
+    card.setAttribute('aria-haspopup', 'dialog');
+    const top = el('span', 'place-top');
+    top.append(el('span', 'place-name', p.name), el('span', 'place-time', placeTime(p)));
     card.append(top);
     try {
-      const w = demo ? demoWeather(p, i + 1) : await fetchWeather(p);
+      const w = demo ? demoWeather(p, i + 1) : await fetchWeather(p, true);
+      placeWeather[i] = w;
       const k = wxKind(w.current.weather_code, w.current.is_day === 1);
-      const row = el('div', 'place-wx');
+      const row = el('span', 'place-wx');
       const ic = el('span', 'mini');
       ic.innerHTML = icon(k.kind);
       row.append(ic, el('span', 'place-temp', `${Math.round(w.current.temperature_2m)}\u00b0`), el('span', 'muted', k.label));
       card.append(row);
-    } catch { card.append(el('div', 'muted', 'No weather')); }
-    if (p.note) card.append(el('div', 'place-note', p.note));
+    } catch {
+      placeWeather[i] = null;
+      card.append(el('span', 'place-wx muted', 'No weather'));
+    }
+    if (p.note) card.append(el('span', 'place-note', p.note));
+    card.addEventListener('click', () => showPlace(i));
     return card;
   }));
+  // Keep the remote's place in the row when the cards are redrawn.
+  const focused = [...wrap.children].indexOf(document.activeElement);
   wrap.replaceChildren(...cards);
+  if (focused >= 0) cards[focused]?.focus();
+  if (openPlace >= 0) fillPlace();
 }
+
+// ---------- one place, full screen ----------
+function renderPlaceClock() {
+  const p = shownPlaces()[openPlace];
+  if (!p) return;
+  const c = placeClock(now(), p.timezone, timeZone, config.clock);
+  $('place-clock').textContent = c.time;
+  $('place-date').textContent = c.date;
+  $('place-gap').textContent = `${c.fromHome} ${config.home?.name || 'home'}`;
+}
+
+function fillPlace() {
+  const p = shownPlaces()[openPlace];
+  if (!p) return;
+  $('place-title').textContent = p.name;
+  $('place-page-note').textContent = p.note || '';
+  renderPlaceClock();
+
+  const w = placeWeather[openPlace];
+  $('place-now').hidden = !w;
+  $('place-hours').hidden = !w;
+  if (w) {
+    const k = wxKind(w.current.weather_code, w.current.is_day === 1);
+    const hours = nextHours(w);
+    $('place-icon').innerHTML = icon(k.kind);
+    $('place-temp').textContent = `${Math.round(w.current.temperature_2m)}\u00b0`;
+    $('place-label').textContent = k.label;
+    $('place-story').textContent = weatherStory(hours, { timeZone: p.timezone, clock: config.clock, unit: unitLetter() });
+    fillHours($('place-hours'), hours, p.timezone);
+  } else {
+    $('place-story').textContent = 'Weather is offline. Trying again soon.';
+  }
+
+  const cams = camsFor(config.webcams, p.name).slice(0, 2);
+  $('place-cams').hidden = !cams.length;
+  $('place-cam-list').replaceChildren(...cams.map((c) => {
+    const a = el('a', 'cam');
+    a.href = c.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    const still = demo ? null : camStill(c.url);
+    if (still) {
+      const img = el('img', 'cam-still');
+      img.alt = '';
+      const credit = el('span', 'sub', 'Picture: YouTube');
+      const drop = () => { img.remove(); credit.remove(); };
+      img.addEventListener('error', drop);
+      // YouTube answers a missing picture with a small grey one, 120 px wide.
+      img.addEventListener('load', () => { if (img.naturalWidth <= 120) drop(); });
+      img.src = still;
+      a.append(img, el('span', '', c.name), credit);
+    } else a.append(el('span', '', `\u25b6 ${c.name}`));
+    return a;
+  }));
+}
+
+// Opening adds one history step, so the remote's Back button closes the page
+// instead of leaving the board. Escape and the Back to board button do the same.
+function showPlace(i) {
+  openPlace = i;
+  fillPlace();
+  history.pushState({ place: i }, '');
+  $('place-page').showModal();
+  $('place-close').focus();
+}
+$('place-close').addEventListener('click', () => $('place-page').close());
+$('place-page').addEventListener('close', () => {
+  const i = openPlace;
+  openPlace = -1;
+  $('places').children[i]?.focus();
+  if (history.state?.place !== undefined) history.back();
+});
+addEventListener('popstate', () => { if ($('place-page').open) $('place-page').close(); });
 
 function renderCountdowns() {
   const box = $('countdowns');
@@ -500,6 +613,7 @@ function drift() {
 function status() {
   $('status').textContent = `Updated ${new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(now())}`;
   $('demo-tag').hidden = !demo;
+  $('place-demo-tag').hidden = !demo;
 }
 
 const labelSkyButton = () => { $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky'; };
@@ -529,11 +643,20 @@ async function main() {
   renderCountdowns();
   renderOnTv();
   enableSpatialNav($('board'));
+  enableSpatialNav($('place-page'));
   await Promise.all([renderCalendar(), renderWeather(), renderPlaces()]);
   status();
   document.documentElement.dataset.ready = '1';
   if (fixedNow) return; // a frozen demo stays still for screenshots
-  setInterval(() => { renderClock(); drift(); }, 15000);
+  setInterval(() => {
+    renderClock();
+    shownPlaces().forEach((p, i) => {
+      const t = $('places').children[i]?.querySelector('.place-time');
+      if (t) t.textContent = placeTime(p);
+    });
+    renderPlaceClock();
+    drift();
+  }, 15000);
   setInterval(async () => {
     await refreshFeed();
     renderDesk();

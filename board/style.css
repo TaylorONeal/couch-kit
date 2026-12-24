@@ -66,6 +66,8 @@ body.theme-arcade .clock { text-shadow: 0 0 1.2vw rgba(77, 240, 255, 0.35); }
 .clock { font-family: var(--display); font-size: 6vw; font-weight: 300; line-height: 0.95; letter-spacing: -0.02em; }
 .date { font-size: 1.45vw; color: var(--dim); margin-top: 0.3vw; }
 
+.zone-note { font-size: 1vw; color: var(--accent2); margin-top: 0.25vw; }
+
 .brand { display: flex; align-items: center; gap: 0.75vw; opacity: 0.88; }
 .brand .mark {
   display: grid; place-items: center;
@@ -168,14 +170,14 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .pl-icon { width: 1.35vw; height: 1.35vw; color: var(--accent); flex: none; }
 
 .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1.2vw; }
-.place { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.88vw 1.2vw; }
+.place { appearance: none; display: block; font: inherit; color: var(--text); text-align: left; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.88vw 1.2vw; }
 .place-top { display: flex; justify-content: space-between; align-items: baseline; }
 .place-name { font-size: 1.32vw; }
 .place-time { font-size: 1.12vw; color: var(--dim); }
 .place-wx { display: flex; align-items: center; gap: 0.55vw; margin-top: 0.32vw; font-size: 1.05vw; }
 .mini { width: 1.75vw; height: 1.75vw; color: var(--accent2); }
 .place-temp { font-size: 1.48vw; }
-.place-note { font-size: 0.94vw; color: var(--dim); margin-top: 0.25vw; }
+.place-note { display: block; font-size: 0.94vw; color: var(--dim); margin-top: 0.25vw; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.86vw; }
 .foot-actions { display: inline-flex; align-items: center; gap: 0.7vw; }
@@ -185,6 +187,28 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
   background: var(--card); border: 1px solid var(--line); border-radius: 1.2vw;
   padding: 0.14vw 0.65vw; cursor: pointer;
 }
+/* One place, full screen. Solid, so the board does not show through. */
+.place-page {
+  width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: 3vw 5vw 2.6vw; color: var(--text);
+  background: linear-gradient(160deg, var(--bg2), var(--bg) 70%);
+}
+.place-page[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1.4vw; }
+.theme-beach .place-page { background: #1f4f7a; }
+.place-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.place-head h1 { margin: 0; font-size: 4.4vw; font-weight: 300; line-height: 1.05; }
+.place-when { text-align: right; }
+.place-clock { font-size: 4.4vw; font-weight: 300; line-height: 1.05; }
+.cam-row { display: flex; gap: 1.2vw; }
+.cam {
+  display: grid; gap: 0.35vw; align-content: center; padding: 0.7vw 1.2vw; font-size: 1.2vw;
+  color: var(--text); text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.cam-still { width: 17vw; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.5vw; }
+.cam .sub { font-size: 0.86vw; color: var(--dim); }
+.place-close { font-size: 1.1vw; padding: 0.5vw 1.3vw; }
+
 /* The sky runs behind the footer, so its text gets a solid backing. */
 .foot-status { background: var(--card); border-radius: 1.2vw; padding: 0.14vw 0.75vw; margin-left: -0.75vw; }
 .demo-tag { color: #14121c; background: var(--accent2); padding: 0.14vw 0.68vw; border-radius: 1vw; font-weight: 600; }
@@ -201,6 +225,7 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 @media (prefers-reduced-motion: no-preference) {
   :is(button, a) { transition: transform 0.18s ease-out; }
   :is(button, a):focus-visible { transform: scale(1.06); }
+  .place:focus-visible { transform: scale(1.02); }
   [data-live] :is(.top, .card, .place, .foot) { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   [data-live] .weather { animation-delay: 0.08s; }
   [data-live] .side .card { animation-delay: 0.16s; }

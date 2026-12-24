@@ -163,3 +163,61 @@ export function dayLabel(ms, now, timeZone) {
   if (d === 1) return 'Tomorrow';
   return new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(new Date(ms));
 }
+
+// Minutes a time zone is ahead of UTC at this moment, daylight saving included.
+export function zoneOffset(date, timeZone) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+    }).formatToParts(date).map((x) => [x.type, Number(x.value)]),
+  );
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - date.getTime()) / 60000);
+}
+
+const timeIn = (date, timeZone, clock) =>
+  new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: clock === '24h' ? 'h23' : 'h12' }).format(date);
+
+// A city's own time and date, and how far it is from home.
+// `day` is set only when that city is on a different day than home.
+export function placeClock(date, timeZone, homeZone, clock = '12h') {
+  const dayIn = (tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(date);
+  const gap = zoneOffset(date, timeZone) - zoneOffset(date, homeZone);
+  const h = Math.floor(Math.abs(gap) / 60);
+  const m = Math.abs(gap) % 60;
+  const size = [h ? `${h} hr` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');
+  return {
+    time: timeIn(date, timeZone, clock),
+    date: new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', month: 'long', day: 'numeric' }).format(date),
+    day: dayIn(timeZone) === dayIn(homeZone) ? '' : dayIn(timeZone),
+    fromHome: gap === 0 ? 'Same time as' : `${size} ${gap > 0 ? 'ahead of' : 'behind'}`,
+  };
+}
+
+// A short note when the TV's own clock disagrees with home, which happens after
+// travel or when a VPN location sets the TV's time zone. Null when they agree.
+export function zoneNote(date, homeZone, deviceZone, homeName, clock = '12h') {
+  if (!homeZone || !deviceZone || zoneOffset(date, homeZone) === zoneOffset(date, deviceZone)) return null;
+  return `${homeName || 'Home'} time. This TV is set to ${timeIn(date, deviceZone, clock)} (VPN or travel?)`;
+}
+
+// The webcams whose place is this city's name, https links only.
+export function camsFor(webcams, placeName) {
+  const want = String(placeName || '').trim().toLowerCase();
+  if (!want || !Array.isArray(webcams)) return [];
+  return webcams
+    .filter((c) => c && String(c.place || '').trim().toLowerCase() === want)
+    .map((c) => ({ name: String(c.name || '').trim(), url: safeUrl(c.url) }))
+    .filter((c) => c.name && c.url);
+}
+
+// The still picture YouTube publishes for a live video link, or null for any other link.
+export function camStill(url) {
+  const safe = safeUrl(url);
+  if (!safe) return null;
+  const u = new URL(safe);
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.slice(1);
+  else if (host === 'youtube.com') id = u.pathname === '/watch' ? u.searchParams.get('v') : u.pathname.match(/^\/live\/([^/]+)/)?.[1];
+  return /^[\w-]{11}$/.test(id || '') ? `https://i.ytimg.com/vi/${id}/hqdefault_live.jpg` : null;
+}

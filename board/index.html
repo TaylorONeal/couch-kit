@@ -19,6 +19,7 @@
         <div id="greeting" class="greeting"></div>
         <div id="clock" class="clock">--:--</div>
         <div id="date" class="date"></div>
+        <div id="zone-note" class="zone-note" hidden></div>
       </div>
       <div class="top-right">
         <div id="radio-now" class="radio-now" hidden role="status" aria-live="polite">
@@ -94,6 +95,39 @@
       </span>
     </footer>
   </main>
+  <dialog id="place-page" class="place-page" aria-labelledby="place-title">
+    <header class="place-head">
+      <div>
+        <h1 id="place-title"></h1>
+        <div id="place-page-note" class="muted"></div>
+      </div>
+      <div class="place-when">
+        <div id="place-clock" class="place-clock"></div>
+        <div id="place-date" class="date"></div>
+        <div id="place-gap" class="muted"></div>
+      </div>
+    </header>
+    <section class="card weather" aria-label="Weather">
+      <div id="place-now" class="now">
+        <div id="place-icon" class="wx-icon"></div>
+        <div>
+          <div id="place-temp" class="temp"></div>
+          <div id="place-label" class="muted"></div>
+        </div>
+      </div>
+      <p id="place-story" class="story"></p>
+      <div id="place-hours" class="hours" aria-label="Next 12 hours, in local time"></div>
+    </section>
+    <section id="place-cams" class="place-cams" hidden>
+      <h2>Live webcams here</h2>
+      <div id="place-cam-list" class="cam-row"></div>
+    </section>
+    <footer class="foot">
+      <button type="button" id="place-close" class="pill place-close">Back to board</button>
+      <span id="place-demo-tag" class="demo-tag" hidden>Sample data</span>
+        <span class="muted credit">Weather by Open-Meteo.com</span>
+    </footer>
+  </dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>
