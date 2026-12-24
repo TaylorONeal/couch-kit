@@ -288,11 +288,21 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .cam-none svg { width: 7vw; height: 7vw; color: var(--accent2); }
 
 /* An alert sits in the free space beside the clock, so nothing moves for it. */
-.alert { display: flex; align-items: center; gap: 1.4vw; max-width: 44vw; margin-top: 0.8vw; padding: 0.9vw 1.3vw; background: var(--card); border: 1px solid var(--line); border-left: 0.4vw solid var(--accent2); border-radius: var(--radius); }
+.alert { display: flex; align-items: center; gap: 1.4vw; max-width: 44vw; margin-top: 0.8vw; padding: 0.9vw 1.3vw; background: var(--card); border: 1px solid var(--line); border-left: 0.4vw solid var(--accent); border-radius: var(--radius); }
 .alert.urgent { border-left-color: #ff8f87; background: var(--bg); }
 .alert-text { font-size: 1.55vw; line-height: 1.25; }
 .alert .muted { font-size: 1.05vw; margin-top: 0.15vw; }
 .alert .chip-btn { font-size: 1vw; padding: 0.3vw 1vw; }
+.alert-actions { display: flex; flex: none; gap: 0.6vw; }
+
+/* The alert's own page: what it is, where and when, then two short answers. */
+.alert-page { border-left: 0.8vw solid var(--accent); }
+.alert-page.urgent { border-left-color: #ff8f87; }
+.alert-where { font-size: 2.2vw; margin-top: 0.7vw; color: var(--text); }
+.alert-body { display: flex; gap: 5vw; padding-top: 2.4vw; }
+.alert-body h2 { font-size: 1.15vw; }
+.alert-body section { flex: 1; max-width: 42vw; }
+.alert-body p { margin: 0.8vw 0 0; font-size: 2.6vw; line-height: 1.35; }
 
 /* The sky runs behind the footer, so its text gets a solid backing. */
 .foot-status { background: var(--card); border-radius: 1.2vw; padding: 0.14vw 0.75vw; margin-left: -0.75vw; }

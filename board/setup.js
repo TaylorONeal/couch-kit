@@ -1,4 +1,5 @@
 // Zero-dependency config.json generator for board/setup.html.
+import { MAX_PLACES, isZone } from './places.js';
 import { playlistLink, safeUrl } from './logic.js';
 import { MAX_CARDS, cardFromLine, cardToLine, cleanFeed } from './cards.js';
 
@@ -23,14 +24,108 @@ function splitLines(text) {
     .filter(Boolean);
 }
 
-function parsePlaces(text) {
-  return splitLines(text).map((line) => {
-    const [name, latStr, lonStr, timezone, note] = line.split('|').map((s) => s.trim());
-    const lat = Number(latStr);
-    const lon = Number(lonStr);
-    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) || !timezone) return null;
-    return { name, lat, lon, timezone, ...(note ? { note } : {}) };
-  }).filter(Boolean).slice(0, 4);
+// ---------- the ordered list of places ----------
+const placesList = document.getElementById('places-list');
+const placesProblem = document.getElementById('places-problem');
+const addPlace = document.getElementById('add-place');
+const FIXED = {
+  home: { title: 'Home', hint: 'The city you filled in above.' },
+  device: { title: 'This TV', hint: 'Only for a TV that is not at home, like one in a cabin. Leave it blank otherwise.' },
+  vpn: { title: 'VPN', hint: 'Found by itself. It shows up when your connection comes out far from home, so a trip can look like a VPN too.' },
+};
+let rowCount = 0;
+
+function make(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function placeField(row, key, label, value, props = {}) {
+  const id = `place-${row.dataset.row}-${key}`;
+  const input = make('input', { id, type: 'text', value: value ?? '', autocomplete: 'off', ...props });
+  input.dataset.key = key;
+  return make('div', { className: 'field' }, make('label', { htmlFor: id, textContent: label }), input);
+}
+
+function addRow(p) {
+  const kind = FIXED[p.kind] ? p.kind : 'place';
+  const row = make('li', { className: 'place-row' });
+  row.dataset.kind = kind;
+  row.dataset.row = String(rowCount += 1);
+  const title = make('strong', { className: 'place-title', textContent: FIXED[kind]?.title || p.name || 'New place' });
+  const use = (key, label) => {
+    const box = make('input', { type: 'checkbox', checked: kind === 'vpn' ? p[key] === true : p[key] !== false });
+    box.dataset.key = key;
+    return make('label', { className: 'radio-item' }, box, label);
+  };
+  const button = (label, act) => {
+    const b = make('button', { type: 'button', className: 'btn-secondary btn-small', textContent: label });
+    b.setAttribute('aria-label', `${label}: ${title.textContent}`);
+    b.addEventListener('click', act);
+    return b;
+  };
+  const move = (step) => (e) => {
+    const other = step < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    if (step < 0) other.before(row); else other.after(row);
+    e.currentTarget.focus();
+    renderJson(`${title.textContent} is now number ${[...placesList.children].indexOf(row) + 1}.`);
+  };
+  const uses = make('div', { className: 'place-actions' }, use('weather', 'Weather'), use('alerts', 'Alerts'));
+  const actions = make('div', { className: 'place-actions' }, button('Up', move(-1)), button('Down', move(1)));
+  if (kind === 'place') {
+    actions.append(button('Remove', () => { row.remove(); addPlace.focus(); renderJson(`${title.textContent} removed.`); }));
+  }
+  row.append(make('div', { className: 'place-top' }, title, uses, actions));
+  if (FIXED[kind]) row.append(make('span', { className: 'hint', textContent: FIXED[kind].hint }));
+  if (kind === 'place' || kind === 'device') {
+    const plain = { autocapitalize: 'none', spellcheck: false };
+    const name = placeField(row, 'name', 'City', p.name);
+    if (kind === 'place') name.querySelector('input').addEventListener('input', (e) => { title.textContent = e.target.value.trim() || 'New place'; });
+    const fields = make('div', { className: 'row place-fields' }, name,
+      placeField(row, 'lat', 'Latitude', p.lat, { ...plain, inputMode: 'decimal' }),
+      placeField(row, 'lon', 'Longitude', p.lon, { ...plain, inputMode: 'decimal' }),
+      placeField(row, 'timezone', 'Time zone', p.timezone, plain),
+      placeField(row, 'note', 'Short note (optional)', p.note));
+    // Folded once filled in, so the list stays short enough to put in order.
+    row.append(make('details', { open: kind === 'place' && !p.timezone }, make('summary', { textContent: kind === 'place' ? 'Edit place' : 'Set where this TV is' }), fields));
+  }
+  placesList.append(row);
+  return row;
+}
+
+// Fills the list from a config, older ones with `places` included.
+function showPlaces(cfg) {
+  const list = Array.isArray(cfg.locations) ? cfg.locations.filter((p) => p && typeof p === 'object') : [{ kind: 'home' }, ...(cfg.places || [])];
+  if (!list.some((p) => p.kind === 'home')) list.unshift({ kind: 'home' });
+  for (const kind of ['device', 'vpn']) if (!list.some((p) => p.kind === kind)) list.push({ kind });
+  placesList.replaceChildren();
+  list.forEach(addRow);
+}
+
+function parsePlaces() {
+  const problems = [];
+  const out = [];
+  for (const row of placesList.children) {
+    const get = (key) => row.querySelector(`[data-key="${key}"]`);
+    const uses = { weather: get('weather').checked, alerts: get('alerts').checked };
+    const kind = row.dataset.kind;
+    if (kind === 'home' || kind === 'vpn') { out.push({ kind, ...uses }); continue; }
+    const v = Object.fromEntries(['name', 'lat', 'lon', 'timezone', 'note'].map((k) => [k, get(k).value.trim()]));
+    if (!v.name && !v.lat && !v.lon && !v.timezone) continue; // a blank row is not a mistake
+    const label = v.name || row.querySelector('.place-title').textContent;
+    const inRange = (x, max) => x !== '' && Math.abs(Number(x)) <= max;
+    const bad = { lat: !inRange(v.lat, 90), lon: !inRange(v.lon, 180), timezone: !isZone(v.timezone) };
+    for (const key of Object.keys(bad)) get(key).setAttribute('aria-invalid', String(bad[key]));
+    if (bad.lat || bad.lon) problems.push(`${label} needs a latitude and longitude.`);
+    if (bad.timezone) problems.push(`${label} needs a time zone like Europe/Lisbon.`);
+    if (bad.lat || bad.lon || bad.timezone) { row.querySelector('details').open = true; continue; }
+    out.push({ kind, name: v.name || 'This TV', lat: Number(v.lat), lon: Number(v.lon), timezone: v.timezone, ...(v.note ? { note: v.note } : {}), ...uses });
+  }
+  addPlace.disabled = placesList.children.length >= MAX_PLACES;
+  placesProblem.textContent = problems.join(' ');
+  return out;
 }
 
 function parseTodos(text) {
@@ -114,8 +209,10 @@ function buildConfig() {
   const agentName = String(data.get('agentName') || '').trim();
   const agentNote = String(data.get('agentNote') || '').trim();
 
+  const { places: _older, ...kept } = loaded; // replaced by `locations`
+
   return {
-    ...loaded,
+    ...kept,
     _readme: 'Generated with Couch Kit Setup Helper. See docs/07-home-board.md.',
     brand: {
       name: brandName,
@@ -139,7 +236,7 @@ function buildConfig() {
       { from: '10-20', to: '10-31', theme: 'tape' },
     ],
     fallbackTheme: loaded.fallbackTheme || 'quiet',
-    places: parsePlaces(data.get('places')),
+    locations: parsePlaces(),
     countdowns: parseCountdowns(data.get('countdowns')),
     todos: parseTodos(data.get('todos')),
     agent: {
@@ -197,6 +294,11 @@ copyBtn.addEventListener('click', async () => {
 });
 
 cardsInput.addEventListener('change', () => renderJson());
+placesList.addEventListener('change', () => renderJson());
+addPlace.addEventListener('click', () => {
+  addRow({ kind: 'place' }).querySelector('input[type="text"]').focus();
+  renderJson();
+});
 playlistsInput.addEventListener('change', () => renderJson());
 
 downloadBtn.addEventListener('click', () => {
@@ -216,7 +318,7 @@ downloadBtn.addEventListener('click', () => {
 fetch('config.json', { cache: 'no-store' })
   .then((res) => (res.ok ? res.json() : null))
   .then((cfg) => {
-    if (!cfg) { renderJson(); return; }
+    if (!cfg) { showPlaces({}); renderJson(); return; }
     loaded = cfg;
     if (cfg.brand?.name) document.getElementById('brand-name').value = cfg.brand.name;
     if (cfg.brand?.mark) document.getElementById('brand-mark').value = cfg.brand.mark;
@@ -233,11 +335,7 @@ fetch('config.json', { cache: 'no-store' })
       if (radio) radio.checked = true;
     }
     if (cfg.theme) document.getElementById('theme').value = cfg.theme;
-    if (Array.isArray(cfg.places)) {
-      document.getElementById('places-input').value = cfg.places
-        .map((p) => `${p.name} | ${p.lat} | ${p.lon} | ${p.timezone}${p.note ? ` | ${p.note}` : ''}`)
-        .join('\n');
-    }
+    showPlaces(cfg);
     if (cfg.agent?.name) document.getElementById('agent-name').value = cfg.agent.name;
     if (cfg.agent?.note) document.getElementById('agent-note').value = cfg.agent.note;
     if (Array.isArray(cfg.todos) && cfg.todos.length) {
@@ -270,4 +368,4 @@ fetch('config.json', { cache: 'no-store' })
     }
     renderJson();
   })
-  .catch(() => renderJson());
+  .catch(() => { if (!placesList.children.length) showPlaces({}); renderJson(); });

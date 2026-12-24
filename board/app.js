@@ -29,13 +29,15 @@ import {
   channels,
   playlistHref,
   cardsNow,
-  isLive,
   eventNow,
   eventDays,
   THEMES,
 } from './logic.js';
 import { startSky } from './sky.js';
 import { cleanFeed } from './cards.js';
+import {
+  alertWhen, alertsNow, forecastAlert, hasOfficialAlerts, officialAlerts, placesOf, wantsNetwork, weatherPlaces,
+} from './places.js';
 
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
@@ -103,9 +105,7 @@ async function refreshFeed() {
       const url = 'https://www.youtube.com/playlist?list=PLsample-sample-sample';
       baseConfig.playlists = baseConfig.playlists.map((p, i) => (i < 3 ? { ...p, url } : p));
     }
-    config = params.get('alert') === '1'
-      ? { ...baseConfig, alert: { text: 'Snow squall warning until 9 PM', detail: 'Bring the car in before supper.', urgent: true } }
-      : baseConfig;
+    config = baseConfig;
     return;
   }
   try {
@@ -271,24 +271,140 @@ $('agenda-open').addEventListener('click', () => {
   openPage('agenda-page', () => $('agenda-open').focus());
 });
 
-// ---------- alert ----------
-const alertId = (a) => `${a.text} ${a.until || ''}`;
-function renderAlert() {
-  const a = config.alert;
-  const on = isLive(a, now(), timeZone) && localStorage.getItem('alert-done') !== alertId(a);
-  const box = $('alert');
-  if (on) {
-    if ($('alert-text').textContent !== a.text) $('alert-text').textContent = a.text;
-    $('alert-detail').textContent = a.detail || '';
-    box.classList.toggle('urgent', a.urgent === true);
-  } else $('alert-text').textContent = '';
-  box.hidden = !on;
+// ---------- places ----------
+let network = null;
+const boardPlaces = () => placesOf(config, network);
+
+async function findNetwork() {
+  if (demo || !wantsNetwork(config)) { network = null; return; }
+  try {
+    const res = await fetch('/api/here', { headers: { 'x-board-key': localStorage.getItem('board-key') || '' } });
+    const body = res.ok ? await res.json() : null;
+    network = body?.known ? body : null;
+  } catch { /* offline: keep the last answer */ }
 }
-$('alert-close').addEventListener('click', () => {
-  if (config.alert) localStorage.setItem('alert-done', alertId(config.alert));
+
+// ---------- alerts ----------
+let official = []; // the last answer from /api/alerts
+let forecasts = []; // rough weather where there are no official alerts
+let alerts = [];
+let alertAt = 0;
+let alertsDown = false; // said in the footer, so quiet never looks like "nothing to warn about"
+
+function demoAlerts() {
+  if (params.get('alert') !== '1') return [];
+  const at = (h) => new Date(now().getTime() + h * 3600000).toISOString();
+  return [{
+    id: 'sample-1', event: 'Winter Storm Warning', urgent: true, rank: 0, places: [config.home.name], source: 'nws', starts: at(-1), ends: at(34 / 3),
+    expect: 'Heavy snow, 8 to 12 inches, with gusts to 40 mph. Travel could be very difficult.',
+    action: 'If you must travel, keep a flashlight, food and water in the car.',
+  }, {
+    id: 'sample-2', event: 'Heavy rain', urgent: false, rank: 2, places: ['Kyoto'], source: 'forecast', starts: at(7 / 3), ends: at(19 / 3),
+    expect: 'Streets can flood where water has nowhere to go.', action: '',
+  }];
+}
+
+async function refreshAlerts() {
+  if (demo) { official = demoAlerts(); renderAlert(); return; }
+  const on = boardPlaces().map((p, rank) => ({ ...p, rank })).filter((p) => p.alerts);
+  const us = on.filter(hasOfficialAlerts);
+  const checks = on.filter((p) => !hasOfficialAlerts(p)).map(async (p) => {
+    try {
+      const found = forecastAlert(p, nextHours(await forecast(p)));
+      return found && { ...found, rank: p.rank };
+    } catch { return null; }
+  });
+  try {
+    if (!us.length) official = [];
+    else {
+      const res = await fetch(`/api/alerts?at=${us.map((p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`).join(';')}`, {
+        headers: { 'x-board-key': localStorage.getItem('board-key') || '' },
+      });
+      if (!res.ok) throw new Error('alerts');
+      const body = await res.json();
+      const fresh = officialAlerts(body, us).map((a) => ({ ...a, rank: us[a.rank]?.rank ?? 99 }));
+      // A spot that could not be asked keeps what it had, so a hiccup never hides a warning.
+      const missed = (body.failed || []).map((i) => us[i]?.name);
+      const kept = official.filter((a) => a.places.some((n) => missed.includes(n)) && !fresh.some((f) => f.id === a.id));
+      official = [...fresh, ...kept];
+      alertsDown = missed.length > 0;
+    }
+    if (!us.length) alertsDown = false;
+  } catch { alertsDown = true; /* and keep the last answer until each alert ends */ }
+  forecasts = (await Promise.all(checks)).filter(Boolean);
   renderAlert();
-  document.querySelector('#board button:not([hidden])')?.focus();
-});
+  status();
+}
+
+// Dismissed alerts, newest last.
+const doneAlerts = () => {
+  try { return JSON.parse(localStorage.getItem('alerts-done')) || []; } catch { return []; }
+};
+function finishAlerts() {
+  localStorage.setItem('alerts-done', JSON.stringify([...new Set([...doneAlerts(), ...alerts.map((a) => a.id)])].slice(-60)));
+  renderAlert();
+}
+const alertLine = (a) => {
+  const where = a.places.join(' and ');
+  const when = alertWhen(a, now(), timeZone, config.clock);
+  return [where, when].filter(Boolean).join(', ');
+};
+const setText = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; }; // the same words again would be read aloud again
+
+function renderAlert() {
+  alerts = alertsNow({ sent: config.alert, weather: [...official, ...forecasts] }, now(), timeZone);
+  const done = doneAlerts();
+  const waiting = alerts.filter((a) => !done.includes(a.id));
+  const first = waiting[0];
+  const box = $('alert');
+  setText('alert-text', first ? first.event : '');
+  const line = first ? first.detail || alertLine(first) : '';
+  const more = waiting.length - 1;
+  setText('alert-detail', more > 0 ? [line.replace(/\.$/, ''), `${more} more alert${more > 1 ? 's' : ''}`].filter(Boolean).join('. ') : line);
+  box.classList.toggle('urgent', first?.urgent === true);
+  // A short note you sent is already all there, so it gets no Details button.
+  $('alert-open').hidden = waiting.length === 1 && first.source === 'sent';
+  const held = box.contains(document.activeElement);
+  box.hidden = !first;
+  if (held && !first) document.querySelector('#board button:not([hidden])')?.focus();
+  $('alerts-again').hidden = Boolean(first) || !alerts.length;
+  $('alerts-again').textContent = alerts.length === 1 ? '1 alert' : `${alerts.length} alerts`;
+  if ($('alert-page').open) fillAlert();
+}
+
+const SOURCES = {
+  nws: 'From the National Weather Service',
+  forecast: 'From the forecast, not an official warning',
+  sent: 'Sent to this board',
+};
+function fillAlert() {
+  if (!alerts.length) { $('alert-page').close(); return; }
+  alertAt = (alertAt + alerts.length) % alerts.length;
+  const a = alerts[alertAt];
+  setText('alert-title', a.event);
+  setText('alert-where', alertLine(a));
+  $('alert-page').classList.toggle('urgent', a.urgent);
+  setText('alert-count', alerts.length > 1 ? `${alertAt + 1} of ${alerts.length}` : '');
+  $('alert-prev').hidden = $('alert-next').hidden = alerts.length < 2;
+  $('alert-do').hidden = !a.action;
+  setText('alert-do-text', a.action || '');
+  setText('alert-expect-text', a.expect || a.detail || 'No more details were given.');
+  setText('alert-source', SOURCES[a.source]);
+}
+function showAlerts(from) {
+  const done = doneAlerts();
+  alertAt = Math.max(0, alerts.findIndex((a) => !done.includes(a.id)));
+  fillAlert();
+  openPage('alert-page', () => {
+    finishAlerts(); // read once is read
+    (from.checkVisibility?.() ? from : $('alerts-again').hidden ? $('motion-toggle') : $('alerts-again')).focus();
+  });
+}
+$('alert-open').addEventListener('click', () => showAlerts($('alert-open')));
+$('alerts-again').addEventListener('click', () => showAlerts($('alerts-again')));
+$('alert-prev').addEventListener('click', () => { alertAt -= 1; fillAlert(); });
+$('alert-next').addEventListener('click', () => { alertAt += 1; fillAlert(); });
+$('alert-close').addEventListener('click', finishAlerts);
 
 // ---------- cards ----------
 let cardAt = 0;
@@ -415,15 +531,27 @@ function renderDesk() {
 const unitParam = () => (config.units === 'celsius' ? 'celsius' : 'fahrenheit');
 const unitLetter = () => (config.units === 'celsius' ? 'C' : 'F');
 
-async function fetchWeather(place, hourly = false) {
+async function fetchWeather(place) {
   const q = new URLSearchParams({
     latitude: place.lat, longitude: place.lon, timezone: 'auto', temperature_unit: unitParam(),
     current: 'temperature_2m,weather_code,is_day',
+    hourly: 'temperature_2m,precipitation_probability,weather_code', forecast_hours: '13',
   });
-  if (hourly) { q.set('hourly', 'temperature_2m,precipitation_probability,weather_code'); q.set('forecast_hours', '13'); }
   const res = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
   if (!res.ok) throw new Error('weather');
   return res.json();
+}
+
+// One forecast per place, shared by the big card, the row and the alerts.
+const forecastCache = new Map();
+async function forecast(place) {
+  const key = `${place.lat},${place.lon}`;
+  const kept = forecastCache.get(key);
+  if (kept && Date.now() - kept.at < 25 * 60000) return kept.data;
+  const data = fetchWeather(place);
+  forecastCache.set(key, { at: Date.now(), data });
+  data.catch(() => forecastCache.delete(key));
+  return data;
 }
 
 function demoWeather(place, i = 0) {
@@ -478,22 +606,26 @@ function fillHours(strip, hours, zone) {
 }
 
 async function renderWeather() {
+  const place = weatherPlaces(boardPlaces()).main;
+  if (!place) { $('weather').hidden = true; return; }
+  const zone = place.timezone || timeZone;
   try {
-    const w = demo ? demoWeather(config.home) : await fetchWeather(config.home, true);
+    const w = demo ? demoWeather(place) : await forecast(place);
     const cur = w.current;
     const k = wxKind(cur.weather_code, cur.is_day === 1);
     $('wx-icon').innerHTML = icon(k.kind);
     $('wx-temp').textContent = `${Math.round(cur.temperature_2m)}\u00b0`;
-    $('wx-label').textContent = `${k.label} in ${config.home.name}`;
+    $('wx-label').textContent = `${k.label} in ${place.name}`;
     const hours = nextHours(w);
-    $('wx-story').textContent = weatherStory(hours, { timeZone, clock: config.clock, unit: unitLetter() });
-    fillHours($('wx-hours'), hours, timeZone);
+    $('wx-story').textContent = weatherStory(hours, { timeZone: zone, clock: config.clock, unit: unitLetter() });
+    fillHours($('wx-hours'), hours, zone);
   } catch {
     $('wx-story').textContent = 'Weather is offline. Trying again soon.';
   }
 }
 
-const shownPlaces = () => (config.places || []).slice(0, 4);
+let rowPlaces = []; // the places on screen, in the order of their cards
+const shownPlaces = () => rowPlaces;
 let placeWeather = [];
 let openPlace = -1;
 
@@ -504,8 +636,8 @@ function placeTime(p) {
 
 async function renderPlaces() {
   const wrap = $('places');
-  const places = shownPlaces();
-  wrap.hidden = !places.length;
+  const places = weatherPlaces(boardPlaces()).row;
+  const found = [];
   const cards = await Promise.all(places.map(async (p, i) => {
     const card = el('button', 'place');
     card.type = 'button';
@@ -514,8 +646,8 @@ async function renderPlaces() {
     top.append(el('span', 'place-name', p.name), el('span', 'place-time', placeTime(p)));
     card.append(top);
     try {
-      const w = demo ? demoWeather(p, i + 1) : await fetchWeather(p, true);
-      placeWeather[i] = w;
+      const w = demo ? demoWeather(p, i + 1) : await forecast(p);
+      found[i] = w;
       const k = wxKind(w.current.weather_code, w.current.is_day === 1);
       const row = el('span', 'place-wx');
       const ic = el('span', 'mini');
@@ -523,7 +655,7 @@ async function renderPlaces() {
       row.append(ic, el('span', 'place-temp', `${Math.round(w.current.temperature_2m)}\u00b0`), el('span', 'muted', k.label));
       card.append(row);
     } catch {
-      placeWeather[i] = null;
+      found[i] = null;
       card.append(el('span', 'place-wx muted', 'No weather'));
     }
     if (p.note) card.append(el('span', 'place-note', p.note));
@@ -532,7 +664,15 @@ async function renderPlaces() {
   }));
   // Keep the remote's place in the row when the cards are redrawn.
   const focused = [...wrap.children].indexOf(document.activeElement);
+  const openId = rowPlaces[openPlace]?.id;
+  rowPlaces = places;
+  placeWeather = found;
+  wrap.hidden = !places.length;
   wrap.replaceChildren(...cards);
+  if (openId) {
+    openPlace = places.findIndex((p) => p.id === openId);
+    if (openPlace < 0) $('place-page').close();
+  }
   if (focused >= 0) cards[focused]?.focus();
   if (openPlace >= 0) fillPlace();
 }
@@ -869,7 +1009,7 @@ function drift() {
 }
 
 function status() {
-  $('status').textContent = `Updated ${new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(now())}`;
+  $('status').textContent = `Updated ${new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(now())}${alertsDown ? ' \u00b7 Weather alerts are offline' : ''}`;
   for (const tag of document.querySelectorAll('.demo-tag')) tag.hidden = !demo;
 }
 
@@ -893,7 +1033,7 @@ async function main() {
     $('wx-story').textContent = 'config.json could not be read. Use setup.html to build a valid file.';
     return;
   }
-  await refreshFeed();
+  await Promise.all([refreshFeed(), findNetwork()]);
   timeZone = config.home?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   applyTheme();
   renderBrand();
@@ -905,7 +1045,7 @@ async function main() {
   renderOnTv();
   enableSpatialNav($('board'));
   pages.forEach(enableSpatialNav);
-  await Promise.all([renderCalendar(), renderWeather(), renderPlaces()]);
+  await Promise.all([renderCalendar(), renderWeather(), renderPlaces(), refreshAlerts()]);
   status();
   document.documentElement.dataset.ready = '1';
   if (fixedNow) return; // a frozen demo stays still for screenshots
@@ -939,7 +1079,13 @@ async function main() {
     if (turn % 5 === 0) await renderCalendar();
     status();
   }, 2 * 60000);
-  setInterval(() => { renderWeather(); renderPlaces(); applyTheme(); }, 30 * 60000);
+  setInterval(refreshAlerts, 5 * 60000);
+  setInterval(async () => {
+    await findNetwork();
+    renderWeather();
+    renderPlaces();
+    applyTheme();
+  }, 30 * 60000);
   setTimeout(() => location.reload(), 6 * 3600000); // picks up config changes
 }
 

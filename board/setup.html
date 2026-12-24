@@ -79,6 +79,19 @@
     .radio-group { display: flex; flex-wrap: wrap; gap: 1rem; padding-block: 0.3rem; }
     .radio-item { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; cursor: pointer; }
     .radio-item input { width: 1.2rem; height: 1.2rem; min-height: auto; accent-color: var(--accent); margin: 0; }
+    .places-intro { margin: 0 0 1rem; }
+    .places-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.85rem; }
+    .place-row { border: 1px solid var(--line); border-radius: 12px; padding: 0.85rem 1rem; }
+    .place-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .place-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+    .place-title { flex: 1; min-width: 7rem; }
+    .place-row summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+    .place-row summary::before { content: '+'; width: 1.2rem; font-weight: 700; }
+    .place-row details[open] summary::before { content: '\2212'; }
+    .place-fields { margin-block-start: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+    .place-fields .field { margin: 0; }
+    .btn-small { padding: 0.4rem 0.85rem; }
+    button:disabled { opacity: 0.5; cursor: default; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; margin-block: 1.25rem; }
     button {
       font: inherit;
@@ -175,7 +188,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Home weather location</legend>
+        <legend>Home</legend>
         <div class="row">
           <div class="field">
             <label for="home-name">City name <span aria-hidden="true">*</span></label>
@@ -198,13 +211,14 @@
           </div>
         </div>
         <span class="hint">Tip: right-click your city on Google Maps and click the top line to copy latitude and longitude.</span>
-        <div class="field" style="margin-block-start: 1rem;">
-          <label for="places-input">Places you care about (up to 4, one per line)</label>
-          <textarea id="places-input" name="places" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="places-help">Lisbon | 38.7223 | -9.1393 | Europe/Lisbon | Grandma's
-Kyoto | 35.0116 | 135.7681 | Asia/Tokyo | Someday trip
-Reykjavik | 64.1466 | -21.9426 | Atlantic/Reykjavik | Northern lights?</textarea>
-          <span id="places-help" class="hint">Format: City | Latitude | Longitude | Timezone | Short note (optional). Leave blank to hide the Places row.</span>
-        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Places, weather &amp; alerts</legend>
+        <p class="hint places-intro">Your order is the board's order. The first place with <strong>Weather</strong> on gets the big weather card, and the next four get the row at the bottom. <strong>Alerts</strong> watches a place for weather warnings.</p>
+        <ol id="places-list" class="places-list"></ol>
+        <p id="places-problem" class="problem" role="alert"></p>
+        <button type="button" id="add-place" class="btn-secondary">Add a place</button>
       </fieldset>
 
       <fieldset>

@@ -46,6 +46,7 @@ When a user with their own fork asks you to update their TV board (for example "
 - Give anything that goes stale an `until`. Keep `alert` for things that matter today.
 - Other people see this screen. Leave out health, money, addresses, codes and when the home is empty.
 - Validate every radio or webcam URL uses `https://`.
+- Places are the ordered `locations` list. Move an entry to reorder it, and set `weather` or `alerts` to `true` or `false`. Home takes its city from `home`.
 - A YouTube channel in `playlists` takes `name`, `kind` and an optional `url` to an Unlisted or Public playlist, `https://www.youtube.com/playlist?list=ID` or `https://www.youtube.com/watch?v=FIRST&list=ID`. Strip `si=` and anything else. Never invent an id: ask the person for the link.
 - Keep to-dos concise (the board displays the top 3 open items cleanly from across the room) and keep `agent.note` under ~140 characters.
 - Run `npm test` and `npm run check` before committing.
@@ -61,6 +62,9 @@ Menus on Google TV move between updates. If a path in the guide does not match w
 | `functions/api/feed.js` | Optional. Merges `BOARD_FEED_URL` with pushed fields from the `BOARD_KV` binding |
 | `functions/api/push.js` | Optional. Saves cards, alerts and other fields to `BOARD_KV`, guarded by `BOARD_PUSH_KEY` |
 | `board/cards.js`, `lib/store.js` | What each live field may contain, and how it is saved |
+| `functions/api/alerts.js`, `lib/nws.js` | Active National Weather Service alerts for up to 8 spots, cut down to a few sentences |
+| `functions/api/here.js` | The rough city this TV's connection comes out of, for the `vpn` place |
+| `board/places.js` | Order and switches of every place, and which alerts show first |
 | `lib/ics.js` | Calendar reader, no dependencies |
 | `docs/architecture.md` | How the board fits together, the sky budget, how to add a scene |
 | `THIRD_PARTY_NOTICES.md` | Services, projects, licenses and trademarks. Add a line when you add a service, stream or credited project |

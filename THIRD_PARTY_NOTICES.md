@@ -7,6 +7,7 @@ Couch Kit has no runtime dependencies and contains no third-party source code. T
 | Service | Used for | Terms |
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | Weather and city lookup, straight from the browser | Data is [CC BY 4.0](https://open-meteo.com/en/license) and needs credit, which the board shows. The free API is for [non-commercial use](https://open-meteo.com/en/terms) and under 10,000 calls a day. |
+| [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Alerts for places in the United States, asked through your own `/api/alerts` function | [Open data, free for any purpose](https://www.weather.gov/documentation/services-web-api). Not affiliated. Positions are rounded to two decimals before they are sent. |
 | [SomaFM](https://somafm.com) | Sample radio streams in `board/config.json` | Listener-supported. The board links to their streams and does not copy or rebroadcast them. Not affiliated. [Support them](https://somafm.com/support/). |
 | [YouTube](https://www.youtube.com) | A still picture on a webcam's or place's page, only if you add a YouTube webcam. Loaded from `i.ytimg.com`, credited, not copied. Your playlists open in YouTube when you select one, and nothing plays inside the board. | [YouTube terms](https://www.youtube.com/t/terms) |
 | Stations, webcams and card pictures you add | Whatever you put in your config | Set by each owner. |

@@ -26,7 +26,10 @@
           <div id="alert-text" class="alert-text"></div>
           <div id="alert-detail" class="muted"></div>
         </div>
-        <button type="button" id="alert-close" class="chip-btn">Dismiss</button>
+        <span class="alert-actions">
+          <button type="button" id="alert-open" class="chip-btn">Details</button>
+          <button type="button" id="alert-close" class="chip-btn">Dismiss</button>
+        </span>
       </div>
       <div class="top-right">
         <div id="radio-now" class="radio-now" hidden role="status" aria-live="polite">
@@ -101,6 +104,7 @@
     <footer class="foot">
       <span class="foot-status"><span id="status" class="muted"></span><span class="muted credit"> · Weather by Open-Meteo.com</span></span>
       <span class="foot-actions">
+        <button type="button" id="alerts-again" class="foot-btn" hidden></button>
         <button type="button" id="motion-toggle" class="foot-btn">Pause sky</button>
         <a href="setup.html" class="foot-link">Setup</a>
         <a href="guide.html" class="foot-link">Help</a>
@@ -139,6 +143,34 @@
       <button type="button" class="pill page-btn" data-close>Back to board</button>
       <span class="demo-tag" hidden>Sample data</span>
       <span class="muted credit">Weather by Open-Meteo.com</span>
+    </footer>
+  </dialog>
+  <dialog id="alert-page" class="page alert-page" aria-labelledby="alert-title">
+    <header class="page-head">
+      <div>
+        <h1 id="alert-title"></h1>
+        <div id="alert-where" class="alert-where"></div>
+      </div>
+      <div id="alert-count" class="date"></div>
+    </header>
+    <div class="alert-body">
+      <section id="alert-do" hidden>
+        <h2>What to do</h2>
+        <p id="alert-do-text"></p>
+      </section>
+      <section>
+        <h2>What to expect</h2>
+        <p id="alert-expect-text"></p>
+      </section>
+    </div>
+    <footer class="foot">
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+      <span id="alert-source" class="muted credit"></span>
+      <span class="page-actions">
+        <button type="button" id="alert-prev" class="pill page-btn">Previous</button>
+        <button type="button" id="alert-next" class="pill page-btn">Next</button>
+      </span>
     </footer>
   </dialog>
   <dialog id="agenda-page" class="page" aria-labelledby="agenda-title">
