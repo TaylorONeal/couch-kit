@@ -270,3 +270,50 @@ export function camStill(url) {
   else if (host === 'youtube.com') id = u.pathname === '/watch' ? u.searchParams.get('v') : u.pathname.match(/^\/live\/([^/]+)/)?.[1];
   return /^[\w-]{11}$/.test(id || '') ? `https://i.ytimg.com/vi/${id}/hqdefault_live.jpg` : null;
 }
+
+const VIDEO_ID = /^[\w-]{11}$/;
+const LIST_ID = /^[\w-]{12,60}$/;
+const WATCH_LATER_OR_LIKED = /^(WL|LL|LM)$/;
+
+// A YouTube link someone pasted: { video, list }, or null when it is not one.
+function youtubeIds(value) {
+  const safe = safeUrl(value);
+  if (!safe) return null;
+  const u = new URL(safe);
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  if (host !== 'youtube.com' && host !== 'youtu.be') return null;
+  const video = host === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v');
+  return { video: VIDEO_ID.test(video || '') ? video : null, list: u.searchParams.get('list') || '' };
+}
+
+const listUrl = (list, video) =>
+  `https://www.youtube.com/${video ? `watch?v=${video}&` : 'playlist?'}list=${list}`;
+
+// Reads a playlist link, and a link to its first video if there is one.
+// Returns { url } rebuilt from the two ids alone, which drops the share-tracking
+// part, or { problem } with words for the person who pasted it.
+export function playlistLink(link, firstVideo = '') {
+  const ids = youtubeIds(link);
+  if (!ids) return { problem: 'that is not a YouTube playlist link' };
+  if (WATCH_LATER_OR_LIKED.test(ids.list)) return { problem: 'Watch later and Liked videos cannot be linked, so make a new playlist' };
+  if (!LIST_ID.test(ids.list)) return { problem: 'that link opens one video, so copy the link of the playlist itself' };
+  const first = firstVideo ? youtubeIds(firstVideo)?.video : ids.video;
+  if (firstVideo && !first) return { problem: 'the second link should be the first video in the playlist' };
+  return { url: listUrl(ids.list, first) };
+}
+
+// The channels to show: named playlists, each with a safe url or null.
+export function channels(playlists, limit = 8) {
+  return (Array.isArray(playlists) ? playlists : [])
+    .map((p) => ({ name: String(p?.name || '').trim(), kind: String(p?.kind || ''), url: playlistLink(p?.url).url || null }))
+    .filter((p) => p.name)
+    .slice(0, limit);
+}
+
+// What a playlist button opens. A plain web link stays inside a TV browser, so on
+// a TV it names the YouTube app, with the web page for browsers that can fall back.
+export function playlistHref(url, onTv) {
+  if (!onTv) return url;
+  return `intent://${url.slice('https://'.length)}#Intent;scheme=https;action=android.intent.action.VIEW;`
+    + `package=com.google.android.youtube.tv;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+}

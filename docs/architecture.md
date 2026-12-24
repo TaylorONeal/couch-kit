@@ -51,7 +51,7 @@ flowchart LR
 
 - **No build and no runtime dependencies.** What is in `board/` is what the TV runs, so a fork still works years from now.
 - **Secrets stay on Cloudflare.** The browser asks a function, and the function holds the address. Errors never include it.
-- **Text is text.** Anything from the config, calendar or feed is set with `textContent`, and links and streams must be `https://`.
+- **Text is text.** Anything from the config, calendar or feed is set with `textContent`, and links and streams must be `https://`. The one exception is built by the board itself: `playlistHref` turns a checked YouTube playlist into an Android `intent:` link, because TV Bro opens a plain web link inside the browser.
 - **Two keys.** `BOARD_KEY` reads and `BOARD_PUSH_KEY` writes. They must differ, so a TV can never change its own board.
 - **An alert stays through a hiccup.** If a check fails, the board keeps the last alerts until each one ends, and the footer says alerts are offline.
 - **Alerts are filtered, not ranked by guesswork.** Severity comes from the National Weather Service. Without an official source the board says so on the alert.

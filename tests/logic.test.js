@@ -16,6 +16,9 @@ import {
   zoneNote,
   camsFor,
   camStill,
+  playlistLink,
+  channels,
+  playlistHref,
 } from '../board/logic.js';
 import { onRequestGet as feedGet } from '../functions/api/feed.js';
 
@@ -175,4 +178,38 @@ test('only a YouTube video link has a still picture', () => {
   assert.equal(camStill('https://www.youtube.com/results?search_query=lisbon+live+cam'), null);
   assert.equal(camStill('https://example.com/watch?v=abcdefghijk'), null);
   assert.equal(camStill('http://youtu.be/abcdefghijk'), null);
+});
+
+test('a playlist link is rebuilt from its ids, without the share tracking', () => {
+  const list = 'PLsample-sample-sample';
+  assert.deepEqual(playlistLink(`https://youtube.com/playlist?list=${list}&si=trackme`), { url: `https://www.youtube.com/playlist?list=${list}` });
+  const watch = { url: `https://www.youtube.com/watch?v=abcdefghijk&list=${list}` };
+  assert.deepEqual(playlistLink(`https://www.youtube.com/watch?v=abcdefghijk&list=${list}&index=4`), watch);
+  assert.deepEqual(playlistLink(`https://youtu.be/abcdefghijk?list=${list}`), watch);
+  assert.deepEqual(playlistLink(`https://youtube.com/playlist?list=${list}`, 'https://youtu.be/abcdefghijk?si=x'), watch);
+});
+
+test('a link that cannot play a playlist says why', () => {
+  assert.match(playlistLink('https://youtu.be/abcdefghijk').problem, /one video/);
+  assert.match(playlistLink('https://www.youtube.com/playlist?list=WL').problem, /Watch later/);
+  assert.match(playlistLink('https://example.com/playlist?list=PLsample-sample-sample').problem, /not a YouTube/);
+  assert.match(playlistLink('http://www.youtube.com/playlist?list=PLsample-sample-sample').problem, /not a YouTube/);
+  assert.match(playlistLink('https://www.youtube.com/playlist?list=PLsample;end;S.x=1').problem, /playlist itself/);
+  assert.match(playlistLink('https://www.youtube.com/playlist?list=PLsample-sample-sample', 'https://example.com').problem, /first video/);
+});
+
+test('channels keep a name without a link, and never a bad link', () => {
+  assert.deepEqual(channels([{ name: ' Fire ', kind: 'fire' }, { kind: 'rain' }, null, { name: 'X', url: 'javascript:alert(1)' }]), [
+    { name: 'Fire', kind: 'fire', url: null }, { name: 'X', kind: '', url: null },
+  ]);
+  assert.deepEqual(channels(undefined), []);
+});
+
+test('on a TV a playlist opens the YouTube app, elsewhere the web page', () => {
+  const url = 'https://www.youtube.com/watch?v=abcdefghijk&list=PLsample-sample-sample';
+  assert.equal(playlistHref(url, false), url);
+  const tv = playlistHref(url, true);
+  assert.ok(tv.startsWith('intent://www.youtube.com/watch?v=abcdefghijk&list=PLsample-sample-sample#Intent;scheme=https;'));
+  assert.ok(tv.includes(';package=com.google.android.youtube.tv;'));
+  assert.ok(tv.includes(`S.browser_fallback_url=${encodeURIComponent(url)};end`));
 });

@@ -43,7 +43,11 @@ Plain fixes for the real-world quirks people hit on an onn 4K stick and Google T
 
 | What you see | Try this |
 |---|---|
-| Your YouTube playlist is missing on the TV | Check that the phone and TV are signed into the same Google account. Private playlists only appear for the account that created them under the **You** tab. |
+| Your YouTube playlist is missing on the TV | Check that the phone and TV are signed into the same Google account. Private playlists only appear for the account that created them under **Library** or **You**. |
+| A channel on the Home board says **No link yet** | Add its playlist link in `setup.html` ([step 6](06-channels-radio-webcams.md#put-the-channel-on-your-home-board)). A link to a single video, Watch later or Liked videos will not work. |
+| A channel opens YouTube but says the playlist is unavailable | The playlist is probably **Private**. Change it to **Unlisted**. |
+| A channel shows the list and does not start playing | Add the link of the playlist's first video as the last part of the line in `setup.html`. |
+| A channel button opens nothing on the TV | Check that the YouTube app is installed and not disabled. If it still fails, play the list from the YouTube app and tell us which browser you use. |
 | Playlist stops after one video | Enable **Autoplay** inside YouTube settings on the TV. |
 | Left/Right does not jump to the next playlist video | Left and right seek inside the current video. Press **Up** or **Down** to bring up controls, then choose **Next**. |
 | A live radio button on the Home board will not play | Click it once more (some browsers require a fresh click to unlock audio), or confirm the stream URL in `board/config.json` starts with `https://` and still plays on your laptop. |

@@ -15,8 +15,8 @@ It brings everything that belongs on a living-room screen into one calm view:
 - **Cards:** up to six notes, quotes, lists, numbers or pictures that take turns under the weather. Select one to see them all. You write them, or your AI agent does.
 - **Alerts:** something that matters now, beside the clock: what, where and until when. **Details** opens a page with what to do and what to expect. Weather warnings for your places arrive by themselves, and your agent can [send others](#let-an-agent-send-cards-push). Each one ends by itself.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
-- **On the TV:** one-press **Live radio** audio buttons, **Live webcams** that open on their own page with a still picture when the camera has one, and your **YouTube channel** names.
 - **Places:** local time and weather for the cities where your family or friends live, [in your order](#places-weather-and-alerts). Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
+- **On the TV:** one-press **Live radio** audio buttons, **Live webcams** that open on their own page with a still picture when the camera has one, and your **YouTube channels**, which open in YouTube once you add a playlist link ([how](06-channels-radio-webcams.md#put-the-channel-on-your-home-board)).
 - **Time zone note:** if the TV is set to a different time from your home (a VPN, or a trip), one line under the date says so. The board keeps showing home time.
 - **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
 

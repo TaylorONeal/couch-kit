@@ -1,7 +1,7 @@
 // The Home board: a calm page for a TV with the time, your calendar,
 // to-dos and agent brief, cards, the weather told like a person would,
 // places you care about, countdowns, live radio, live webcams,
-// and tonight's YouTube playlists.
+// and your YouTube channels.
 //
 // URL options (handy on the TV and for testing):
 //   ?demo=1                made-up calendar and weather, no network needed
@@ -26,6 +26,8 @@ import {
   zoneNote,
   camsFor,
   camStill,
+  channels,
+  playlistHref,
   cardsNow,
   eventNow,
   eventDays,
@@ -39,6 +41,8 @@ import {
 
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
+// TV Bro on a TV says Android without Mobile, and adds a TVBro object to the page.
+const onTv = 'TVBro' in window || (/Android/.test(navigator.userAgent) && !/Mobile/.test(navigator.userAgent));
 const fixedNow = demo && params.get('now') ? new Date(params.get('now')) : null;
 const now = () => (fixedNow ? new Date(fixedNow) : new Date());
 const $ = (id) => document.getElementById(id);
@@ -97,6 +101,10 @@ async function loadConfig() {
 
 async function refreshFeed() {
   if (demo) {
+    if (params.get('channels') === '1') { // made-up links, for the pictures
+      const url = 'https://www.youtube.com/playlist?list=PLsample-sample-sample';
+      baseConfig.playlists = baseConfig.playlists.map((p, i) => (i < 3 ? { ...p, url } : p));
+    }
     config = baseConfig;
     return;
   }
@@ -805,7 +813,53 @@ function renderCountdowns() {
   }
 }
 
-// ---------- live radio, webcams, and playlists ----------
+// ---------- YouTube channels (your playlists) ----------
+function channelIcon(kind) {
+  const ic = el('span', 'pl-icon');
+  ic.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5">${PLAY_ICONS[kind] || PLAY_ICONS.music}</svg>`;
+  return ic;
+}
+
+function playLink(channel, cls) {
+  const a = el('a', cls);
+  a.href = playlistHref(channel.url, onTv);
+  if (!onTv) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  a.addEventListener('click', stopRadio); // two soundtracks at once is one too many
+  return a;
+}
+
+function showChannels(from) {
+  const list = channels(config.playlists);
+  $('channels-count').textContent = `${list.filter((c) => c.url).length} of ${list.length} ready to play`;
+  $('channels-all').replaceChildren(...list.map((c) => {
+    const row = c.url ? playLink(c, 'channel') : el('div', 'channel off');
+    row.append(channelIcon(c.kind), el('span', 'channel-name', c.name), el('span', 'sub', c.url ? 'Play in YouTube' : 'No link yet'));
+    return row;
+  }));
+  openPage('channels-page', () => { (from.isConnected ? from : $('playlists').firstElementChild)?.focus(); });
+  $('channels-all').querySelector('a')?.focus();
+}
+
+function renderChannels() {
+  const list = channels(config.playlists);
+  $('playlists-block').hidden = !list.length;
+  const pills = list.slice(0, 2).map((c) => {
+    const pill = c.url ? playLink(c, 'pill') : el('button', 'pill');
+    if (!c.url) {
+      pill.type = 'button';
+      pill.addEventListener('click', () => showChannels(pill));
+    }
+    pill.append(channelIcon(c.kind), el('span', '', c.name));
+    return pill;
+  });
+  const more = el('button', 'pill', list.length > 2 ? `${list.length - 2} more` : 'Add');
+  more.type = 'button';
+  more.addEventListener('click', () => showChannels(more));
+  $('playlists').replaceChildren(...pills, more);
+  return list.length;
+}
+
+// ---------- live radio and webcams ----------
 function stopRadio() {
   const audio = $('radio-audio');
   audio.pause();
@@ -841,10 +895,8 @@ function toggleRadio(station, button) {
 function renderOnTv() {
   const radioWrap = $('radio-list');
   const camsWrap = $('cams-list');
-  const plWrap = $('playlists');
   radioWrap.replaceChildren();
   camsWrap.replaceChildren();
-  plWrap.replaceChildren();
 
   const stations = (config.radio || [])
     .map((s) => ({ name: String(s.name || '').trim(), genre: String(s.genre || '').trim(), url: safeUrl(s.url) }))
@@ -879,17 +931,8 @@ function renderOnTv() {
     camsWrap.append(more);
   }
 
-  const lists = (config.playlists || []).slice(0, 3);
-  $('playlists-block').hidden = !lists.length;
-  for (const p of lists) {
-    const li = el('li', 'pl');
-    const ic = el('span', 'pl-icon');
-    ic.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5">${PLAY_ICONS[p.kind] || PLAY_ICONS.music}</svg>`;
-    li.append(ic, el('span', 'pl-name', p.name));
-    plWrap.append(li);
-  }
-
-  $('tonight').hidden = !stations.length && !cams.length && !lists.length;
+  const lists = renderChannels();
+  $('tonight').hidden = !stations.length && !cams.length && !lists;
 }
 
 // ---------- TV D-pad spatial navigation ----------
@@ -1021,7 +1064,7 @@ async function main() {
   setInterval(turnCard, 20000);
   setInterval(() => { if ($('cam-page').open && allCams()[camAt]?.still) fillCam(); }, 60000);
   let turn = 0;
-  let onTv = JSON.stringify([config.radio, config.webcams, config.playlists]);
+  let shown = JSON.stringify([config.radio, config.webcams, config.playlists]);
   setInterval(async () => {
     turn += 1;
     if (!feedLive && turn % 5) return;
@@ -1032,7 +1075,7 @@ async function main() {
     renderCountdowns();
     // Redrawing buttons would take the remote's place on them, so only when they changed.
     const next = JSON.stringify([config.radio, config.webcams, config.playlists]);
-    if (next !== onTv) { onTv = next; renderOnTv(); }
+    if (next !== shown) { shown = next; renderOnTv(); }
     if (turn % 5 === 0) await renderCalendar();
     status();
   }, 2 * 60000);

@@ -1,6 +1,6 @@
 // Zero-dependency config.json generator for board/setup.html.
-import { safeUrl } from './logic.js';
 import { MAX_PLACES, isZone } from './places.js';
+import { playlistLink, safeUrl } from './logic.js';
 import { MAX_CARDS, cardFromLine, cardToLine, cleanFeed } from './cards.js';
 
 const form = document.getElementById('setup-form');
@@ -10,6 +10,8 @@ const copyBtn = document.getElementById('copy-btn');
 const downloadBtn = document.getElementById('download-btn');
 const cardsProblem = document.getElementById('cards-problem');
 const cardsInput = document.getElementById('cards-input');
+const playlistsProblem = document.getElementById('playlists-problem');
+const playlistsInput = document.getElementById('playlists-input');
 
 // The config.json that was loaded. Settings the form does not show, such as
 // your seasons and how many calendar days to list, are carried over from it.
@@ -174,11 +176,24 @@ function parseCards(text) {
   return cards.slice(0, MAX_CARDS);
 }
 
+// A playlist whose link cannot be used keeps its name, and the reason shows under the box.
 function parsePlaylists(text) {
-  return splitLines(text).map((line) => {
-    const [name, kind] = line.split('|').map((s) => s.trim());
-    return name ? { name, kind: kind || 'music' } : null;
+  const problems = [];
+  const lists = splitLines(text).map((line) => {
+    const parts = line.split('|').map((s) => s.trim());
+    const name = parts.shift();
+    if (!name) return null;
+    // The icon may be left out, so a link in second place still counts.
+    const kind = /^https?:/i.test(parts[0] || '') ? '' : parts.shift();
+    const [link, first] = parts;
+    const read = link ? playlistLink(link, first) : {};
+    if (read.problem) problems.push(`${name}: ${read.problem}.`);
+    return { name, kind: kind || 'music', ...(read.url ? { url: read.url } : {}) };
   }).filter(Boolean);
+  if (lists.length > 8) problems.push('Only the first 8 channels are kept.');
+  playlistsProblem.textContent = problems.join(' ');
+  playlistsInput.setAttribute('aria-invalid', String(problems.length > 0));
+  return lists.slice(0, 8);
 }
 
 function buildConfig() {
@@ -284,6 +299,7 @@ addPlace.addEventListener('click', () => {
   addRow({ kind: 'place' }).querySelector('input[type="text"]').focus();
   renderJson();
 });
+playlistsInput.addEventListener('change', () => renderJson());
 
 downloadBtn.addEventListener('click', () => {
   const jsonText = renderJson();
@@ -347,7 +363,7 @@ fetch('config.json', { cache: 'no-store' })
     }
     if (Array.isArray(cfg.playlists) && cfg.playlists.length) {
       document.getElementById('playlists-input').value = cfg.playlists
-        .map((p) => `${p.name} | ${p.kind || 'music'}`)
+        .map((p) => `${p.name} | ${p.kind || 'music'}${p.url ? ` | ${p.url}` : ''}`)
         .join('\n');
     }
     renderJson();

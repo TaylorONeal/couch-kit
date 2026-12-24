@@ -47,6 +47,7 @@ When a user with their own fork asks you to update their TV board (for example "
 - Other people see this screen. Leave out health, money, addresses, codes and when the home is empty.
 - Validate every radio or webcam URL uses `https://`.
 - Places are the ordered `locations` list. Move an entry to reorder it, and set `weather` or `alerts` to `true` or `false`. Home takes its city from `home`.
+- A YouTube channel in `playlists` takes `name`, `kind` and an optional `url` to an Unlisted or Public playlist, `https://www.youtube.com/playlist?list=ID` or `https://www.youtube.com/watch?v=FIRST&list=ID`. Strip `si=` and anything else. Never invent an id: ask the person for the link.
 - Keep to-dos concise (the board displays the top 3 open items cleanly from across the room) and keep `agent.note` under ~140 characters.
 - Run `npm test` and `npm run check` before committing.
 
