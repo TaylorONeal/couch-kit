@@ -46,6 +46,7 @@ When a user with their own fork asks you to update their TV board (for example "
 - Give anything that goes stale an `until`. Keep `alert` for things that matter today.
 - Other people see this screen. Leave out health, money, addresses, codes and when the home is empty.
 - Validate every radio or webcam URL uses `https://`.
+- A YouTube channel in `playlists` takes `name`, `kind` and an optional `url` to an Unlisted or Public playlist, `https://www.youtube.com/playlist?list=ID` or `https://www.youtube.com/watch?v=FIRST&list=ID`. Strip `si=` and anything else. Never invent an id: ask the person for the link.
 - Keep to-dos concise (the board displays the top 3 open items cleanly from across the room) and keep `agent.note` under ~140 characters.
 - Run `npm test` and `npm run check` before committing.
 

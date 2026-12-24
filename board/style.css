@@ -167,9 +167,7 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .pill .sub { color: var(--dim); font-size: 0.76vw; }
 .pill.playing { border-color: var(--accent); color: var(--accent); background: rgba(255, 255, 255, 0.12); }
 
-.playlists { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.32vw 1.1vw; }
-.pl { display: flex; align-items: center; gap: 0.55vw; font-size: 1.02vw; }
-.pl-icon { width: 1.35vw; height: 1.35vw; color: var(--accent); flex: none; }
+.pl-icon { display: inline-flex; width: 1.15vw; height: 1.15vw; color: var(--accent); flex: none; }
 
 .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1.2vw; }
 .place { appearance: none; display: block; font: inherit; color: var(--text); text-align: left; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.88vw 1.2vw; }
@@ -215,6 +213,23 @@ h2 { margin: 0 0 0.6vw; font-size: 0.95vw; text-transform: uppercase; letter-spa
 .page-actions { display: inline-flex; gap: 0.8vw; }
 .page-head { gap: 2vw; }
 .page-head > .date { margin-top: 1.6vw; white-space: nowrap; }
+
+/* YouTube channels: what plays on the left, how to add one on the right. */
+.channels { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2vw; min-height: 0; }
+.channels-all { display: grid; gap: 0.8vw; align-content: start; min-height: 0; }
+.channel {
+  display: flex; align-items: center; gap: 1.1vw; padding: 0.75vw 1.4vw; font-size: 1.5vw;
+  color: var(--text); text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.channel .pl-icon { width: 2vw; height: 2vw; }
+.channel-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.channel .sub { font-size: 1.05vw; color: var(--accent); white-space: nowrap; }
+.channel.off { border-style: dashed; }
+.channel.off :is(.pl-icon, .sub) { color: var(--dim); }
+.channel-help { align-self: start; padding: 1.6vw 2vw; font-size: 1.3vw; line-height: 1.4; }
+.channel-help p { margin: 0.6vw 0; }
+.channel-help ol { margin: 0.8vw 0; padding-left: 1.8vw; display: grid; gap: 0.7vw; }
 
 /* Calendar page: a column a day, no boxes, a line between rows of days. */
 .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw 2.4vw; align-content: start; min-height: 0; overflow: hidden; }

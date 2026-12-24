@@ -7,6 +7,7 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
 - **Cards:** notes, quotes, lists, numbers and pictures take turns under the weather. Select one to see them all. Write them in `config.json` or the Setup Helper.
 - **Push:** an AI agent or phone shortcut can send cards, alerts, to-dos and notes to `/api/push`, with no commit. Off until you add a KV namespace and `BOARD_PUSH_KEY`.
 - **Alerts:** one line beside the clock, with **Dismiss**, that ends by itself.
+- **YouTube channels that play:** a playlist with a link opens in YouTube from the board. Before, the board only showed its name. A channels page lists up to 8 with steps to add one, and the Setup Helper checks each link and explains what is wrong.
 - **Webcam pages:** each webcam opens on its own page, with a still picture when there is one. More than two are now reachable from the board.
 - **Days ahead:** **See all** opens the calendar on one page, and `CALENDAR_LABELS` names each calendar.
 - **Places open up:** select a city to fill the screen with its own clock and date, the gap from home, the next 12 hours and the webcams you added there. **Back**, **Escape** or the button returns to the same card.

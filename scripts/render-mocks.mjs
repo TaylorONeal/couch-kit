@@ -31,6 +31,7 @@ try {
   const extras = [
     ['cards', 'theme=ember', '#card-show'],
     ['calendar', 'theme=quiet', '#agenda-open'],
+    ['channels', 'theme=ember&channels=1', '#playlists button'],
     ['webcam', 'theme=beach', '#cams-list button'],
     ['alert', 'theme=snow&alert=1', null],
   ];
