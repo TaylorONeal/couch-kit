@@ -125,7 +125,7 @@ In Cloudflare: open your Pages project › **Settings › Variables and Secrets 
 | Name | Value | Type |
 |---|---|---|
 | `CALENDAR_ICS_URL` | Your iCal URL (for multiple calendars, separate URLs with spaces) | Secret |
-| `BOARD_KEY` | A long random phrase, like `otter-lantern-47-maple` (recommended) | Secret |
+| `BOARD_KEY` | A long random phrase, like `otter-lantern-47-maple`. Strongly recommended: without it, anyone with your board's address can read your events | Secret |
 | `CALENDAR_PRIVACY` | `busy` shows "Busy" instead of titles; omit to show titles | Text, optional |
 | `CALENDAR_LABELS` | Names for your calendars, in the same order as the addresses, like `Family, School` | Text, optional |
 | `CALENDAR_DAYS` | How many days ahead to show, 1 to 31 (default 7) | Text, optional |
@@ -144,7 +144,7 @@ https://your-board.pages.dev/?key=otter-lantern-47-maple
 
 The board saves the key in that browser's local storage and removes `?key=...` from the address bar immediately. For stronger protection, you can also put your `pages.dev` site behind **Cloudflare Access** (Zero Trust, free tier).
 
-Cards, notes and alerts can be personal too. If you use a feed or push, set `BOARD_KEY`, or anyone who has your board's address can read them.
+> **Without `BOARD_KEY`, these answers are open.** Anyone who has your board's address can read your calendar events, and the cards, notes, alerts and to-dos from a feed or push. This stays allowed, for a board that never leaves your home network, but the functions log a warning in Cloudflare (**Workers & Pages › your project › Logs**) each time they start with `CALENDAR_ICS_URL`, `BOARD_FEED_URL` or `BOARD_KV` set and no `BOARD_KEY`. A `pages.dev` address is public, so set `BOARD_KEY` unless you also use Cloudflare Access.
 
 ## Step E: update to-dos and talk to your board with AI agents
 

@@ -4,6 +4,7 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+- **Open board warning:** `/api/calendar` and `/api/feed` log a warning in Cloudflare when a calendar, feed or push store is set up without `BOARD_KEY`, and the guide says plainly that those answers are then open to anyone with the board's address. Nothing changes for boards that work today.
 - **Cards:** notes, quotes, lists, numbers and pictures take turns under the weather. Select one to see them all. Write them in `config.json` or the Setup Helper.
 - **Push:** an AI agent or phone shortcut can send cards, alerts, to-dos and notes to `/api/push`, with no commit. Off until you add a KV namespace and `BOARD_PUSH_KEY`.
 - **Places in your order:** home, this TV, your VPN and other cities sit in one `locations` list. Each has its own **Weather** and **Alerts** switch, and the Setup Helper moves them up and down. An older `config.json` with `places` still works.

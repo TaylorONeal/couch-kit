@@ -109,6 +109,26 @@ test('feed function enforces BOARD_KEY and degrades cleanly without BOARD_FEED_U
   assert.equal((await badUrl.json()).error, 'invalid-url');
 });
 
+test('private sources without BOARD_KEY stay readable but log one warning per source', async () => {
+  const { openSources, warnIfOpen } = await import('../lib/http.js');
+  assert.deepEqual(openSources({ CALENDAR_ICS_URL: 'https://cal.example.com/private', BOARD_FEED_URL: ' ', BOARD_KV: {} }), ['CALENDAR_ICS_URL', 'BOARD_KV']);
+  assert.deepEqual(openSources({ CALENDAR_ICS_URL: 'https://cal.example.com/private', BOARD_KEY: 'k' }), []);
+  assert.deepEqual(openSources({}), []);
+
+  const logged = [];
+  const log = (m) => logged.push(m);
+  const seen = new Set();
+  assert.equal(warnIfOpen({ BOARD_FEED_URL: 'https://feed.example.com/x.json' }, log, seen), true);
+  assert.equal(warnIfOpen({ BOARD_FEED_URL: 'https://feed.example.com/x.json' }, log, seen), false);
+  assert.equal(warnIfOpen({ BOARD_FEED_URL: 'https://feed.example.com/x.json', BOARD_KEY: 'k' }, log, seen), false);
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /BOARD_FEED_URL is set but BOARD_KEY is not/);
+  assert.doesNotMatch(logged[0], /feed\.example\.com/);
+
+  const open = await feedGet({ request: new Request('https://example.com/api/feed'), env: { BOARD_FEED_URL: 'http://not-https.example.com/feed.json' } });
+  assert.equal(open.status, 200);
+});
+
 test('weather codes', () => {
   assert.equal(wxKind(0, true).kind, 'sun');
   assert.equal(wxKind(0, false).kind, 'moon');
