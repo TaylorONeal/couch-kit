@@ -4,7 +4,7 @@
 
 - Calendar iCal addresses (`CALENDAR_ICS_URL`, they work like passwords)
 - Private feed URLs (`BOARD_FEED_URL`)
-- `BOARD_KEY` values
+- `BOARD_KEY` and `BOARD_PUSH_KEY` values
 - API keys, tokens, `.dev.vars` and `.env` files
 - Screenshots of your own board, calendar, to-dos, or TV that show real events, names or places
 
@@ -17,6 +17,7 @@ Removing it from the file is not enough; it stays in git history and in forks.
 - **Calendar address:** Google Calendar has **Reset** next to the secret address. iCloud: turn Public Calendar off and on to get a new link. Outlook: unpublish and publish again. Then update the Cloudflare secret.
 - **BOARD_FEED_URL:** rotate or replace the private feed URL at its host, then update the Cloudflare secret.
 - **BOARD_KEY:** set a new one in Cloudflare and open the board once with the new key.
+- **BOARD_PUSH_KEY:** set a new one in Cloudflare, redeploy, and update your agent or shortcut. Until then, whoever has the old key can put cards and alerts on your TV.
 - **Any token:** revoke it where it was made.
 
 ## Reporting a problem

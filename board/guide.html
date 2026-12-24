@@ -497,7 +497,7 @@
         <p>Follow Phase 1 (about 40 minutes) for one tidy row of the apps you use: YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity by phone. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, nine themes, and DIY screensavers.</p>
         <div class="hero-pills">
           <span class="pill">Written for onn 4K, works on most Google TV</span>
-          <span class="pill">No database, no build step</span>
+          <span class="pill">No build step</span>
           <span class="pill">Every TV command has an undo</span>
           <span class="pill">Secrets stay on Cloudflare</span>
         </div>
@@ -536,16 +536,16 @@
 
             <rect x="358" y="122" width="224" height="52" rx="10" fill="#0f182b" stroke="#ffd38a" stroke-opacity="0.5"/>
             <text x="372" y="144" fill="#ffd38a" font-size="14" font-weight="700">Pages Functions</text>
-            <text x="372" y="162" fill="#9fb0cf" font-size="12">/api/calendar &amp; /api/feed</text>
+            <text x="372" y="162" fill="#9fb0cf" font-size="12">/api/calendar, /api/feed, /api/push</text>
 
             <rect x="358" y="184" width="224" height="44" rx="10" fill="#0f182b" stroke="rgba(91,224,165,0.45)"/>
             <text x="372" y="204" fill="#5be0a5" font-size="13" font-weight="700">Encrypted Secrets Vault</text>
-            <text x="372" y="220" fill="#9fb0cf" font-size="11">CALENDAR_ICS_URL, BOARD_KEY, FEED</text>
+            <text x="372" y="220" fill="#9fb0cf" font-size="11">Calendar link, feed link and board keys</text>
 
             <!-- Right side sources -->
             <rect x="648" y="18" width="256" height="66" rx="12" fill="#141d30" stroke="rgba(255,255,255,0.18)"/>
             <text x="666" y="45" fill="#f3f6fc" font-size="14" font-weight="700">Your Phone or AI Agent</text>
-            <text x="666" y="66" fill="#9fb0cf" font-size="12">Edits config.json or live feed JSON</text>
+            <text x="666" y="66" fill="#9fb0cf" font-size="12">Edits config.json or pushes cards</text>
 
             <rect x="648" y="98" width="256" height="66" rx="12" fill="#141d30" stroke="rgba(255,255,255,0.18)"/>
             <text x="666" y="125" fill="#f3f6fc" font-size="14" font-weight="700">Private iCal Calendar</text>
@@ -858,7 +858,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           </div>
           <span class="time-tag">25 min</span>
         </div>
-        <p class="lead">Free static hosting on Cloudflare Pages. No database, no server maintenance, and your private calendar link never leaves Cloudflare.</p>
+        <p class="lead">Free static hosting on Cloudflare Pages. No server to look after, and your private calendar link never leaves Cloudflare.</p>
         <div class="grid-2">
           <div class="mini">
             <h4>1. Fork &amp; Deploy to Cloudflare Pages</h4>
@@ -872,15 +872,15 @@ adb shell pm enable com.google.android.tungsten.setupwraith</pre>
           </div>
           <div class="mini">
             <h4>3. Add Cloudflare Secrets</h4>
-            <p>In Pages &rsaquo; <strong>Settings &rsaquo; Variables and Secrets</strong> (type <strong>Secret</strong>): add <code>CALENDAR_ICS_URL</code>, optional <code>BOARD_KEY</code>, and optional <code>BOARD_FEED_URL</code> (see <code>board/feed.example.json</code>). Retry deployment once.</p>
+            <p>In Pages &rsaquo; <strong>Settings &rsaquo; Variables and Secrets</strong> (type <strong>Secret</strong>): add <code>CALENDAR_ICS_URL</code>, optional <code>BOARD_KEY</code>, and optional <code>BOARD_FEED_URL</code> (see <code>board/feed.example.json</code>). To let an agent send cards, also add <code>BOARD_PUSH_KEY</code> and a KV namespace named <code>BOARD_KV</code>. Retry deployment once.</p>
           </div>
           <div class="mini">
             <h4>4. Open in TV Bro &amp; Update via Agent</h4>
-            <p>Visit <code>your-board.pages.dev/?key=your-key</code> once in TV Bro, bookmark as home page, and ask your AI agent anytime to add to-dos, countdowns, or radio stations.</p>
+            <p>Visit <code>your-board.pages.dev/?key=your-key</code> once in TV Bro, bookmark as home page, and ask your AI agent anytime to add cards, to-dos, countdowns, or radio stations.</p>
           </div>
         </div>
         <div class="callout ok">
-          <strong>Privacy rule:</strong> Never paste <code>CALENDAR_ICS_URL</code>, <code>BOARD_FEED_URL</code>, or <code>BOARD_KEY</code> into <code>config.json</code>, commits, or chat. Keep secrets strictly in Cloudflare Pages Secrets.
+          <strong>Privacy rule:</strong> Never paste <code>CALENDAR_ICS_URL</code>, <code>BOARD_FEED_URL</code>, <code>BOARD_KEY</code>, or <code>BOARD_PUSH_KEY</code> into <code>config.json</code>, commits, or chat. Keep secrets strictly in Cloudflare Pages Secrets.
         </div>
         <div class="done-row">
           <input type="checkbox" id="chk-7" data-step="7">

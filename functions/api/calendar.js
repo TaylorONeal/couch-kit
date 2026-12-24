@@ -8,31 +8,15 @@
 //   BOARD_KEY         optional. If set, the board must send the same key (see docs/07-home-board.md).
 //   CALENDAR_PRIVACY  optional. "busy" shows "Busy" instead of event titles.
 //   CALENDAR_DAYS     optional. How many days ahead to look. Default 7.
+//   CALENDAR_LABELS   optional. A short name for each address, in the same order,
+//                     separated by commas: "Family, School". Shown beside events.
 
+import { cleanText } from '../../board/cards.js';
+import { json, mayRead } from '../../lib/http.js';
 import { upcoming } from '../../lib/ics.js';
 
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'private, max-age=300',
-      'x-robots-tag': 'noindex',
-    },
-  });
-
-function sameKey(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
 export async function onRequestGet({ request, env }) {
-  if (env.BOARD_KEY) {
-    const key = request.headers.get('x-board-key') || '';
-    if (!sameKey(key, env.BOARD_KEY)) return json({ error: 'locked' }, 401);
-  }
+  if (!(await mayRead(request, env))) return json({ error: 'locked' }, 401);
   const urls = String(env.CALENDAR_ICS_URL || '').split(/\s+/).filter(Boolean);
   if (!urls.length) return json({ error: 'not-set-up', events: [] }, 200);
 
@@ -41,17 +25,20 @@ export async function onRequestGet({ request, env }) {
   const to = Date.now() + days * 86400 * 1000;
   const busyOnly = String(env.CALENDAR_PRIVACY || '').toLowerCase() === 'busy';
 
+  const labels = String(env.CALENDAR_LABELS || '').split(',').map((l) => cleanText(l, 18));
+
   const events = [];
   let failed = 0;
-  for (const url of urls) {
+  for (const [i, url] of urls.entries()) {
     try {
       const res = await fetch(url.replace(/^webcal:/i, 'https:'), { cf: { cacheTtl: 300 } });
       if (!res.ok) { failed++; continue; }
-      events.push(...upcoming(await res.text(), { from, to, limit: 40, busyOnly }));
+      const found = upcoming(await res.text(), { from, to, limit: 40, busyOnly });
+      events.push(...(labels[i] ? found.map((e) => ({ ...e, label: labels[i] })) : found));
     } catch {
       failed++;
     }
   }
   events.sort((a, b) => a.start - b.start);
-  return json({ updated: Date.now(), failed, events: events.slice(0, 20) });
+  return json({ updated: Date.now(), failed, events: events.slice(0, 20) }, 200, 300);
 }

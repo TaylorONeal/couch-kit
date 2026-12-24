@@ -28,6 +28,18 @@ try {
   await page.waitForSelector('html[data-ready="1"]');
   await page.click('.place');
   await page.screenshot({ path: out('place') });
+  const extras = [
+    ['cards', 'theme=ember', '#card-show'],
+    ['calendar', 'theme=quiet', '#agenda-open'],
+    ['webcam', 'theme=beach', '#cams-list button'],
+    ['alert', 'theme=snow&alert=1', null],
+  ];
+  for (const [name, query, button] of extras) {
+    await page.goto(`http://localhost:8799/?demo=1&now=2026-12-12T18:40&${query}`);
+    await page.waitForSelector('html[data-ready="1"]');
+    if (button) await page.click(button);
+    await page.screenshot({ path: out(name) });
+  }
   await page.goto('http://localhost:8799/guide.html');
   await page.waitForLoadState('load');
   await page.screenshot({ path: out('guide') });

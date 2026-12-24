@@ -1,11 +1,18 @@
 // Zero-dependency config.json generator for board/setup.html.
 import { safeUrl } from './logic.js';
+import { MAX_CARDS, cardFromLine, cardToLine, cleanFeed } from './cards.js';
 
 const form = document.getElementById('setup-form');
 const output = document.getElementById('output');
 const statusEl = document.getElementById('status');
 const copyBtn = document.getElementById('copy-btn');
 const downloadBtn = document.getElementById('download-btn');
+const cardsProblem = document.getElementById('cards-problem');
+const cardsInput = document.getElementById('cards-input');
+
+// The config.json that was loaded. Settings the form does not show, such as
+// your seasons and how many calendar days to list, are carried over from it.
+let loaded = {};
 
 function splitLines(text) {
   return String(text || '')
@@ -50,10 +57,26 @@ function parseRadio(text) {
 
 function parseWebcams(text) {
   return splitLines(text).map((line) => {
-    const [name, place, url] = line.split('|').map((s) => s.trim());
+    const [name, place, url, stillUrl] = line.split('|').map((s) => s.trim());
     const cleanUrl = safeUrl(url);
-    return cleanUrl && name ? { name, place: place || 'Live', url: cleanUrl } : null;
+    const still = safeUrl(stillUrl);
+    return cleanUrl && name ? { name, place: place || 'Live', url: cleanUrl, ...(still ? { still } : {}) } : null;
   }).filter(Boolean);
+}
+
+// A card that cannot be used is named under the box, not dropped in silence.
+function parseCards(text) {
+  const cards = [];
+  const problems = [];
+  splitLines(text).forEach((line, i) => {
+    const card = cardFromLine(line);
+    if (typeof card === 'string') problems.push(`Card ${i + 1}: ${card}.`);
+    else cards.push(card);
+  });
+  if (cards.length > MAX_CARDS) problems.push(`Only the first ${MAX_CARDS} cards are kept.`);
+  cardsProblem.textContent = problems.join(' ');
+  cardsInput.setAttribute('aria-invalid', String(problems.length > 0));
+  return cards.slice(0, MAX_CARDS);
 }
 
 function parsePlaylists(text) {
@@ -77,6 +100,7 @@ function buildConfig() {
   const agentNote = String(data.get('agentNote') || '').trim();
 
   return {
+    ...loaded,
     _readme: 'Generated with Couch Kit Setup Helper. See docs/07-home-board.md.',
     brand: {
       name: brandName,
@@ -92,14 +116,14 @@ function buildConfig() {
     units: data.get('units') === 'celsius' ? 'celsius' : 'fahrenheit',
     clock: data.get('clock') === '24h' ? '24h' : '12h',
     theme: String(data.get('theme') || 'auto'),
-    seasons: [
+    seasons: Array.isArray(loaded.seasons) ? loaded.seasons : [
       { from: '12-01', to: '12-31', theme: 'snow' },
       { from: '01-01', to: '02-28', theme: 'ember' },
       { from: '03-01', to: '04-30', theme: 'aurora' },
       { from: '06-01', to: '08-31', theme: 'beach' },
       { from: '10-20', to: '10-31', theme: 'tape' },
     ],
-    fallbackTheme: 'quiet',
+    fallbackTheme: loaded.fallbackTheme || 'quiet',
     places: parsePlaces(data.get('places')),
     countdowns: parseCountdowns(data.get('countdowns')),
     todos: parseTodos(data.get('todos')),
@@ -108,6 +132,7 @@ function buildConfig() {
       name: agentName || 'House Agent',
       note: agentNote,
     },
+    cards: parseCards(data.get('cards')),
     radio: parseRadio(data.get('radio')),
     webcams: parseWebcams(data.get('webcams')),
     playlists: parsePlaylists(data.get('playlists')),
@@ -115,8 +140,9 @@ function buildConfig() {
       enabled: true,
       days: 7,
       show: 4,
+      ...loaded.calendar,
     },
-    drift: true,
+    drift: loaded.drift !== false,
   };
 }
 
@@ -155,6 +181,8 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
+cardsInput.addEventListener('change', () => renderJson());
+
 downloadBtn.addEventListener('click', () => {
   const jsonText = renderJson();
   if (!jsonText) return;
@@ -173,6 +201,7 @@ fetch('config.json', { cache: 'no-store' })
   .then((res) => (res.ok ? res.json() : null))
   .then((cfg) => {
     if (!cfg) { renderJson(); return; }
+    loaded = cfg;
     if (cfg.brand?.name) document.getElementById('brand-name').value = cfg.brand.name;
     if (cfg.brand?.mark) document.getElementById('brand-mark').value = cfg.brand.mark;
     if (cfg.home?.name) document.getElementById('home-name').value = cfg.home.name;
@@ -200,6 +229,9 @@ fetch('config.json', { cache: 'no-store' })
         .map((t) => `${t.done ? '[x] ' : ''}${t.text}${t.tag ? ` | ${t.tag}` : ''}`)
         .join('\n');
     }
+    if (Array.isArray(cfg.cards)) {
+      cardsInput.value = (cleanFeed({ cards: cfg.cards }).data.cards || []).map(cardToLine).join('\n');
+    }
     if (Array.isArray(cfg.countdowns) && cfg.countdowns.length) {
       document.getElementById('countdowns-input').value = cfg.countdowns
         .map((c) => `${c.label} | ${c.date}`)
@@ -212,7 +244,7 @@ fetch('config.json', { cache: 'no-store' })
     }
     if (Array.isArray(cfg.webcams) && cfg.webcams.length) {
       document.getElementById('webcams-input').value = cfg.webcams
-        .map((w) => `${w.name} | ${w.place || 'Live'} | ${w.url}`)
+        .map((w) => `${w.name} | ${w.place || 'Live'} | ${w.url}${w.still ? ` | ${w.still}` : ''}`)
         .join('\n');
     }
     if (Array.isArray(cfg.playlists) && cfg.playlists.length) {

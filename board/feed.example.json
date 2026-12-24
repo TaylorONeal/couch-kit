@@ -1,5 +1,5 @@
 {
-  "_readme": "Sample payload for the optional BOARD_FEED_URL secret in Cloudflare Pages. Host your own private copy over HTTPS and point BOARD_FEED_URL at it. See docs/07-home-board.md.",
+  "_readme": "Sample of what a feed or a push can hold. Host your own private copy over HTTPS and point BOARD_FEED_URL at it, or send the same fields to /api/push. Send only the fields you want to change. See docs/07-home-board.md.",
   "todos": [
     { "text": "Take out recycling tonight", "done": false, "tag": "Home" },
     { "text": "Order coffee beans", "done": false, "tag": "Kitchen" },
@@ -9,5 +9,11 @@
     "enabled": true,
     "name": "House Agent",
     "note": "Rain clears by 6 PM. Fireplace playlist and Groove Salad radio are ready."
-  }
+  },
+  "cards": [
+    { "type": "note", "title": "From the kitchen", "text": "Chili is in the slow cooker. Give it a stir around seven.", "from": "Imani" },
+    { "type": "list", "title": "Pack for the lake", "items": ["Towels", "Bug spray", "Card games"], "until": "2027-07-02" },
+    { "type": "number", "title": "Reading streak", "value": "23", "text": "days in a row for Theo" }
+  ],
+  "alert": { "text": "Trash pickup moved to Friday", "detail": "Bins out Thursday night.", "until": "2027-01-01" }
 }

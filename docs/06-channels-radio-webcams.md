@@ -44,8 +44,11 @@ A YouTube playlist you build on your phone becomes a TV channel with nothing ext
 Live cams turn your TV into a real-time window onto another city, harbor, beach, or national park.
 
 1. Search YouTube for `live cam` plus a place you love (for example `Tokyo Shibuya live cam`, `Venice canal live cam`, `Jackson Hole live cam`, `Monterey Bay live cam`, or `ISS Earth live`). Filter by **Live**.
-2. Save your favorites into a YouTube playlist called **Windows**, **and** add your top two URLs into the `webcams` list in `board/config.json` ([step 7](07-home-board.md)) so they appear as clickable buttons right on your Home board.
-3. To see a cam on a city's own page, add it with a `place` that matches one of your **Places** by name (for example `Lisbon`). Only your first two webcams show on the board itself, so list city cams after those. YouTube links to a single video also show a still picture there.
+2. Save your favorites into a YouTube playlist called **Windows**, **and** add their addresses into the `webcams` list in `board/config.json` ([step 7](07-home-board.md)) so they appear as clickable buttons right on your Home board.
+3. To see a cam on a city's own page, add it with a `place` that matches one of your **Places** by name (for example `Lisbon`). The board has buttons for your first two webcams, and the rest open from **more**, so list your favorites first.
+4. Each webcam opens on its own page. YouTube links to a single video show a still picture there. If your camera's owner publishes a still picture, add its `https://` address as `still` and the page shows a fresh one every minute. Check that the owner allows it, and leave out cameras that show your own home if anyone else can open your board.
+
+![A webcam's own page, for a camera without a still picture, sample data](images/webcam.png)
 
 ## Part C: Live internet radio (plays right on your Home board)
 

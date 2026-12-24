@@ -5,7 +5,7 @@
 
 **A guide to calming down an inexpensive Google TV stick, plus a Home board you host yourself for free.**
 
-The guide gets your everyday apps (YouTube, Netflix, Hulu, Disney+, DIRECTV, and Xfinity Stream by casting) into one row and hides the rest without deleting anything. The Home board is a small web page for the TV with your calendar, to-dos, weather, live radio, webcams and countdowns, over one of nine animated themes.
+The guide gets your everyday apps (YouTube, Netflix, Hulu, Disney+, DIRECTV, and Xfinity Stream by casting) into one row and hides the rest without deleting anything. The Home board is a small web page for the TV with your calendar, to-dos, weather, live radio, webcams, countdowns and cards your AI agent can write, over one of nine animated themes.
 
 ![Illustration: a TV running the Aurora Home board next to a phone showing the Setup Helper, fictional sample data](docs/images/hero-product.png)
 
@@ -44,10 +44,11 @@ Only two optional steps use a computer to change the TV. Each lists its undo com
 
 ![The board in all nine themes, sample data](docs/images/themes.png)
 
-- **Plain files.** No build step, no database, no runtime dependencies. Two small Cloudflare Pages Functions read your calendar and an optional private feed.
+- **Plain files.** No build step and no runtime dependencies. A few small Cloudflare Pages Functions read your calendar and handle optional live updates.
+- **Cards from your agent.** Notes, quotes, lists, numbers and pictures take turns on the board, and an alert can sit beside the clock. An AI agent or phone shortcut [sends them with one web request](docs/07-home-board.md#let-an-agent-send-cards-push), no commit needed.
 - **Your calendar address stays on Cloudflare.** The TV receives event titles and times, not the secret link. Set `BOARD_KEY` as well, or anyone who has your board's address can see those events.
 - **No JSON by hand.** `setup.html` builds `board/config.json` from a form.
-- **Works with a remote.** Radio, webcams, places and **Pause sky** are all reachable with the D-pad.
+- **Works with a remote.** Radio, cards, webcams, places, the days ahead and **Pause sky** are all reachable with the D-pad.
 - **Made for small graphics chips.** One half-resolution canvas at 30 frames a second, art painted once and then only moved, and a still picture for anyone who has asked for reduced motion.
 
 | | |
@@ -86,7 +87,7 @@ The board's logic, calendar reader and drawing budget have automated tests, and 
 |---|---|
 | `docs/` | The guide, [architecture](docs/architecture.md), and [ideas and credits](docs/ideas.md) |
 | `board/` | The Home board, Setup Helper and visual guide |
-| `functions/api/`, `lib/` | Calendar and feed functions, and the iCal reader |
+| `functions/api/`, `lib/` | Calendar, feed and push functions, and the iCal reader |
 | `tests/`, `scripts/`, `mocks/` | Tests, checks, local preview and picture sources |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents helping you set up or maintain a board |
 

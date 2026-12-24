@@ -21,6 +21,13 @@
         <div id="date" class="date"></div>
         <div id="zone-note" class="zone-note" hidden></div>
       </div>
+      <div id="alert" class="alert" role="status" aria-live="polite" hidden>
+        <div>
+          <div id="alert-text" class="alert-text"></div>
+          <div id="alert-detail" class="muted"></div>
+        </div>
+        <button type="button" id="alert-close" class="chip-btn">Dismiss</button>
+      </div>
       <div class="top-right">
         <div id="radio-now" class="radio-now" hidden role="status" aria-live="polite">
           <span class="radio-dot" aria-hidden="true"></span>
@@ -37,7 +44,10 @@
     <section class="grid">
       <div class="col-stack">
         <article class="card agenda" id="agenda">
-          <h2>Coming up</h2>
+          <div class="card-head">
+            <h2>Coming up</h2>
+            <button type="button" id="agenda-open" class="chip-btn" hidden>See all</button>
+          </div>
           <ol id="events" class="events"><li class="muted">Loading the calendar</li></ol>
         </article>
 
@@ -51,6 +61,7 @@
         </article>
       </div>
 
+      <div class="col-mid">
       <article class="card weather" id="weather">
         <div class="now">
           <div id="wx-icon" class="wx-icon"></div>
@@ -62,6 +73,8 @@
         <p id="wx-story" class="story">Checking the sky</p>
         <div id="wx-hours" class="hours" aria-label="Next 12 hours"></div>
       </article>
+      <button type="button" id="card-show" class="card card-show" hidden></button>
+      </div>
 
       <aside class="side">
         <article class="card countdowns" id="countdowns"></article>
@@ -91,11 +104,11 @@
         <button type="button" id="motion-toggle" class="foot-btn">Pause sky</button>
         <a href="setup.html" class="foot-link">Setup</a>
         <a href="guide.html" class="foot-link">Help</a>
-        <span id="demo-tag" class="demo-tag" hidden>Sample data</span>
+        <span class="demo-tag" hidden>Sample data</span>
       </span>
     </footer>
   </main>
-  <dialog id="place-page" class="place-page" aria-labelledby="place-title">
+  <dialog id="place-page" class="page place-page" aria-labelledby="place-title">
     <header class="place-head">
       <div>
         <h1 id="place-title"></h1>
@@ -123,9 +136,50 @@
       <div id="place-cam-list" class="cam-row"></div>
     </section>
     <footer class="foot">
-      <button type="button" id="place-close" class="pill place-close">Back to board</button>
-      <span id="place-demo-tag" class="demo-tag" hidden>Sample data</span>
-        <span class="muted credit">Weather by Open-Meteo.com</span>
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+      <span class="muted credit">Weather by Open-Meteo.com</span>
+    </footer>
+  </dialog>
+  <dialog id="agenda-page" class="page" aria-labelledby="agenda-title">
+    <header class="page-head">
+      <h1 id="agenda-title">Coming up</h1>
+      <div id="agenda-range" class="date"></div>
+    </header>
+    <div id="agenda-days" class="days"></div>
+    <footer class="foot">
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+    </footer>
+  </dialog>
+  <dialog id="cards-page" class="page" aria-labelledby="cards-title">
+    <header class="page-head">
+      <h1 id="cards-title">Cards</h1>
+      <div id="cards-count" class="date"></div>
+    </header>
+    <div id="cards-all" class="cards-all"></div>
+    <footer class="foot">
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+    </footer>
+  </dialog>
+  <dialog id="cam-page" class="page" aria-labelledby="cam-title">
+    <header class="page-head">
+      <div>
+        <h1 id="cam-title"></h1>
+        <div id="cam-place" class="date"></div>
+      </div>
+      <div id="cam-count" class="date"></div>
+    </header>
+    <div id="cam-view" class="cam-view"></div>
+    <footer class="foot">
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+      <span class="page-actions">
+        <button type="button" id="cam-prev" class="pill page-btn">Previous</button>
+        <button type="button" id="cam-next" class="pill page-btn">Next</button>
+        <a id="cam-open" class="pill page-btn main" target="_blank" rel="noopener noreferrer">Watch live</a>
+      </span>
     </footer>
   </dialog>
   <script type="module" src="app.js"></script>

@@ -1,10 +1,11 @@
 // The Home board: a calm page for a TV with the time, your calendar,
-// to-dos and agent brief, the weather told like a person would,
+// to-dos and agent brief, cards, the weather told like a person would,
 // places you care about, countdowns, live radio, live webcams,
 // and tonight's YouTube playlists.
 //
 // URL options (handy on the TV and for testing):
 //   ?demo=1                made-up calendar and weather, no network needed
+//   ?alert=1               show a sample alert (demo only)
 //   ?theme=aurora          try any theme without editing config.json
 //   ?now=2026-12-12T18:40  pretend it is this time (demo only)
 //   ?key=YOUR_KEY          unlock the calendar and live feed once on this TV
@@ -25,9 +26,14 @@ import {
   zoneNote,
   camsFor,
   camStill,
+  cardsNow,
+  isLive,
+  eventNow,
+  eventDays,
   THEMES,
 } from './logic.js';
 import { startSky } from './sky.js';
+import { cleanFeed } from './cards.js';
 
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
@@ -79,6 +85,7 @@ let skyPaused = !fixedNow && localStorage.getItem('sky-paused') === '1';
 let skyState = '';
 if (!fixedNow) document.documentElement.dataset.live = '1';
 let activeStation = null;
+let feedLive = false; // an agent can push, so look every 2 minutes, not every 10
 
 async function loadConfig() {
   const res = await fetch('config.json', { cache: 'no-store' });
@@ -88,18 +95,23 @@ async function loadConfig() {
 
 async function refreshFeed() {
   if (demo) {
-    config = baseConfig;
+    config = params.get('alert') === '1'
+      ? { ...baseConfig, alert: { text: 'Snow squall warning until 9 PM', detail: 'Bring the car in before supper.', urgent: true } }
+      : baseConfig;
     return;
   }
   try {
     const res = await fetch('/api/feed', {
       headers: { 'x-board-key': localStorage.getItem('board-key') || '' },
     });
-    if (!res.ok) { config = baseConfig; return; }
+    if (!res.ok) { if (res.status < 500) config = baseConfig; return; }
     const feed = await res.json();
+    feedLive = feed?.live === true;
+    // The feed address being down for a minute is no reason to blank the board.
+    if (feed?.error && feed.enabled === false && config !== baseConfig) return;
     config = feed && feed.enabled !== false ? mergeFeed(baseConfig, feed) : baseConfig;
   } catch {
-    config = baseConfig;
+    config ||= baseConfig; // offline: keep what is showing
   }
 }
 
@@ -138,7 +150,30 @@ function renderClock() {
   $('greeting').textContent = config.brand?.greeting === false ? '' : greeting(hour);
 }
 
+// ---------- full-screen pages ----------
+// Opening one adds a history step, so the remote's Back button closes the page
+// instead of leaving the board. Escape and Back to board do the same.
+const onClosed = {};
+function openPage(id, closed) {
+  onClosed[id] = closed;
+  history.pushState({ page: id }, '');
+  $(id).showModal();
+  $(id).querySelector('[data-close]').focus();
+}
+const pages = Array.from(document.querySelectorAll('dialog.page'));
+for (const page of pages) {
+  page.querySelector('[data-close]').addEventListener('click', () => page.close());
+  page.addEventListener('close', () => {
+    onClosed[page.id]?.();
+    if (history.state?.page) history.back();
+  });
+}
+addEventListener('popstate', () => { for (const page of pages) if (page.open) page.close(); });
+
 // ---------- calendar ----------
+let events = [];
+const eventTime = (e) => (e.allDay ? 'All day' : new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(new Date(e.start)));
+
 function demoEvents() {
   const base = now();
   const at = (days, h, m) => {
@@ -148,19 +183,21 @@ function demoEvents() {
     return d.getTime();
   };
   return [
-    { title: 'Pizza night', start: at(0, 19, 0), end: at(0, 20, 30), allDay: false },
+    { title: 'Pizza night', start: at(0, 19, 0), end: at(0, 20, 30), allDay: false, label: 'Family' },
     { title: 'Recycling goes out', start: at(1, 7, 0), end: at(1, 7, 30), allDay: false },
-    { title: 'Soccer practice', start: at(1, 16, 30), end: at(1, 18, 0), allDay: false },
+    { title: 'Soccer practice', start: at(1, 16, 30), end: at(1, 18, 0), allDay: false, label: 'School' },
     { title: 'Book club', start: at(2, 18, 30), end: at(2, 20, 0), allDay: false },
+    { title: 'Winter concert, east gym', start: at(3, 18, 0), end: at(3, 19, 30), allDay: false, label: 'School' },
+    { title: 'Cookies with the Okafors', start: at(3, 20, 0), end: at(3, 21, 0), allDay: false, label: 'Family' },
+    { title: 'Piano tuner', start: at(4, 10, 15), end: at(4, 11, 15), allDay: false },
+    { title: 'Ice skating', start: at(6, 13, 0), end: at(6, 15, 0), allDay: false, label: 'Family' },
   ];
 }
 
 async function renderCalendar() {
-  const list = $('events');
   const card = $('agenda');
   if (config.calendar?.enabled === false) { card.hidden = true; return; }
   card.hidden = false;
-  let events;
   let note = '';
   if (demo) events = demoEvents();
   else {
@@ -177,21 +214,151 @@ async function renderCalendar() {
       note = 'Calendar is offline. Trying again soon.';
     }
   }
-  list.replaceChildren();
-  if (note) { list.append(el('li', 'muted', note)); return; }
-  const maxEvents = config.calendar?.show || 4;
-  const shown = (events || []).filter((e) => e.end > now().getTime()).slice(0, maxEvents);
-  if (!shown.length) { list.append(el('li', 'muted', 'Nothing on the calendar. Enjoy it.')); return; }
-  for (const e of shown) {
-    const li = el('li', 'event');
-    const when = el('div', 'when');
-    when.append(el('span', 'day', dayLabel(e.start, now(), timeZone)));
-    const time = e.allDay ? 'All day' : new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(new Date(e.start));
-    when.append(el('span', 'time', time));
-    li.append(when, el('div', 'title', e.title));
-    list.append(li);
-  }
+  if (note) events = [];
+  renderEvents(note);
 }
+
+// Drawn from the last answer, so "In 20 min" counts down without asking again.
+let eventsNote = '';
+function renderEvents(note = eventsNote) {
+  eventsNote = note;
+  const coming = events.filter((e) => e.end > now().getTime());
+  const near = eventNow(coming, now());
+  const rows = coming.slice(0, config.calendar?.show || 4).map((e) => {
+    const li = el('li', 'event');
+    const isNear = near?.event === e;
+    if (isNear) li.classList.add('near');
+    const when = el('div', 'when');
+    when.append(el('span', 'day', isNear ? near.text : dayLabel(e.start, now(), timeZone)), el('span', 'time', eventTime(e)));
+    li.append(when, el('div', 'title', e.title));
+    if (e.label) li.append(el('span', 'todo-tag', e.label));
+    return li;
+  });
+  if (!rows.length) rows.push(el('li', 'muted', note || 'Nothing on the calendar. Enjoy it.'));
+  $('events').replaceChildren(...rows);
+  $('agenda-open').hidden = !coming.length;
+  if ($('agenda-page').open) fillAgenda();
+}
+
+function fillAgenda() {
+  const all = eventDays(events.filter((e) => e.end > now().getTime()), now(), timeZone);
+  const shown = all.slice(0, 8);
+  const most = shown.length > 4 ? 3 : 7; // what fits in two rows of days, or one
+  $('agenda-range').textContent = all.length > shown.length ? `The next ${shown.length} days with something on` : '';
+  $('agenda-days').replaceChildren(...shown.map((d) => {
+    const col = el('section', d.label === 'Today' ? 'day-col today' : 'day-col');
+    const ol = el('ol');
+    for (const e of d.events.slice(0, most)) {
+      const li = el('li');
+      li.append(el('div', 'title', e.title), el('div', 'meta', [eventTime(e), e.label].filter(Boolean).join(', ')));
+      ol.append(li);
+    }
+    if (d.events.length > most) ol.append(el('li', 'meta', `${d.events.length - most} more`));
+    col.append(el('h2', '', d.label), el('div', 'meta', d.date), ol);
+    return col;
+  }));
+}
+$('agenda-open').addEventListener('click', () => {
+  fillAgenda();
+  openPage('agenda-page', () => $('agenda-open').focus());
+});
+
+// ---------- alert ----------
+const alertId = (a) => `${a.text} ${a.until || ''}`;
+function renderAlert() {
+  const a = config.alert;
+  const on = isLive(a, now(), timeZone) && localStorage.getItem('alert-done') !== alertId(a);
+  const box = $('alert');
+  if (on) {
+    if ($('alert-text').textContent !== a.text) $('alert-text').textContent = a.text;
+    $('alert-detail').textContent = a.detail || '';
+    box.classList.toggle('urgent', a.urgent === true);
+  } else $('alert-text').textContent = '';
+  box.hidden = !on;
+}
+$('alert-close').addEventListener('click', () => {
+  if (config.alert) localStorage.setItem('alert-done', alertId(config.alert));
+  renderAlert();
+  document.querySelector('#board button:not([hidden])')?.focus();
+});
+
+// ---------- cards ----------
+let cardAt = 0;
+let cards = [];
+let cardShown = '';
+
+// Spans only, because on the board a card is one big button.
+function cardBody(card, extra = '') {
+  const body = el('span', `cb cb-${card.type}`);
+  const head = el('span', 'cb-head');
+  head.append(el('span', 'cb-title', card.title || ''), el('span', 'cb-from', [card.from, extra].filter(Boolean).join(', ')));
+  body.append(head);
+  if (card.type === 'list') {
+    const items = el('span', 'cb-items');
+    items.append(...card.items.map((i) => el('span', 'cb-item', i)));
+    body.append(items);
+  } else if (card.type === 'number') {
+    const row = el('span', 'cb-row');
+    row.append(el('span', 'cb-value', card.value), el('span', 'cb-text', card.text || ''));
+    body.append(row);
+  } else if (card.type === 'picture') {
+    const row = el('span', 'cb-row');
+    const words = el('span', 'cb-words');
+    if (card.text) words.append(el('span', 'cb-text', card.text));
+    if (card.credit) words.append(el('span', 'cb-by', card.credit));
+    const img = el('img');
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.remove());
+    img.src = card.image;
+    row.append(img, words);
+    body.append(row);
+  } else {
+    body.append(el('span', 'cb-text', card.text));
+    if (card.by) body.append(el('span', 'cb-by', card.by));
+  }
+  return body;
+}
+
+function renderCards() {
+  cards = cardsNow(config, now(), timeZone);
+  const box = $('card-show');
+  box.hidden = !cards.length;
+  if (cardAt >= cards.length) cardAt = 0;
+  const key = JSON.stringify([cards[cardAt], cards.length]);
+  if (key === cardShown) return;
+  cardShown = key;
+  if (cards.length) box.replaceChildren(cardBody(cards[cardAt], cards.length > 1 ? `${cardAt + 1} of ${cards.length}` : ''));
+  if ($('cards-page').open) fillCards();
+}
+
+function fillCards() {
+  $('cards-count').textContent = cards.length === 1 ? '1 card' : `${cards.length} cards`;
+  $('cards-all').classList.toggle('few', cards.length <= 4);
+  $('cards-all').replaceChildren(...cards.map((c) => {
+    const box = el('article', 'card');
+    box.append(cardBody(c));
+    return box;
+  }));
+}
+
+// The next card, faded in. Stays put while someone is on it, or wants less motion.
+function turnCard() {
+  const box = $('card-show');
+  if (cards.length < 2 || skyPaused || document.hidden || document.activeElement === box
+    || pages.some((p) => p.open) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.classList.add('turning');
+  setTimeout(() => {
+    cardAt = (cardAt + 1) % cards.length;
+    renderCards();
+    box.firstElementChild?.getBoundingClientRect(); // start the fade from clear
+    box.classList.remove('turning');
+  }, 500);
+}
+$('card-show').addEventListener('click', () => {
+  fillCards();
+  openPage('cards-page', () => $('card-show').focus());
+});
 
 // ---------- to-dos and agent brief ----------
 function renderDesk() {
@@ -372,6 +539,27 @@ function renderPlaceClock() {
   $('place-gap').textContent = `${c.fromHome} ${config.home?.name || 'home'}`;
 }
 
+// The picture to show for a webcam: its own still, or the one YouTube publishes.
+function camPicture(cam) {
+  if (demo) return null;
+  const own = safeUrl(cam.still);
+  if (own) return { url: own, credit: `Picture: ${new URL(own).hostname}`, own: true };
+  const url = camStill(cam.url);
+  return url ? { url, credit: 'Picture: YouTube' } : null;
+}
+
+function loadStill(url, cls, failed) {
+  const img = el('img', cls);
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  const drop = () => { img.remove(); failed(); };
+  img.addEventListener('error', drop);
+  // YouTube answers a missing picture with a small grey one, 120 px wide.
+  img.addEventListener('load', () => { if (img.naturalWidth <= 120) drop(); });
+  img.src = url;
+  return img;
+}
+
 function fillPlace() {
   const p = shownPlaces()[openPlace];
   if (!p) return;
@@ -401,39 +589,64 @@ function fillPlace() {
     a.href = c.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    const still = demo ? null : camStill(c.url);
+    const still = camPicture(c);
     if (still) {
-      const img = el('img', 'cam-still');
-      img.alt = '';
-      const credit = el('span', 'sub', 'Picture: YouTube');
-      const drop = () => { img.remove(); credit.remove(); };
-      img.addEventListener('error', drop);
-      // YouTube answers a missing picture with a small grey one, 120 px wide.
-      img.addEventListener('load', () => { if (img.naturalWidth <= 120) drop(); });
-      img.src = still;
-      a.append(img, el('span', '', c.name), credit);
+      const credit = el('span', 'sub', still.credit);
+      a.append(loadStill(still.url, 'cam-still', () => credit.remove()), el('span', '', c.name), credit);
     } else a.append(el('span', '', `\u25b6 ${c.name}`));
     return a;
   }));
 }
 
-// Opening adds one history step, so the remote's Back button closes the page
-// instead of leaving the board. Escape and the Back to board button do the same.
 function showPlace(i) {
   openPlace = i;
   fillPlace();
-  history.pushState({ place: i }, '');
-  $('place-page').showModal();
-  $('place-close').focus();
+  openPage('place-page', () => {
+    openPlace = -1;
+    $('places').children[i]?.focus();
+  });
 }
-$('place-close').addEventListener('click', () => $('place-page').close());
-$('place-page').addEventListener('close', () => {
-  const i = openPlace;
-  openPlace = -1;
-  $('places').children[i]?.focus();
-  if (history.state?.place !== undefined) history.back();
-});
-addEventListener('popstate', () => { if ($('place-page').open) $('place-page').close(); });
+
+// ---------- webcams ----------
+let camAt = 0;
+const allCams = () => (Array.isArray(config.webcams) ? config.webcams : [])
+  .map((c) => ({ name: String(c?.name || '').trim(), place: String(c?.place || '').trim(), url: safeUrl(c?.url), still: c?.still }))
+  .filter((c) => c.name && c.url);
+
+function fillCam() {
+  const cams = allCams();
+  if (!cams.length) { $('cam-page').close(); return; }
+  camAt = (camAt + cams.length) % cams.length;
+  const cam = cams[camAt];
+  $('cam-title').textContent = cam.name;
+  $('cam-place').textContent = cam.place;
+  $('cam-count').textContent = cams.length > 1 ? `${camAt + 1} of ${cams.length}` : '';
+  $('cam-prev').hidden = $('cam-next').hidden = cams.length < 2;
+  $('cam-open').href = cam.url;
+  const none = el('div', 'cam-none');
+  none.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">${PLAY_ICONS.cam}</svg>`;
+  none.append(el('span', '', 'No preview for this one. Watch live to open it.'));
+  const picture = camPicture(cam);
+  if (!picture) { $('cam-view').replaceChildren(none); return; }
+  const credit = el('span', 'cam-credit', picture.credit);
+  let url = picture.url;
+  if (picture.own) { // most public still cameras publish a new picture at the same address
+    const fresh = new URL(url);
+    fresh.searchParams.set('t', Math.floor(Date.now() / 60000));
+    url = fresh.href;
+  }
+  const img = loadStill(url, '', () => $('cam-view').replaceChildren(none));
+  $('cam-view').replaceChildren(img, credit);
+}
+
+function showCam(i, from) {
+  camAt = i;
+  fillCam();
+  openPage('cam-page', () => { (from.isConnected ? from : $('cams-list').firstElementChild)?.focus(); });
+  $('cam-open').focus();
+}
+$('cam-prev').addEventListener('click', () => { camAt -= 1; fillCam(); });
+$('cam-next').addEventListener('click', () => { camAt += 1; fillCam(); });
 
 function renderCountdowns() {
   const box = $('countdowns');
@@ -509,19 +722,21 @@ function renderOnTv() {
     radioWrap.append(btn);
   }
 
-  const cams = (config.webcams || [])
-    .map((c) => ({ name: String(c.name || '').trim(), place: String(c.place || '').trim(), url: safeUrl(c.url) }))
-    .filter((c) => c.name && c.url)
-    .slice(0, 2);
+  const cams = allCams();
   $('cams-block').hidden = !cams.length;
-  for (const c of cams) {
-    const a = el('a', 'pill');
-    a.href = c.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.append(el('span', '', c.name));
-    if (c.place) a.append(el('span', 'sub', c.place));
-    camsWrap.append(a);
+  cams.slice(0, 2).forEach((c, i) => {
+    const btn = el('button', 'pill');
+    btn.type = 'button';
+    btn.append(el('span', '', c.name));
+    if (c.place) btn.append(el('span', 'sub', c.place));
+    btn.addEventListener('click', () => showCam(i, btn));
+    camsWrap.append(btn);
+  });
+  if (cams.length > 2) {
+    const more = el('button', 'pill', `${cams.length - 2} more`);
+    more.type = 'button';
+    more.addEventListener('click', () => showCam(2, more));
+    camsWrap.append(more);
   }
 
   const lists = (config.playlists || []).slice(0, 3);
@@ -612,8 +827,7 @@ function drift() {
 
 function status() {
   $('status').textContent = `Updated ${new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: config.clock !== '24h' }).format(now())}`;
-  $('demo-tag').hidden = !demo;
-  $('place-demo-tag').hidden = !demo;
+  for (const tag of document.querySelectorAll('.demo-tag')) tag.hidden = !demo;
 }
 
 const labelSkyButton = () => { $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky'; };
@@ -629,6 +843,8 @@ $('motion-toggle').addEventListener('click', () => {
 async function main() {
   try {
     baseConfig = await loadConfig();
+    // Cards typed into config.json follow the same rules as pushed ones, so a typo cannot break the board.
+    if (baseConfig.cards) baseConfig.cards = cleanFeed({ cards: baseConfig.cards }).data.cards || [];
     config = baseConfig;
   } catch {
     $('wx-story').textContent = 'config.json could not be read. Use setup.html to build a valid file.';
@@ -639,11 +855,13 @@ async function main() {
   applyTheme();
   renderBrand();
   renderClock();
+  renderAlert();
+  renderCards();
   renderDesk();
   renderCountdowns();
   renderOnTv();
   enableSpatialNav($('board'));
-  enableSpatialNav($('place-page'));
+  pages.forEach(enableSpatialNav);
   await Promise.all([renderCalendar(), renderWeather(), renderPlaces()]);
   status();
   document.documentElement.dataset.ready = '1';
@@ -655,16 +873,29 @@ async function main() {
       if (t) t.textContent = placeTime(p);
     });
     renderPlaceClock();
+    renderEvents();
+    renderAlert();
+    renderCards();
     drift();
   }, 15000);
+  setInterval(turnCard, 20000);
+  setInterval(() => { if ($('cam-page').open && allCams()[camAt]?.still) fillCam(); }, 60000);
+  let turn = 0;
+  let onTv = JSON.stringify([config.radio, config.webcams, config.playlists]);
   setInterval(async () => {
+    turn += 1;
+    if (!feedLive && turn % 5) return;
     await refreshFeed();
+    renderAlert();
+    renderCards();
     renderDesk();
     renderCountdowns();
-    renderOnTv();
-    await renderCalendar();
+    // Redrawing buttons would take the remote's place on them, so only when they changed.
+    const next = JSON.stringify([config.radio, config.webcams, config.playlists]);
+    if (next !== onTv) { onTv = next; renderOnTv(); }
+    if (turn % 5 === 0) await renderCalendar();
     status();
-  }, 10 * 60000);
+  }, 2 * 60000);
   setInterval(() => { renderWeather(); renderPlaces(); applyTheme(); }, 30 * 60000);
   setTimeout(() => location.reload(), 6 * 3600000); // picks up config changes
 }
