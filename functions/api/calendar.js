@@ -5,18 +5,20 @@
 //
 // Settings (Cloudflare dashboard > Workers & Pages > your project > Settings > Variables and Secrets):
 //   CALENDAR_ICS_URL  required. One or more iCal addresses, separated by spaces.
-//   BOARD_KEY         optional. If set, the board must send the same key (see docs/07-home-board.md).
+//   BOARD_KEY         strongly recommended. If set, the board must send the same key (see docs/07-home-board.md).
+//                     Without it, anyone with the board's address can read your events (a warning is logged).
 //   CALENDAR_PRIVACY  optional. "busy" shows "Busy" instead of event titles.
 //   CALENDAR_DAYS     optional. How many days ahead to look. Default 7.
 //   CALENDAR_LABELS   optional. A short name for each address, in the same order,
 //                     separated by commas: "Family, School". Shown beside events.
 
 import { cleanText } from '../../board/cards.js';
-import { json, mayRead } from '../../lib/http.js';
+import { json, mayRead, warnIfOpen } from '../../lib/http.js';
 import { upcoming } from '../../lib/ics.js';
 
 export async function onRequestGet({ request, env }) {
   if (!(await mayRead(request, env))) return json({ error: 'locked' }, 401);
+  warnIfOpen(env);
   const urls = String(env.CALENDAR_ICS_URL || '').split(/\s+/).filter(Boolean);
   if (!urls.length) return json({ error: 'not-set-up', events: [] }, 200);
 

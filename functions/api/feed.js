@@ -7,12 +7,13 @@
 //                   board/feed.example.json.
 //   BOARD_KV        KV namespace binding that /api/push saves into.
 //                   A pushed field wins over the same field in the feed.
-//   BOARD_KEY       optional Secret. Same key used by /api/calendar.
+//   BOARD_KEY       Secret, strongly recommended. Same key used by /api/calendar.
+//                   Without it this answer is open to anyone with the board's address.
 //
 // Set them in Cloudflare: Workers & Pages > your project > Settings.
 
 import { cleanFeed } from '../../board/cards.js';
-import { json, mayRead } from '../../lib/http.js';
+import { json, mayRead, warnIfOpen } from '../../lib/http.js';
 import { readStore } from '../../lib/store.js';
 
 async function readFeed(url) {
@@ -28,6 +29,7 @@ async function readFeed(url) {
 
 export async function onRequestGet({ request, env }) {
   if (!(await mayRead(request, env))) return json({ error: 'locked' }, 401);
+  warnIfOpen(env);
   const url = String(env.BOARD_FEED_URL || '').trim();
   const [feed, pushed] = await Promise.all([
     url ? readFeed(url) : {},
