@@ -68,6 +68,8 @@
     textarea { min-height: 6.5rem; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.94rem; }
     input:user-invalid, select:user-invalid, textarea:user-invalid, textarea[aria-invalid="true"] { border-color: var(--bad); }
     .formats { list-style: none; margin: 0 0 0.35rem; padding: 0; }
+    .steps { margin: 0.6rem 0 1.2rem; padding-inline-start: 1.4rem; display: grid; gap: 0.45rem; }
+    .steps a { color: var(--accent); }
     .problem { margin: 0; font-size: 0.95rem; color: var(--bad); }
     .problem:empty { display: none; }
     :is(input, select, textarea, button, a):focus-visible {
@@ -266,12 +268,34 @@ Tokyo Crossing | Shibuya | https://www.youtube.com/results?search_query=shibuya+
 Tram 28 Live Cam | Lisbon | https://www.youtube.com/results?search_query=lisbon+live+cam</textarea>
           <span id="webcams-help" class="hint">The first two get a button on the board, and the rest are behind it. A webcam whose place matches one of your places, like Lisbon, also shows on that place's page. The last part is a still picture to show, if the camera publishes one.</span>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>YouTube channels</legend>
+        <p class="hint">A channel is a YouTube playlist you fill with long, calm videos. Link it here and one press on the board plays it.</p>
+        <ol class="steps">
+          <li>In the YouTube app on your phone, find a video. Ideas:
+            <a href="https://www.youtube.com/results?search_query=fireplace+4K+crackling+10+hours" target="_blank" rel="noopener noreferrer">fireplace</a>,
+            <a href="https://www.youtube.com/results?search_query=rain+on+window+4K+no+music" target="_blank" rel="noopener noreferrer">rain</a>,
+            <a href="https://www.youtube.com/results?search_query=snowy+cabin+window+4K" target="_blank" rel="noopener noreferrer">snowy cabin</a>,
+            <a href="https://www.youtube.com/results?search_query=coral+reef+aquarium+4K" target="_blank" rel="noopener noreferrer">reef</a>.</li>
+          <li>Tap <strong>Save</strong>, then <strong>New playlist</strong>. Name it and choose <strong>Unlisted</strong>. A private playlist has no link to share.</li>
+          <li>Save a few more videos to it, then open the playlist and copy its link from <strong>Share</strong>.</li>
+          <li>Paste the link below, after the name and icon.</li>
+        </ol>
         <div class="field">
-          <label for="playlists-input">YouTube playlist names (one per line: Name | icon)</label>
-          <textarea id="playlists-input" name="playlists" aria-describedby="pl-help">Crackling fireplace | fire
+          <label for="playlists-input">Your channels (one per line, up to 8)</label>
+          <textarea id="playlists-input" name="playlists" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="playlists-problem pl-help">Crackling fireplace | fire
 Rain on the window | rain
 Snowy cabin | snow</textarea>
-          <span id="pl-help" class="hint">Icons: fire, rain, snow, water, music, cam, radio.</span>
+          <span id="playlists-problem" class="problem" role="status"></span>
+          <div id="pl-help" class="hint">
+            <ul class="formats">
+              <li><code>Name | icon | playlist link</code></li>
+              <li><code>Name | icon | playlist link | link to its first video</code></li>
+            </ul>
+            The first video is optional. With it, YouTube starts playing instead of showing the list. The first two channels get a button on the board. Icons: fire, rain, snow, water, music, cam, radio. Anyone who can open your board can see these links.
+          </div>
         </div>
       </fieldset>
 

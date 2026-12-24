@@ -90,7 +90,7 @@
           </div>
           <div id="playlists-block" class="sub-block" hidden>
             <div class="sub-label">YouTube channels</div>
-            <ul id="playlists" class="playlists"></ul>
+            <div id="playlists" class="pill-row" role="toolbar" aria-label="YouTube channels"></div>
           </div>
         </article>
       </aside>
@@ -158,6 +158,30 @@
       <div id="cards-count" class="date"></div>
     </header>
     <div id="cards-all" class="cards-all"></div>
+    <footer class="foot">
+      <button type="button" class="pill page-btn" data-close>Back to board</button>
+      <span class="demo-tag" hidden>Sample data</span>
+    </footer>
+  </dialog>
+  <dialog id="channels-page" class="page" aria-labelledby="channels-title">
+    <header class="page-head">
+      <h1 id="channels-title">YouTube channels</h1>
+      <div id="channels-count" class="date"></div>
+    </header>
+    <div class="channels">
+      <div id="channels-all" class="channels-all"></div>
+      <section class="card channel-help" aria-labelledby="channel-help-title">
+        <h2 id="channel-help-title">Make a channel</h2>
+        <p>A channel is a YouTube playlist you fill with long, calm videos.</p>
+        <ol>
+          <li>On your phone, save a few videos to a new playlist in YouTube.</li>
+          <li>Set the playlist to <b>Unlisted</b> and copy its link.</li>
+          <li>Open this board's <b>Setup</b> page and paste the link beside a name.</li>
+          <li>Save the new settings. The channel then plays from here.</li>
+        </ol>
+        <p class="muted">No link yet? Sign in to YouTube on this TV and look for the playlist there.</p>
+      </section>
+    </div>
     <footer class="foot">
       <button type="button" class="pill page-btn" data-close>Back to board</button>
       <span class="demo-tag" hidden>Sample data</span>
