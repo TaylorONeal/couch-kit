@@ -8,7 +8,7 @@ A person with an inexpensive **onn 4K** Google TV stick (or another compatible G
 
 1. **A calm everyday TV (Steps 1 to 4):** their priority apps (**YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast / Xfinity Stream casting**) in one clean row on **Projectivy Launcher**, unwanted apps hidden without deleting them, and known quirks (like Netflix Back/Home exit and Xfinity casting) handled smoothly.
 2. **Privacy and ambient channels (Steps 5 to 6):** a VPN with **split tunneling** for U.S. streaming/cable apps, YouTube playlists as ambient channels, live webcams, and live internet radio.
-3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, cards and alerts, plain-English weather, places, countdowns, playable live radio, nine animated themes, and custom screensavers.
+3. **Their own Cloudflare Pages Home board and screensavers (Steps 7 to 9):** private calendar, household to-dos, agent notes, cards and alerts, plain-English weather, places, countdowns, playable live radio, ten animated themes, and custom screensavers.
 
 The guide in `docs/` is the source of truth, in order 01 to 10. `README.md` is the overview. `docs/ideas.md` holds the design principles and credits.
 
@@ -32,7 +32,7 @@ Work through `docs/` in order and pause at each "Done when" checklist. Ask for t
 | 5 VPN | Help configure split tunneling (bypass Hulu, Disney+, DIRECTV) and Allow LAN connections | Signs in by QR code and connects |
 | 6 Channels, radio & cams | Suggest YouTube ambient searches, live webcams, and HTTPS radio streams (SomaFM, Radio Browser) | Builds playlists on phone and picks favorites |
 | 7 Home board | Generate or update their `board/config.json` (city lat/lon, time zones, to-dos, agent note, cards, countdowns, radio, webcams) or `BOARD_FEED_URL` JSON, validate JSON | Forks, deploys on Cloudflare Pages, adds Cloudflare Secrets |
-| 8 Themes | Pick from the 9 themes, set up seasonal auto-switching, or author a custom CSS theme block | Commits |
+| 8 Themes | Pick from the 10 themes, set up seasonal auto-switching, or author a custom CSS theme block | Commits |
 | 9 Screensavers | Explain Google Photos, Aerial Views custom media + messages, and Home board ambient mode; give ADB + undo | Runs any `adb` line |
 | 10 Troubleshooting | Match symptoms (Netflix exit, Xfinity cast, DIRECTV lag, VPN blocks, ADB pairing) to the tables | Applies fix |
 
@@ -45,6 +45,7 @@ When a user with their own fork asks you to update their TV board (for example "
 - A push replaces the whole field, so read the saved cards first and send them back with yours added. Then read `problems` in the answer and fix what was left out.
 - Give anything that goes stale an `until`. Keep `alert` for things that matter today.
 - Other people see this screen. Leave out health, money, addresses, codes and when the home is empty.
+- A radio station with `"theme": "christmas"` shows only while that theme is on. Leave `theme` off for a station that should show all year.
 - Validate every radio or webcam URL uses `https://`.
 - Places are the ordered `locations` list. Move an entry to reorder it, and set `weather` or `alerts` to `true` or `false`. Home takes its city from `home`.
 - A YouTube channel in `playlists` takes `name`, `kind` and an optional `url` to an Unlisted or Public playlist, `https://www.youtube.com/playlist?list=ID` or `https://www.youtube.com/watch?v=FIRST&list=ID`. Strip `si=` and anything else. Never invent an id: ask the person for the link.

@@ -88,6 +88,16 @@ Your first 8 stations in `config.json` are on the **Live radio** page. Press **S
 
 ![The Live radio page, sample data](images/radio.png)
 
+### Stations for one theme
+
+The radio stays general all year unless you say otherwise. Add a `theme` to a station and it shows only while that theme is on, ahead of the others:
+
+```json
+{ "name": "Christmas Lounge", "genre": "Christmas", "url": "https://ice1.somafm.com/christmas-128-mp3", "theme": "christmas" }
+```
+
+In the Setup Helper, put the theme at the end of the line. A station you are already playing keeps playing when the theme changes, until you press **Stop**.
+
 ## Done when
 
 - [ ] You have at least one YouTube playlist channel playing cleanly in the YouTube app on the TV.

@@ -218,6 +218,63 @@ const scenes = {
     };
   },
 
+  // Christmas Eve over a small village: coloured bulbs strung along the top,
+  // lit windows on the hill, a decorated tree at each side, and light snow.
+  christmas(s) {
+    const { ctx, W, H, u, rnd } = s;
+    const colours = [['#ff5a4d', '255,90,77'], ['#ffc857', '255,200,87'], ['#4fd18b', '79,209,139'], ['#62b0ff', '98,176,255']];
+    const lights = colours.map(([, rgb]) => s.glow(rgb, 0.16));
+    const warm = s.glow('255,196,104');
+    const flake = s.glow('255,255,255', 0.3);
+    // The string hugs the top edge, above the greeting and the name, and sags between hooks. Bulb i hangs from it at the same spot every frame.
+    const swags = 5;
+    const wire = (k) => { const v = (k * swags) % 1; return (0.001 + 0.018 * 4 * v * (1 - v)) * H; };
+    const bulbs = list(25, (i) => { const x = (i + 0.5) / 25; return { x: x * W, y: wire(x) + 6 * u, c: i % 4, p: rnd() * TAU, every: 2400 + rnd() * 2600 }; });
+    const baubles = [];
+    const windows = [];
+    const back = s.layer(W, H, (g) => {
+      starField(g, s, 120, '#eef3ff', 0.7);
+      ridge(g, s, 0.2, 0.05, '#1d3446', 4, '#6d8ba1');
+      village(g, s, 0.215, windows);
+      ridge(g, s, 0.235, 0.022, '#2f4c61', 8, '#a9c3d4');
+      pines(g, s, '#0a2119', '#5f8a78');
+      // Baubles down the front tree of each side, inside the margin the cards leave.
+      for (let i = 0; i < 14; i++) {
+        const right = i % 2;
+        baubles.push({ x: (right ? 1 : 0) * W + (right ? -1 : 1) * (0.003 + rnd() * 0.02) * W, y: (0.46 + (i / 14) * 0.5) * H, c: (i >> 1) % 4, p: rnd() * TAU, every: 2800 + rnd() * 2600 });
+      }
+      g.strokeStyle = '#0d1512';
+      g.lineWidth = 1.6 * u;
+      g.beginPath();
+      for (let x = 0; x <= W; x += 4) g.lineTo(x, wire(x / W));
+      g.stroke();
+      for (const b of bulbs) {
+        g.fillStyle = '#26352e';
+        g.fillRect(b.x - 2 * u, b.y - 6 * u, 4 * u, 4 * u);
+        g.fillStyle = colours[b.c][0];
+        g.beginPath();
+        g.ellipse(b.x, b.y + 2 * u, 3.4 * u, 5.4 * u, 0, 0, TAU);
+        g.fill();
+      }
+      for (const b of baubles) { g.fillStyle = colours[b.c][0]; disc(g, b.x, b.y, 3 * u); }
+    });
+    const flakes = list(44, (i) => {
+      const near = i < 12 ? 1 : 0;
+      return { near, x: rnd(), y: rnd(), p: rnd() * TAU, r: [3.4, 6.4][near] * (0.75 + rnd() * 0.6), v: [0.000022, 0.00004][near] * (0.8 + rnd() * 0.5) };
+    });
+    return (t, dt) => {
+      ctx.drawImage(back, 0, 0);
+      for (const w of windows) s.put(warm, w.x, w.y, 30 * u, 24 * u, 0.5 + 0.12 * wave(t, 3700, w.x));
+      for (const f of flakes) {
+        f.y += f.v * dt;
+        if (f.y > 1.04) { f.y = -0.04; f.x = rnd(); }
+        s.put(flake, (f.x + wave(t, 7000, f.p) * 0.008 * (f.near + 1)) * W, f.y * H, f.r * u, f.r * u, 0.85);
+      }
+      for (const b of bulbs) s.put(lights[b.c], b.x, b.y + 2 * u, 38 * u, 38 * u, 0.62 + 0.3 * wave(t, b.every, b.p));
+      for (const b of baubles) s.put(lights[b.c], b.x, b.y, 26 * u, 26 * u, 0.55 + 0.3 * wave(t, b.every, b.p));
+    };
+  },
+
   // A fire just below the screen: flame tongues along the bottom edge, light
   // climbing the walls, and sparks that ride the draught to the top.
   ember(s) {
@@ -836,6 +893,32 @@ function pines(g, { W, H, u }, color, snow) {
         }
       }
     }
+  }
+}
+
+// Snow-roofed houses along the hill beside the clock, a church in the middle.
+// Fills `windows` with where the lit ones are, so a scene can make them glow.
+function village(g, { W, H, u }, base, windows) {
+  const r = mulberry(41);
+  const y0 = base * H + 12 * u;
+  for (let i = 0; i < 11; i++) {
+    const x = (0.4 + i * 0.045 + r() * 0.012) * W;
+    const church = i === 5;
+    const w = (church ? 20 : 24 + r() * 14) * u;
+    const h = (church ? 40 : 17 + r() * 9) * u;
+    const roof = (church ? 34 : 13) * u;
+    const top = y0 - h;
+    g.fillStyle = ['#4a2f2c', '#3b3340', '#52402f'][i % 3];
+    g.fillRect(x - w / 2, top, w, h + 14 * u);
+    g.fillStyle = '#eaf3fa';
+    g.beginPath();
+    g.moveTo(x - w / 2 - 3 * u, top);
+    g.lineTo(x, top - roof);
+    g.lineTo(x + w / 2 + 3 * u, top);
+    g.fill();
+    g.fillStyle = '#ffd98a';
+    for (const side of church ? [0] : [-0.24, 0.24]) g.fillRect(x + side * w - 2 * u, top + 5 * u, 4 * u, 6 * u);
+    windows.push({ x, y: top + 8 * u });
   }
 }
 

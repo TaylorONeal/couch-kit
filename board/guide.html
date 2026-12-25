@@ -494,7 +494,7 @@
       <header class="hero" id="overview">
         <span class="kicker">The Couch Kit guide</span>
         <h1>Make a cheap TV stick calm, tidy and yours</h1>
-        <p>Follow Phase 1 (about 40 minutes) for one tidy row of the apps you use: YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity by phone. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, nine themes, and DIY screensavers.</p>
+        <p>Follow Phase 1 (about 40 minutes) for one tidy row of the apps you use: YouTube, Netflix, Hulu, Disney+, DIRECTV, and Comcast/Xfinity by phone. Then follow Phase 2 to add your free Cloudflare Pages Home board, calendar, to-dos, AI agent brief, live radio, webcams, ten themes, and DIY screensavers.</p>
         <div class="hero-pills">
           <span class="pill">Written for onn 4K, works on most Google TV</span>
           <span class="pill">No build step</span>
@@ -569,11 +569,11 @@
         <div class="sec-head">
           <div class="sec-title-wrap">
             <span class="step-badge p2">Product Tour</span>
-            <h2>Interactive 9-Theme Preview</h2>
+            <h2>Interactive 10-Theme Preview</h2>
           </div>
           <a id="open-theme-link" href="index.html?demo=1&theme=aurora" class="time-tag">Open full-screen demo &rarr;</a>
         </div>
-        <p class="lead">Switch between <strong>fictional household profiles</strong> and all <strong>nine themes</strong> below. Each one animates a single half-resolution canvas at 30 frames a second, inside a fixed drawing budget, because a TV stick has little graphics power to spare.</p>
+        <p class="lead">Switch between <strong>fictional household profiles</strong> and all <strong>ten themes</strong> below. Each one animates a single half-resolution canvas at 30 frames a second, inside a fixed drawing budget, because a TV stick has little graphics power to spare.</p>
         <div class="theme-controls">
           <div class="theme-bar" id="theme-bar" role="toolbar" aria-label="Board theme selector"></div>
           <div class="theme-bar" id="house-bar" role="toolbar" aria-label="Fictional household preset selector"></div>
@@ -1074,10 +1074,11 @@ adb shell settings put system screen_off_timeout YOUR_OLD_NUMBER</pre>
     }
     syncProgress();
 
-    // Interactive 9-theme previewer
+    // Interactive theme previewer
     const THEMES = {
       quiet:    { name: 'Quiet',    bg: 'linear-gradient(160deg,#1a2233,#0f1420)', card: 'rgba(26,33,49,0.94)', text: '#f4f6fb', accent: '#8fb4ff', play: '' },
       snow:     { name: 'Snow',     bg: 'linear-gradient(160deg,#24405f,#0d1a2b)', card: 'rgba(22,40,62,0.94)', text: '#f4f6fb', accent: '#bfe3ff', play: '' },
+      christmas: { name: 'Christmas', bg: 'linear-gradient(180deg,#14213f,#17323a 34%,#0c211b)', card: 'rgba(16,42,34,0.94)', text: '#fbf6ea', accent: '#ffd27a', play: '' },
       ember:    { name: 'Ember',    bg: 'linear-gradient(160deg,#3a1608,#170b07)', card: 'rgba(40,18,10,0.92)', text: '#f4f6fb', accent: '#ffb35c', play: '' },
       aurora:   { name: 'Aurora',   bg: 'linear-gradient(160deg,#0f2a44,#060d18)', card: 'rgba(11,23,40,0.92)', text: '#f4f6fb', accent: '#63f5c8', play: '' },
       beach:    { name: 'Beach',    bg: 'linear-gradient(180deg,#ffb27a,#6a5fa8 68%,#1f4f7a)', card: 'rgba(28,44,84,0.90)', text: '#ffffff', accent: '#ffe08a', play: '' },

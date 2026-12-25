@@ -63,7 +63,9 @@
   "radio": [
     { "name": "Groove Salad", "genre": "Ambient", "url": "https://ice1.somafm.com/groovesalad-128-mp3" },
     { "name": "Drone Zone", "genre": "Calm", "url": "https://ice1.somafm.com/dronezone-128-mp3" },
-    { "name": "Lush", "genre": "Lounge", "url": "https://ice1.somafm.com/lush-128-mp3" }
+    { "name": "Lush", "genre": "Lounge", "url": "https://ice1.somafm.com/lush-128-mp3" },
+    { "name": "Christmas Lounge", "genre": "Christmas", "url": "https://ice1.somafm.com/christmas-128-mp3", "theme": "christmas" },
+    { "name": "Christmas Rocks", "genre": "Christmas", "url": "https://ice1.somafm.com/xmasrocks-128-mp3", "theme": "christmas" }
   ],
 
   "webcams": [
