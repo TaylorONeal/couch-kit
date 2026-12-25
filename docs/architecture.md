@@ -100,7 +100,7 @@ A streaming stick has a small graphics chip, and the cards cover most of the scr
 
 4. Run `npm test`, then look at `http://localhost:8788/?demo=1&theme=yourname`.
 
-Things we learned drawing the first nine:
+Things we learned drawing the scenes:
 
 - **Put the interesting part where people can see it:** the band beside the clock (the top fifth), the side margins and the bottom edge. `FOCUS_X` and `HORIZON` mark the spot.
 - **Paint soft light small and strong, then stretch it once.** Many faint full-size gradients on top of each other show up as a visible grid.

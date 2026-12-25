@@ -20,6 +20,7 @@ import {
   greeting,
   dayLabel,
   safeUrl,
+  stationsFor,
   sortTodos,
   mergeFeed,
   placeClock,
@@ -898,7 +899,7 @@ function renderOnTv() {
   radioWrap.replaceChildren();
   camsWrap.replaceChildren();
 
-  const stations = (config.radio || [])
+  const stations = stationsFor(config.radio, currentTheme())
     .map((s) => ({ name: String(s.name || '').trim(), genre: String(s.genre || '').trim(), url: safeUrl(s.url) }))
     .filter((s) => s.name && s.url)
     .slice(0, 3);
@@ -1084,7 +1085,9 @@ async function main() {
     await findNetwork();
     renderWeather();
     renderPlaces();
+    const before = document.body.className;
     applyTheme();
+    if (document.body.className !== before) renderOnTv(); // some stations belong to one theme
   }, 30 * 60000);
   setTimeout(() => location.reload(), 6 * 3600000); // picks up config changes
 }

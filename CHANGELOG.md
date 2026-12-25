@@ -4,6 +4,8 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+- **Christmas theme:** strung lights, a snowy village and trimmed trees. It is the tenth theme, and it is only on when you choose it.
+- **Stations for one theme:** a radio station with a `theme` shows only while that theme is on, and goes first. The two sample Christmas stations use it, so the radio is general the rest of the year.
 - **Open board warning:** `/api/calendar` and `/api/feed` log a warning in Cloudflare when a calendar, feed or push store is set up without `BOARD_KEY`, and the guide says plainly that those answers are then open to anyone with the board's address. Nothing changes for boards that work today.
 - **Cards:** notes, quotes, lists, numbers and pictures take turns under the weather. Select one to see them all. Write them in `config.json` or the Setup Helper.
 - **Push:** an AI agent or phone shortcut can send cards, alerts, to-dos and notes to `/api/push`, with no commit. Off until you add a KV namespace and `BOARD_PUSH_KEY`.

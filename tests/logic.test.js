@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   THEMES,
   pickTheme,
@@ -9,6 +10,7 @@ import {
   countdownText,
   greeting,
   safeUrl,
+  stationsFor,
   sortTodos,
   mergeFeed,
   zoneOffset,
@@ -49,7 +51,22 @@ test('explicit, new, and unknown themes', () => {
   assert.equal(pickTheme({ ...cfg, theme: 'arcade' }), 'arcade');
   assert.equal(pickTheme({ ...cfg, theme: 'vinyl' }), 'vinyl');
   assert.equal(pickTheme({ ...cfg, theme: 'disco' }), 'quiet');
-  assert.equal(THEMES.length, 9);
+  assert.equal(THEMES.length, 10);
+});
+
+test('a station with a theme shows only while that theme is on, and leads then', () => {
+  const list = [{ name: 'Calm' }, { name: 'Carols', theme: 'christmas' }, { name: 'Jazz' }, null];
+  const names = (theme) => stationsFor(list, theme).map((s) => s.name);
+  assert.deepEqual(names('christmas'), ['Carols', 'Calm', 'Jazz']);
+  assert.deepEqual(names('snow'), ['Calm', 'Jazz']);
+  assert.deepEqual(stationsFor(undefined, 'snow'), []);
+});
+
+test('the sample board plays no Christmas station until the theme is chosen, in December too', () => {
+  const sample = JSON.parse(readFileSync(new URL('../board/config.json', import.meta.url), 'utf8'));
+  const on = (config) => stationsFor(sample.radio, pickTheme(config, new Date('2026-12-24T18:00:00Z')));
+  assert.ok(on(sample).length > 0 && on(sample).every((s) => !/christmas/i.test(`${s.name} ${s.genre}`)));
+  assert.equal(on({ ...sample, theme: 'christmas' })[0].theme, 'christmas');
 });
 
 test('safeUrl allows only https URLs', () => {

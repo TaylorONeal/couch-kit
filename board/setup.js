@@ -1,6 +1,6 @@
 // Zero-dependency config.json generator for board/setup.html.
 import { MAX_PLACES, isZone } from './places.js';
-import { playlistLink, safeUrl } from './logic.js';
+import { THEMES, playlistLink, safeUrl } from './logic.js';
 import { MAX_CARDS, cardFromLine, cardToLine, cleanFeed } from './cards.js';
 
 const form = document.getElementById('setup-form');
@@ -10,6 +10,8 @@ const copyBtn = document.getElementById('copy-btn');
 const downloadBtn = document.getElementById('download-btn');
 const cardsProblem = document.getElementById('cards-problem');
 const cardsInput = document.getElementById('cards-input');
+const radioProblem = document.getElementById('radio-problem');
+const radioInput = document.getElementById('radio-input');
 const playlistsProblem = document.getElementById('playlists-problem');
 const playlistsInput = document.getElementById('playlists-input');
 
@@ -144,12 +146,21 @@ function parseCountdowns(text) {
   }).filter((c) => c.label && /^\d{4}-\d{2}-\d{2}$/.test(c.date || ''));
 }
 
+// A station with a theme the board does not know would never show, so it says why instead.
 function parseRadio(text) {
-  return splitLines(text).map((line) => {
-    const [name, genre, url] = line.split('|').map((s) => s.trim());
+  const problems = [];
+  const stations = splitLines(text).map((line) => {
+    const [name, genre, url, themeText] = line.split('|').map((s) => s.trim());
     const cleanUrl = safeUrl(url);
-    return cleanUrl && name ? { name, genre: genre || 'Live', url: cleanUrl } : null;
+    if (!cleanUrl || !name) return null;
+    const theme = (themeText || '').toLowerCase();
+    const known = THEMES.includes(theme);
+    if (theme && !known) problems.push(`${name}: ${themeText} is not a theme, so it shows all year.`);
+    return { name, genre: genre || 'Live', url: cleanUrl, ...(known ? { theme } : {}) };
   }).filter(Boolean);
+  radioProblem.textContent = problems.join(' ');
+  radioInput.setAttribute('aria-invalid', String(problems.length > 0));
+  return stations;
 }
 
 function parseWebcams(text) {
@@ -300,6 +311,7 @@ addPlace.addEventListener('click', () => {
   renderJson();
 });
 playlistsInput.addEventListener('change', () => renderJson());
+radioInput.addEventListener('change', () => renderJson());
 
 downloadBtn.addEventListener('click', () => {
   const jsonText = renderJson();
@@ -353,7 +365,7 @@ fetch('config.json', { cache: 'no-store' })
     }
     if (Array.isArray(cfg.radio) && cfg.radio.length) {
       document.getElementById('radio-input').value = cfg.radio
-        .map((r) => `${r.name} | ${r.genre || 'Live'} | ${r.url}`)
+        .map((r) => `${r.name} | ${r.genre || 'Live'} | ${r.url}${r.theme ? ` | ${r.theme}` : ''}`)
         .join('\n');
     }
     if (Array.isArray(cfg.webcams) && cfg.webcams.length) {

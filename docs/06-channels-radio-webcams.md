@@ -86,6 +86,16 @@ The board plays each stream straight from the station and never copies or rebroa
 
 Every station in `config.json` shows up as a remote-friendly button in the **On the TV** card. Press **Select** to start listening while your Home board stays up showing the clock, weather, calendar, and to-dos. Press **Stop** (or click the station again) to stop.
 
+### Stations for one theme
+
+The radio stays general all year unless you say otherwise. Add a `theme` to a station and it shows only while that theme is on, ahead of the others:
+
+```json
+{ "name": "Christmas Lounge", "genre": "Christmas", "url": "https://ice1.somafm.com/christmas-128-mp3", "theme": "christmas" }
+```
+
+In the Setup Helper, put the theme at the end of the line. The board shows three stations at a time. A station you are already playing keeps playing when the theme changes, until you press **Stop**.
+
 ## Done when
 
 - [ ] You have at least one YouTube playlist channel playing cleanly in the YouTube app on the TV.

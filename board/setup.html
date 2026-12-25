@@ -161,6 +161,7 @@
               <option value="auto" selected>Auto (changes with the seasons)</option>
               <option value="quiet">Quiet (deep blue stars)</option>
               <option value="snow">Snow (winter)</option>
+              <option value="christmas">Christmas (tree, lights and carols on the radio)</option>
               <option value="ember">Ember (warm fire glow)</option>
               <option value="aurora">Aurora (northern lights)</option>
               <option value="beach">Beach (summer sunset)</option>
@@ -270,10 +271,14 @@ quote | Heard at dinner | Snow is just the sky doing laundry. | Theo, age six</t
 Lake cabin | 2027-07-02</textarea>
         </div>
         <div class="field">
-          <label for="radio-input">Live radio streams (one per line: Name | Genre | https://stream-url)</label>
-          <textarea id="radio-input" name="radio" autocorrect="off" autocapitalize="none" spellcheck="false">Groove Salad | Ambient | https://ice1.somafm.com/groovesalad-128-mp3
+          <label for="radio-input">Live radio streams (one per line: Name | Genre | https://stream-url | theme, optional)</label>
+          <textarea id="radio-input" name="radio" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="radio-problem radio-help">Groove Salad | Ambient | https://ice1.somafm.com/groovesalad-128-mp3
 Drone Zone | Calm | https://ice1.somafm.com/dronezone-128-mp3
-Lush | Lounge | https://ice1.somafm.com/lush-128-mp3</textarea>
+Lush | Lounge | https://ice1.somafm.com/lush-128-mp3
+Christmas Lounge | Christmas | https://ice1.somafm.com/christmas-128-mp3 | christmas
+Christmas Rocks | Christmas | https://ice1.somafm.com/xmasrocks-128-mp3 | christmas</textarea>
+          <span id="radio-problem" class="problem" role="status"></span>
+          <span id="radio-help" class="hint">The board shows three at a time. A station with a theme at the end, like christmas, shows only while that theme is on, and goes first.</span>
         </div>
         <div class="field">
           <label for="webcams-input">Live webcams (one per line: Name | Place | https://url | https://picture, optional)</label>
