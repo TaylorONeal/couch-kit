@@ -124,6 +124,60 @@ export function eventNow(events, now) {
   return on ? { event: on, when: 'now', text: 'Now' } : null;
 }
 
+// The one thing worth saying in large type: what is on now, what is next today, or
+// from 5 PM the first thing tomorrow. Null on a quiet day, so the board stays quiet too.
+export function headline(events, now, timeZone, clock = '12h') {
+  const t = now.getTime();
+  const tail = (e, when) => [when, e.label].filter(Boolean).join(', ');
+  const at = (ms) => timeIn(new Date(ms), timeZone, clock);
+  const near = eventNow(events, now);
+  if (near) {
+    const { event } = near;
+    if (near.when === 'soon') return { event, label: near.text, title: event.title, detail: tail(event, at(event.start)) };
+    const lastDay = dayLabel(event.end, now, timeZone);
+    return { event, label: near.text, title: event.title, detail: tail(event, `Until ${lastDay === 'Today' ? '' : `${lastDay} `}${at(event.end)}`) };
+  }
+  const coming = (Array.isArray(events) ? events : []).filter((e) => e.start > t).sort((a, b) => a.start - b.start);
+  const today = coming.find((e) => !e.allDay && dayLabel(e.start, now, timeZone) === 'Today');
+  if (today) return { event: today, label: 'Later today', title: today.title, detail: tail(today, at(today.start)) };
+  const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(now));
+  const next = hour >= 17 && coming.find((e) => dayLabel(e.start, now, timeZone) === 'Tomorrow');
+  return next ? { event: next, label: 'Tomorrow', title: next.title, detail: tail(next, next.allDay ? 'All day' : at(next.start)) } : null;
+}
+
+// What takes turns in the card spot: open to-dos, the agent note and the next
+// countdown, then the cards. `home: true` marks the ones that open the At home page.
+export function turningCards(config, cards, now, timeZone) {
+  const out = [];
+  const open = sortTodos(config.todos, 100).filter((t) => !t.done);
+  if (open.length) {
+    out.push({ home: true, type: 'list', title: 'To-dos', from: open.length > 3 ? `${open.length} to do` : '', items: open.slice(0, 3).map((t) => t.text) });
+  }
+  const note = agentNote(config);
+  if (note) out.push({ home: true, type: 'note', title: note.name, text: note.text });
+  const [date] = countdownsNow(config.countdowns, now, timeZone);
+  if (date) {
+    out.push({ home: true, type: 'number', title: 'Counting down', value: date.days > 1 ? String(date.days) : countdownText(date.days), text: date.days > 1 ? `days to ${date.label}` : date.label });
+  }
+  return [...out, ...cards];
+}
+
+// The agent's note as { name, text }, or null when there is none.
+export function agentNote(config) {
+  const agent = config.agent;
+  const text = agent && agent.enabled !== false ? String(agent.note || '').trim() : '';
+  return text ? { name: String(agent.name || '').trim() || 'Note', text } : null;
+}
+
+// Countdowns still ahead, soonest first, each with its whole days left.
+export function countdownsNow(countdowns, now, timeZone) {
+  return (Array.isArray(countdowns) ? countdowns : [])
+    .filter((c) => c && c.label && /^\d{4}-\d{2}-\d{2}/.test(c.date))
+    .map((c) => ({ label: String(c.label), days: daysUntil(c.date, now, timeZone) }))
+    .filter((c) => c.days >= 0)
+    .sort((a, b) => a.days - b.days);
+}
+
 // Events grouped by day for the calendar page: [{ label, date, events }].
 export function eventDays(events, now, timeZone) {
   const days = [];

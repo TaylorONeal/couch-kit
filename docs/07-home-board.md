@@ -10,19 +10,22 @@ It brings everything that belongs on a living-room screen into one calm view:
 
 - **Clock, date, and greeting** sized to read across the room.
 - **Coming up:** your next calendar events, fetched privately on Cloudflare. Have several calendars? Give each one a label, like Family or School. **See all** opens the days ahead on one page.
-- **To-dos & Agent brief:** your household checklist plus a short status note your AI agent can update.
+- **The headline:** the one thing to know, big beside the clock: what is on now, what is next today, and from 5 PM the first thing tomorrow. An alert takes its place while it lasts.
+- **To-dos and agent note:** your first three open to-dos, your agent's note and the next countdown take turns under the weather, along with your cards. The **To-dos** button opens all of them on one page.
 - **Weather in plain sentences** plus a 12-hour rain and temperature chart from [Open-Meteo](https://open-meteo.com). Their free API is for [non-commercial use](https://open-meteo.com/en/terms), so a board in a business needs their paid plan.
-- **Cards:** up to six notes, quotes, lists, numbers or pictures that take turns under the weather. Select one to see them all. You write them, or your AI agent does.
+- **Cards:** up to six notes, quotes, lists, numbers or pictures that take turns under the weather. Select one to see them all, or use **See the cards** on the to-dos page. You write them, or your AI agent does.
 - **Alerts:** something that matters now, beside the clock: what, where and until when. **Details** opens a page with what to do and what to expect. Weather warnings for your places arrive by themselves, and your agent can [send others](#let-an-agent-send-cards-push). Each one ends by itself.
 - **Countdowns** ("93 days to Spring break") that hide themselves once the day passes.
 - **Places:** local time and weather for the cities where your family or friends live, [in your order](#places-weather-and-alerts). Select one to fill the screen with its clock, date, next 12 hours and any webcams you added there. **Back** returns to the board.
-- **On the TV:** one-press **Live radio** audio buttons, **Live webcams** that open on their own page with a still picture when the camera has one, and your **YouTube channels**, which open in YouTube once you add a playlist link ([how](06-channels-radio-webcams.md#put-the-channel-on-your-home-board)).
+- **Radio, Webcams and YouTube:** three buttons along the bottom. Radio keeps playing on the board after you go back. Webcams show a still picture when the camera has one, and your YouTube channels open in YouTube once you add a playlist link ([how](06-channels-radio-webcams.md#put-the-channel-on-your-home-board)).
 - **Time zone note:** if the TV is set to a different time from your home (a VPN, or a trip), one line under the date says so. The board keeps showing home time.
 - **House branding and seasonal themes** ([step 8](08-themes-and-branding.md)).
 
 ![A place's own page: Lisbon's clock, date and next 12 hours, sample data](images/place.png)
 
 ![The calendar page after selecting See all: six days of labeled events, sample data](images/calendar.png)
+
+![The to-dos page with the agent note and countdowns, sample data](images/at-home.png)
 
 ![An alert beside the clock with Details and Dismiss buttons, sample data](images/alert.png)
 
@@ -228,7 +231,7 @@ The answer lists what was saved and explains anything that was left out, so an a
 1. Open **TV Bro** on your onn stick ([step 3](03-apps.md)).
 2. Open `https://your-board.pages.dev/?key=your-key` (or without `?key=` if you skipped `BOARD_KEY`).
 3. Bookmark it and set it as TV Bro's **Home page** in TV Bro settings.
-4. Use the remote's D-pad arrows to move between **Live radio** buttons, **Live webcams**, **Places**, and **Pause sky**. Press **Select** to play or stop radio right on the board, or to open a card, a webcam, a place or the days ahead. **Back** returns to the board.
+4. Use the remote's D-pad arrows to move around the board. The first press lands on the **To-dos** button. Press **Select** to open to-dos, radio, webcams, YouTube, a card, a place or the days ahead. While a station plays, **Stop** is on the board. **Back** returns to the board.
 5. Make sure **TV Bro** sits in your Projectivy Favorites row ([step 4](04-home-screen.md)). One press opens your Home board.
 
 The board refreshes itself automatically: clock every 15 seconds, calendar and feed every 10 minutes (the feed every 2 with push turned on), cards every 20 seconds, weather alerts every 5 minutes, weather/places/theme every 30 minutes, and a full reload every 6 hours to pull `config.json` changes.
