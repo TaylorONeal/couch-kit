@@ -55,6 +55,8 @@ flowchart LR
 - **Two keys.** `BOARD_KEY` reads and `BOARD_PUSH_KEY` writes. They must differ, so a TV can never change its own board.
 - **An alert stays through a hiccup.** If a check fails, the board keeps the last alerts until each one ends, and the footer says alerts are offline.
 - **Alerts are filtered, not ranked by guesswork.** Severity comes from the National Weather Service. Without an official source the board says so on the alert.
+- **Readable from the couch.** No text on the board is under `1.25vw`, about 24 pixels on a 1080p screen, and what you came to read is `1.7vw` or more. `tests/type.test.js` holds the first number. When something does not fit, give it a page instead of smaller text.
+- **One spot, one thing.** The place beside the clock holds the headline, or an alert while there is one. To-dos, the agent note and countdowns take turns with the cards.
 - **A failure is one quiet card.** If the weather or calendar is down, the rest of the board carries on.
 
 | Refreshes | How often |

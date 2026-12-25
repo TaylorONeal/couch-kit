@@ -49,7 +49,7 @@ When a user with their own fork asks you to update their TV board (for example "
 - Validate every radio or webcam URL uses `https://`.
 - Places are the ordered `locations` list. Move an entry to reorder it, and set `weather` or `alerts` to `true` or `false`. Home takes its city from `home`.
 - A YouTube channel in `playlists` takes `name`, `kind` and an optional `url` to an Unlisted or Public playlist, `https://www.youtube.com/playlist?list=ID` or `https://www.youtube.com/watch?v=FIRST&list=ID`. Strip `si=` and anything else. Never invent an id: ask the person for the link.
-- Keep to-dos concise (the board displays the top 3 open items cleanly from across the room) and keep `agent.note` under ~140 characters.
+- Keep to-dos concise (the board shows the top 3 open items, and 8 on the to-dos page) and keep `agent.note` under ~140 characters.
 - Run `npm test` and `npm run check` before committing.
 
 Menus on Google TV move between updates. If a path in the guide does not match what the person sees, look it up fresh, then suggest a fix to the guide.

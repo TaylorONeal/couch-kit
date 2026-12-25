@@ -65,7 +65,7 @@ When you are hosting guests, working from home, or playing live radio from the b
 
 1. Open **TV Bro** straight to your Home board ([step 7](07-home-board.md)).
 2. Keep `"drift": true` in `board/config.json` (enabled by default). The entire board shifts gently by a few pixels every minute to lower the risk of burn-in. It does not remove it, so avoid leaving any still screen on an OLED all day.
-3. Press a **Live radio** station right on the board for ambient audio while your calendar, weather, to-dos, and seasonal sky stay on screen.
+3. Start a station from **Radio** on the board for ambient audio while your calendar, weather, to-dos, and seasonal sky stay on screen.
 
 ## Which route fits best?
 

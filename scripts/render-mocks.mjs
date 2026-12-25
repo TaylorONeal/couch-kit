@@ -29,17 +29,19 @@ try {
   await page.click('.place');
   await page.screenshot({ path: out('place') });
   const extras = [
-    ['cards', 'theme=ember', '#card-show'],
+    ['at-home', 'theme=ember', '#home-open'],
+    ['radio', 'theme=vinyl', '#radio-open'],
+    ['cards', 'theme=ember', '#home-open', '#home-cards'],
     ['calendar', 'theme=quiet', '#agenda-open'],
-    ['channels', 'theme=ember&channels=1', '#playlists button'],
-    ['webcam', 'theme=beach', '#cams-list button'],
-    ['alert', 'theme=snow&alert=1', null],
+    ['channels', 'theme=ember&channels=1', '#channels-open'],
+    ['webcam', 'theme=beach', '#cams-open'],
+    ['alert', 'theme=snow&alert=1'],
     ['alert-page', 'theme=snow&alert=1', '#alert-open'],
   ];
-  for (const [name, query, button] of extras) {
+  for (const [name, query, ...buttons] of extras) {
     await page.goto(`http://localhost:8799/?demo=1&now=2026-12-12T18:40&${query}`);
     await page.waitForSelector('html[data-ready="1"]');
-    if (button) await page.click(button);
+    for (const button of buttons) await page.click(button);
     await page.screenshot({ path: out(name) });
   }
   await page.goto('http://localhost:8799/guide.html');

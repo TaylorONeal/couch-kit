@@ -6,6 +6,10 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
 
 - **Christmas theme:** strung lights, a snowy village and trimmed trees. It is the tenth theme, and it is only on when you choose it.
 - **Stations for one theme:** a radio station with a `theme` shows only while that theme is on, and goes first. The two sample Christmas stations use it, so the radio is general the rest of the year.
+- **Readable from the couch:** all text on the board is bigger, and none is under about 24 pixels on a 1080p screen. To make room, to-dos, the agent note and the next countdown take turns with your cards, and radio, webcams and YouTube each have one button. Everything that left the front is one press away. Nothing in `config.json` changes.
+- **The headline:** the one thing to know sits big beside the clock: what is on now, what is next today, and from 5 PM the first thing tomorrow. An alert takes its place while it lasts.
+- **A page for to-dos** with up to 8 items, the agent note and countdowns, and **a page for radio** with up to 8 stations.
+- **The remote starts somewhere known:** the first arrow press lands on the row of buttons, and nothing is outlined before that.
 - **Open board warning:** `/api/calendar` and `/api/feed` log a warning in Cloudflare when a calendar, feed or push store is set up without `BOARD_KEY`, and the guide says plainly that those answers are then open to anyone with the board's address. Nothing changes for boards that work today.
 - **Cards:** notes, quotes, lists, numbers and pictures take turns under the weather. Select one to see them all. Write them in `config.json` or the Setup Helper.
 - **Push:** an AI agent or phone shortcut can send cards, alerts, to-dos and notes to `/api/push`, with no commit. Off until you add a KV namespace and `BOARD_PUSH_KEY`.

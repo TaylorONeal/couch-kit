@@ -21,6 +21,8 @@ import {
   playlistLink,
   channels,
   playlistHref,
+  headline,
+  turningCards,
 } from '../board/logic.js';
 import { onRequestGet as feedGet } from '../functions/api/feed.js';
 
@@ -249,4 +251,45 @@ test('on a TV a playlist opens the YouTube app, elsewhere the web page', () => {
   assert.ok(tv.startsWith('intent://www.youtube.com/watch?v=abcdefghijk&list=PLsample-sample-sample#Intent;scheme=https;'));
   assert.ok(tv.includes(';package=com.google.android.youtube.tv;'));
   assert.ok(tv.includes(`S.browser_fallback_url=${encodeURIComponent(url)};end`));
+});
+
+const Z = 'America/Chicago';
+const at = (s) => Date.parse(`${s}:00-06:00`);
+const ev = (title, start, end, more = {}) => ({ title, start: at(start), end: at(end), allDay: false, ...more });
+const say = (events, when) => {
+  const h = headline(events, new Date(at(when)), Z);
+  return h && [h.label, h.title, h.detail];
+};
+
+test('the headline says what is on, what is next today, then tomorrow after 5 PM', () => {
+  const pizza = ev('Pizza night', '2026-12-12T19:00', '2026-12-12T20:30', { label: 'Family' });
+  const bins = ev('Recycling', '2026-12-13T07:00', '2026-12-13T07:30');
+  const all = [bins, pizza];
+  assert.deepEqual(say(all, '2026-12-12T09:00'), ['Later today', 'Pizza night', '7:00 PM, Family']);
+  assert.deepEqual(say(all, '2026-12-12T18:40'), ['In 20 min', 'Pizza night', '7:00 PM, Family']);
+  assert.deepEqual(say(all, '2026-12-12T19:10'), ['Now', 'Pizza night', 'Until 8:30 PM, Family']);
+  assert.deepEqual(say(all, '2026-12-12T21:00'), ['Tomorrow', 'Recycling', '7:00 AM']);
+  assert.equal(say([bins], '2026-12-12T16:59'), null);
+  assert.equal(say([], '2026-12-12T18:00'), null);
+  assert.equal(say(undefined, '2026-12-12T18:00'), null);
+});
+
+test('an event that ends another day says which day', () => {
+  assert.deepEqual(say([ev('Night train', '2026-12-12T20:00', '2026-12-13T06:00')], '2026-12-12T22:00'), ['Now', 'Night train', 'Until Tomorrow 6:00 AM']);
+});
+
+test('to-dos, the note and the next countdown take turns ahead of the cards', () => {
+  const config = {
+    todos: [{ text: 'Done already', done: true }, 'A', 'B', 'C', 'D'],
+    agent: { name: 'House Agent', note: 'Snow at 11.' },
+    countdowns: [{ label: 'Lake', date: '2027-07-02' }, { label: 'Break', date: '2027-03-15' }, { label: 'Past', date: '2026-01-01' }, { label: 'Broken' }],
+  };
+  const now = new Date(at('2026-12-12T12:00'));
+  const out = turningCards(config, [{ type: 'note', text: 'Hi' }], now, Z);
+  assert.deepEqual(out.map((c) => c.title), ['To-dos', 'House Agent', 'Counting down', undefined]);
+  assert.deepEqual(out[0].items, ['A', 'B', 'C']);
+  assert.equal(out[0].from, '4 to do');
+  assert.deepEqual([out[2].value, out[2].text], ['93', 'days to Break']);
+  assert.equal(out[3].home, undefined);
+  assert.deepEqual(turningCards({ todos: [{ text: 'x', done: true }], agent: { enabled: false, note: 'no' } }, [], now, Z), []);
 });
