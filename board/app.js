@@ -15,7 +15,6 @@ import {
   wxKind,
   weatherStory,
   hourLabel,
-  daysUntil,
   countdownText,
   greeting,
   dayLabel,
@@ -30,6 +29,10 @@ import {
   playlistHref,
   cardsNow,
   eventNow,
+  headline,
+  turningCards,
+  agentNote,
+  countdownsNow,
   eventDays,
   THEMES,
 } from './logic.js';
@@ -160,11 +163,13 @@ function renderClock() {
 
 // ---------- full-screen pages ----------
 // Opening one adds a history step, so the remote's Back button closes the page
-// instead of leaving the board. Escape and Back to board do the same.
+// instead of leaving the board. Escape and Back to board do the same. A page opened
+// from another page shares its step, so one Back closes both.
 const onClosed = {};
 function openPage(id, closed) {
   onClosed[id] = closed;
-  history.pushState({ page: id }, '');
+  if (pages.some((p) => p.open)) history.replaceState({ page: id }, '');
+  else history.pushState({ page: id }, '');
   $(id).showModal();
   $(id).querySelector('[data-close]').focus();
 }
@@ -204,8 +209,10 @@ function demoEvents() {
 
 async function renderCalendar() {
   const card = $('agenda');
-  if (config.calendar?.enabled === false) { card.hidden = true; return; }
-  card.hidden = false;
+  const off = config.calendar?.enabled === false;
+  card.hidden = off;
+  $('grid').classList.toggle('single', off);
+  if (off) { renderHeadline([]); return; }
   let note = '';
   if (demo) events = demoEvents();
   else {
@@ -226,23 +233,33 @@ async function renderCalendar() {
   renderEvents(note);
 }
 
+// One spot beside the clock says one thing. An alert takes it from the calendar.
+function renderHeadline(coming) {
+  const h = $('alert').hidden && config.calendar?.enabled !== false ? headline(coming, now(), timeZone, config.clock) : null;
+  $('headline').hidden = !h;
+  setText('headline-label', h?.label || '');
+  setText('headline-title', h?.title || '');
+  setText('headline-detail', h?.detail || '');
+  return h?.event;
+}
+
 // Drawn from the last answer, so "In 20 min" counts down without asking again.
 let eventsNote = '';
 function renderEvents(note = eventsNote) {
   eventsNote = note;
   const coming = events.filter((e) => e.end > now().getTime());
   const near = eventNow(coming, now());
-  const rows = coming.slice(0, config.calendar?.show || 4).map((e) => {
+  // The event in the headline is already said in large type, so the list starts after it.
+  const said = renderHeadline(coming);
+  const rows = coming.filter((e) => e !== said).slice(0, Math.min(4, config.calendar?.show || 4)).map((e) => {
     const li = el('li', 'event');
     const isNear = near?.event === e;
     if (isNear) li.classList.add('near');
-    const when = el('div', 'when');
-    when.append(el('span', 'day', isNear ? near.text : dayLabel(e.start, now(), timeZone)), el('span', 'time', eventTime(e)));
-    li.append(when, el('div', 'title', e.title));
-    if (e.label) li.append(el('span', 'todo-tag', e.label));
+    li.append(el('span', 'day', isNear ? near.text : dayLabel(e.start, now(), timeZone)), el('span', 'title', e.title));
+    li.append(el('span', 'time', eventTime(e)), el('span', 'tag', e.label || ''));
     return li;
   });
-  if (!rows.length) rows.push(el('li', 'muted', note || 'Nothing on the calendar. Enjoy it.'));
+  if (!rows.length) rows.push(el('li', 'muted', note || (said ? 'Nothing after that. Enjoy it.' : 'Nothing on the calendar. Enjoy it.')));
   $('events').replaceChildren(...rows);
   $('agenda-open').hidden = !coming.length;
   if ($('agenda-page').open) fillAgenda();
@@ -365,8 +382,10 @@ function renderAlert() {
   // A short note you sent is already all there, so it gets no Details button.
   $('alert-open').hidden = waiting.length === 1 && first.source === 'sent';
   const held = box.contains(document.activeElement);
+  const was = box.hidden;
   box.hidden = !first;
-  if (held && !first) document.querySelector('#board button:not([hidden])')?.focus();
+  if (was !== box.hidden && config.calendar?.enabled !== false) renderEvents(); // the headline steps aside, or comes back
+  if (held && !first) focusBoard();
   $('alerts-again').hidden = Boolean(first) || !alerts.length;
   $('alerts-again').textContent = alerts.length === 1 ? '1 alert' : `${alerts.length} alerts`;
   if ($('alert-page').open) fillAlert();
@@ -408,7 +427,8 @@ $('alert-close').addEventListener('click', finishAlerts);
 
 // ---------- cards ----------
 let cardAt = 0;
-let cards = [];
+let cards = []; // everything that takes turns, and
+let sentCards = []; // only the ones you or an agent wrote
 let cardShown = '';
 
 // Spans only, because on the board a card is one big button.
@@ -418,7 +438,7 @@ function cardBody(card, extra = '') {
   head.append(el('span', 'cb-title', card.title || ''), el('span', 'cb-from', [card.from, extra].filter(Boolean).join(', ')));
   body.append(head);
   if (card.type === 'list') {
-    const items = el('span', 'cb-items');
+    const items = el('span', card.items.length > 3 ? 'cb-items many' : 'cb-items');
     items.append(...card.items.map((i) => el('span', 'cb-item', i)));
     body.append(items);
   } else if (card.type === 'number') {
@@ -445,7 +465,8 @@ function cardBody(card, extra = '') {
 }
 
 function renderCards() {
-  cards = cardsNow(config, now(), timeZone);
+  sentCards = cardsNow(config, now(), timeZone);
+  cards = turningCards(config, sentCards, now(), timeZone);
   const box = $('card-show');
   box.hidden = !cards.length;
   if (cardAt >= cards.length) cardAt = 0;
@@ -457,9 +478,9 @@ function renderCards() {
 }
 
 function fillCards() {
-  $('cards-count').textContent = cards.length === 1 ? '1 card' : `${cards.length} cards`;
-  $('cards-all').classList.toggle('few', cards.length <= 4);
-  $('cards-all').replaceChildren(...cards.map((c) => {
+  $('cards-count').textContent = sentCards.length === 1 ? '1 card' : `${sentCards.length} cards`;
+  $('cards-all').classList.toggle('few', sentCards.length <= 4);
+  $('cards-all').replaceChildren(...sentCards.map((c) => {
     const box = el('article', 'card');
     box.append(cardBody(c));
     return box;
@@ -480,52 +501,45 @@ function turnCard() {
   }, 500);
 }
 $('card-show').addEventListener('click', () => {
+  if (cards[cardAt]?.home) { showHome($('card-show')); return; }
   fillCards();
   openPage('cards-page', () => $('card-show').focus());
 });
 
-// ---------- to-dos and agent brief ----------
-function renderDesk() {
-  const card = $('desk');
-  const stack = card.parentElement;
-  const list = $('todos');
-  const noteEl = $('agent-note');
-  const badgeEl = $('agent-name');
-  const items = sortTodos(config.todos, 3);
-  const agent = config.agent && config.agent.enabled !== false ? config.agent : null;
-  const hasNote = Boolean(agent && agent.note);
-
-  if (!items.length && !hasNote) {
-    card.hidden = true;
-    stack.classList.add('single');
-    return;
-  }
-
-  card.hidden = false;
-  stack.classList.remove('single');
-  list.replaceChildren();
-  for (const item of items) {
+// ---------- at home: to-dos, the agent note and countdowns ----------
+function renderHome() {
+  const items = sortTodos(config.todos, 8);
+  const note = agentNote(config);
+  const dates = countdownsNow(config.countdowns, now(), timeZone).slice(0, 4);
+  const open = sortTodos(config.todos, 100).filter((t) => !t.done).length;
+  $('home-open').hidden = !items.length && !note && !dates.length;
+  $('home-open').textContent = open ? `To-dos, ${open} open` : 'At home';
+  setText('home-count', open ? `${open} still to do` : '');
+  $('home-todos').hidden = !items.length;
+  $('todos').classList.toggle('many', items.length > 5);
+  $('todos').replaceChildren(...items.map((item) => {
     const li = el('li', item.done ? 'todo done' : 'todo');
-    li.append(el('span', 'todo-box', item.done ? '\u2713' : '\u25cb'));
-    li.append(el('span', 'todo-text', item.text));
+    li.append(el('span', 'todo-box', item.done ? '\u2713' : '\u25cb'), el('span', 'todo-text', item.text));
     if (item.tag) li.append(el('span', 'todo-tag', item.tag));
-    list.append(li);
-  }
-
-  if (hasNote) {
-    noteEl.hidden = false;
-    noteEl.textContent = agent.note;
-    if (agent.name) {
-      badgeEl.hidden = false;
-      badgeEl.textContent = agent.name;
-    } else {
-      badgeEl.hidden = true;
-    }
-  } else {
-    noteEl.hidden = true;
-    badgeEl.hidden = true;
-  }
+    return li;
+  }));
+  $('home-note').hidden = !note;
+  setText('agent-name', note?.name || '');
+  setText('agent-note', note?.text || '');
+  $('home-dates').hidden = !dates.length;
+  $('home-cards').hidden = !sentCards.length;
+  $('countdowns').replaceChildren(...dates.map((c) => {
+    const row = el('div', 'count');
+    row.append(el('span', 'count-n', c.days > 1 ? String(c.days) : countdownText(c.days)), el('span', 'count-label', c.days > 1 ? `days to ${c.label}` : c.label));
+    return row;
+  }));
 }
+function showHome(from) {
+  renderHome();
+  openPage('home-page', () => from.focus());
+}
+$('home-open').addEventListener('click', () => showHome($('home-open')));
+$('home-cards').addEventListener('click', () => { fillCards(); openPage('cards-page'); });
 
 // ---------- weather ----------
 const unitParam = () => (config.units === 'celsius' ? 'celsius' : 'fahrenheit');
@@ -658,7 +672,6 @@ async function renderPlaces() {
       found[i] = null;
       card.append(el('span', 'place-wx muted', 'No weather'));
     }
-    if (p.note) card.append(el('span', 'place-note', p.note));
     card.addEventListener('click', () => showPlace(i));
     return card;
   }));
@@ -790,28 +803,11 @@ function fillCam() {
 function showCam(i, from) {
   camAt = i;
   fillCam();
-  openPage('cam-page', () => { (from.isConnected ? from : $('cams-list').firstElementChild)?.focus(); });
+  openPage('cam-page', () => { from.focus(); });
   $('cam-open').focus();
 }
 $('cam-prev').addEventListener('click', () => { camAt -= 1; fillCam(); });
 $('cam-next').addEventListener('click', () => { camAt += 1; fillCam(); });
-
-function renderCountdowns() {
-  const box = $('countdowns');
-  box.replaceChildren();
-  const items = (config.countdowns || [])
-    .map((c) => ({ ...c, days: daysUntil(c.date, now(), timeZone) }))
-    .filter((c) => c.days >= 0)
-    .sort((a, b) => a.days - b.days)
-    .slice(0, 2);
-  box.hidden = !items.length;
-  for (const c of items) {
-    const row = el('div', 'count');
-    row.append(el('span', 'count-n', c.days > 1 ? String(c.days) : countdownText(c.days)));
-    row.append(el('span', 'count-label', c.days > 1 ? `days to ${c.label}` : c.label));
-    box.append(row);
-  }
-}
 
 // ---------- YouTube channels (your playlists) ----------
 function channelIcon(kind) {
@@ -836,27 +832,8 @@ function showChannels(from) {
     row.append(channelIcon(c.kind), el('span', 'channel-name', c.name), el('span', 'sub', c.url ? 'Play in YouTube' : 'No link yet'));
     return row;
   }));
-  openPage('channels-page', () => { (from.isConnected ? from : $('playlists').firstElementChild)?.focus(); });
+  openPage('channels-page', () => { from.focus(); });
   $('channels-all').querySelector('a')?.focus();
-}
-
-function renderChannels() {
-  const list = channels(config.playlists);
-  $('playlists-block').hidden = !list.length;
-  const pills = list.slice(0, 2).map((c) => {
-    const pill = c.url ? playLink(c, 'pill') : el('button', 'pill');
-    if (!c.url) {
-      pill.type = 'button';
-      pill.addEventListener('click', () => showChannels(pill));
-    }
-    pill.append(channelIcon(c.kind), el('span', '', c.name));
-    return pill;
-  });
-  const more = el('button', 'pill', list.length > 2 ? `${list.length - 2} more` : 'Add');
-  more.type = 'button';
-  more.addEventListener('click', () => showChannels(more));
-  $('playlists').replaceChildren(...pills, more);
-  return list.length;
 }
 
 // ---------- live radio and webcams ----------
@@ -885,55 +862,51 @@ function toggleRadio(station, button) {
   button.classList.add('playing');
   button.setAttribute('aria-pressed', 'true');
   $('radio-now').hidden = false;
-  $('radio-now-name').textContent = `Radio: ${station.name}`;
+  $('radio-now-name').textContent = station.name;
   audio.src = station.url;
   audio.play().catch(() => {
-    $('radio-now-name').textContent = `Radio: ${station.name} (tap again to play)`;
+    if (activeStation !== station) return; // another station was picked meanwhile
+    stopRadio();
+    const words = button.querySelector('.sub');
+    if (words) words.textContent = 'Did not start. Select to try again';
   });
 }
 
-function renderOnTv() {
-  const radioWrap = $('radio-list');
-  const camsWrap = $('cams-list');
-  radioWrap.replaceChildren();
-  camsWrap.replaceChildren();
+const stations = () => (Array.isArray(config.radio) ? config.radio : [])
+  .map((s) => ({ name: String(s?.name || '').trim(), genre: String(s?.genre || '').trim(), url: safeUrl(s?.url) }))
+  .filter((s) => s.name && s.url)
+  .slice(0, 8);
 
-  const stations = (config.radio || [])
-    .map((s) => ({ name: String(s.name || '').trim(), genre: String(s.genre || '').trim(), url: safeUrl(s.url) }))
-    .filter((s) => s.name && s.url)
-    .slice(0, 3);
-  $('radio-block').hidden = !stations.length;
-  for (const s of stations) {
-    const btn = el('button', 'pill');
+function fillStations() {
+  const list = stations();
+  setText('radio-count', list.length === 1 ? '1 station' : `${list.length} stations`);
+  $('radio-list').replaceChildren(...list.map((s) => {
+    const btn = el('button', 'channel');
     btn.type = 'button';
-    btn.setAttribute('aria-pressed', activeStation?.url === s.url ? 'true' : 'false');
-    if (activeStation?.url === s.url) btn.classList.add('playing');
-    btn.append(el('span', '', `\u25b6 ${s.name}`));
-    if (s.genre) btn.append(el('span', 'sub', s.genre));
+    const on = activeStation?.url === s.url;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.classList.toggle('playing', on);
+    btn.append(channelIcon('radio'), el('span', 'channel-name', s.name), el('span', 'sub', s.genre));
     btn.addEventListener('click', () => toggleRadio(s, btn));
-    radioWrap.append(btn);
-  }
-
-  const cams = allCams();
-  $('cams-block').hidden = !cams.length;
-  cams.slice(0, 2).forEach((c, i) => {
-    const btn = el('button', 'pill');
-    btn.type = 'button';
-    btn.append(el('span', '', c.name));
-    if (c.place) btn.append(el('span', 'sub', c.place));
-    btn.addEventListener('click', () => showCam(i, btn));
-    camsWrap.append(btn);
-  });
-  if (cams.length > 2) {
-    const more = el('button', 'pill', `${cams.length - 2} more`);
-    more.type = 'button';
-    more.addEventListener('click', () => showCam(2, more));
-    camsWrap.append(more);
-  }
-
-  const lists = renderChannels();
-  $('tonight').hidden = !stations.length && !cams.length && !lists;
+    return btn;
+  }));
 }
+
+function showStations() {
+  fillStations();
+  openPage('radio-page', () => $('radio-open').focus());
+  ($('radio-list').querySelector('.playing') || $('radio-list').firstElementChild)?.focus();
+}
+
+// The row of buttons under the places. Each opens a page, and one with nothing in it stays away.
+function renderDock() {
+  $('radio-open').hidden = !stations().length;
+  $('cams-open').hidden = !allCams().length;
+  $('channels-open').hidden = !channels(config.playlists).length;
+}
+$('radio-open').addEventListener('click', showStations);
+$('cams-open').addEventListener('click', () => showCam(0, $('cams-open')));
+$('channels-open').addEventListener('click', () => showChannels($('channels-open')));
 
 // ---------- TV D-pad spatial navigation ----------
 function enableSpatialNav(container) {
@@ -1000,6 +973,16 @@ function enableSpatialNav(container) {
   });
 }
 
+// The remote's first press lands somewhere known, not wherever the browser guesses.
+// Until then nothing is outlined, so an idle board stays calm.
+const focusBoard = () => (document.querySelector('#dock > button:not([hidden])')
+  || document.querySelector('#agenda-open:not([hidden]), #motion-toggle'))?.focus();
+document.addEventListener('keydown', (e) => {
+  if (!e.key.startsWith('Arrow') || e.defaultPrevented || document.activeElement !== document.body) return;
+  e.preventDefault();
+  focusBoard();
+});
+
 function drift() {
   if (skyPaused || config.drift === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const m = now().getMinutes();
@@ -1015,7 +998,7 @@ function status() {
 
 const labelSkyButton = () => { $('motion-toggle').textContent = skyPaused ? 'Play sky' : 'Pause sky'; };
 labelSkyButton();
-$('radio-stop').addEventListener('click', stopRadio);
+$('radio-stop').addEventListener('click', () => { stopRadio(); $('radio-open').focus(); });
 $('motion-toggle').addEventListener('click', () => {
   skyPaused = !skyPaused;
   localStorage.setItem('sky-paused', skyPaused ? '1' : '0');
@@ -1040,9 +1023,8 @@ async function main() {
   renderClock();
   renderAlert();
   renderCards();
-  renderDesk();
-  renderCountdowns();
-  renderOnTv();
+  renderHome();
+  renderDock();
   enableSpatialNav($('board'));
   pages.forEach(enableSpatialNav);
   await Promise.all([renderCalendar(), renderWeather(), renderPlaces(), refreshAlerts()]);
@@ -1071,11 +1053,10 @@ async function main() {
     await refreshFeed();
     renderAlert();
     renderCards();
-    renderDesk();
-    renderCountdowns();
+    renderHome();
     // Redrawing buttons would take the remote's place on them, so only when they changed.
     const next = JSON.stringify([config.radio, config.webcams, config.playlists]);
-    if (next !== shown) { shown = next; renderOnTv(); }
+    if (next !== shown) { shown = next; renderDock(); }
     if (turn % 5 === 0) await renderCalendar();
     status();
   }, 2 * 60000);

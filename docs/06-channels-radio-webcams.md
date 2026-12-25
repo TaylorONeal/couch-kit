@@ -43,7 +43,7 @@ Do this after you have a board ([step 7](07-home-board.md)). Until a channel has
 3. Optional: after one more `|`, paste the link of the playlist's first video. The link then points at a video, so YouTube can start playing instead of showing you the list.
 4. Generate `config.json` and commit it, as in [step 7](07-home-board.md#step-c-personalize-with-the-visual-setup-helper-5-minutes).
 
-The first two channels get buttons in the **On the TV** card. The last button opens the rest, up to 8, with these steps beside them.
+The **YouTube** button on the board opens your channels, up to 8, with these steps beside them.
 
 ![The YouTube channels page on the Home board, sample data](images/channels.png)
 
@@ -70,21 +70,23 @@ Live cams turn your TV into a real-time window onto another city, harbor, beach,
 
 1. Search YouTube for `live cam` plus a place you love (for example `Tokyo Shibuya live cam`, `Venice canal live cam`, `Jackson Hole live cam`, `Monterey Bay live cam`, or `ISS Earth live`). Filter by **Live**.
 2. Save your favorites into a YouTube playlist called **Windows**, **and** add their addresses into the `webcams` list in `board/config.json` ([step 7](07-home-board.md)) so they appear as clickable buttons right on your Home board.
-3. To see a cam on a city's own page, add it with a `place` that matches one of your **Places** by name (for example `Lisbon`). The board has buttons for your first two webcams, and the rest open from **more**, so list your favorites first.
+3. To see a cam on a city's own page, add it with a `place` that matches one of your **Places** by name (for example `Lisbon`). The **Webcams** button opens the first one, and the others are one press away, so list your favorite first.
 4. Each webcam opens on its own page. YouTube links to a single video show a still picture there. If your camera's owner publishes a still picture, add its `https://` address as `still` and the page shows a fresh one every minute. Check that the owner allows it, and leave out cameras that show your own home if anyone else can open your board.
 
 ![A webcam's own page, for a camera without a still picture, sample data](images/webcam.png)
 
 ## Part C: Live internet radio (plays right on your Home board)
 
-Your Home board ([step 7](07-home-board.md)) has a built-in **Live radio** strip that plays direct HTTPS audio streams right inside TV Bro with one press of the remote:
+Your Home board ([step 7](07-home-board.md)) has a **Radio** button that plays direct HTTPS audio streams right inside TV Bro:
 
 - **SomaFM** ([somafm.com](https://somafm.com)): listener-supported, commercial-free stations with direct HTTPS streams like Groove Salad (ambient), Drone Zone (calm), Lush (lounge), and Illinois Street Lounge. If you listen often, [support them](https://somafm.com/support/).
 - **Radio Browser** ([radio-browser.info](https://www.radio-browser.info)): a free, community-run directory of tens of thousands of public, college, jazz, classical, news, and local FM streams worldwide. Copy any direct `https://` MP3 or AAC stream URL into your `board/config.json` `radio` list.
 
 The board plays each stream straight from the station and never copies or rebroadcasts it. Stations own their streams and set their own terms, so check them before using a stream anywhere public, such as a shop or a waiting room.
 
-Every station in `config.json` shows up as a remote-friendly button in the **On the TV** card. Press **Select** to start listening while your Home board stays up showing the clock, weather, calendar, and to-dos. Press **Stop** (or click the station again) to stop.
+Your first 8 stations in `config.json` are on the **Live radio** page. Press **Select** on one, then **Back**: it keeps playing while the board shows the clock, weather, calendar and to-dos. Press **Stop** on the board, or the station again, to stop.
+
+![The Live radio page, sample data](images/radio.png)
 
 ## Done when
 
