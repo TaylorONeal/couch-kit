@@ -10,6 +10,7 @@ export const THEMES = [
   'aurora',
   'arcade',
   'vinyl',
+  'christmas',
 ];
 
 // "MM-DD" for a date in a time zone.
@@ -48,6 +49,13 @@ export function safeUrl(value) {
   } catch {
     return null;
   }
+}
+
+// The stations to offer under a theme. One with a `theme` shows only while that
+// theme is on, and goes first then. One without shows all year.
+export function stationsFor(stations, theme) {
+  const list = (Array.isArray(stations) ? stations : []).filter((s) => s && typeof s === 'object');
+  return [...list.filter((s) => s.theme && s.theme === theme), ...list.filter((s) => !s.theme)];
 }
 
 // Order to-dos with open tasks first, dropping blanks and capping to the card budget.

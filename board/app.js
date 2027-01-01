@@ -19,6 +19,7 @@ import {
   greeting,
   dayLabel,
   safeUrl,
+  stationsFor,
   sortTodos,
   mergeFeed,
   placeClock,
@@ -872,8 +873,8 @@ function toggleRadio(station, button) {
   });
 }
 
-const stations = () => (Array.isArray(config.radio) ? config.radio : [])
-  .map((s) => ({ name: String(s?.name || '').trim(), genre: String(s?.genre || '').trim(), url: safeUrl(s?.url) }))
+const stations = () => stationsFor(config.radio, currentTheme()) // some stations belong to one theme
+  .map((s) => ({ name: String(s.name || '').trim(), genre: String(s.genre || '').trim(), url: safeUrl(s.url) }))
   .filter((s) => s.name && s.url)
   .slice(0, 8);
 
@@ -1065,7 +1066,9 @@ async function main() {
     await findNetwork();
     renderWeather();
     renderPlaces();
+    const before = document.body.className;
     applyTheme();
+    if (document.body.className !== before) renderDock(); // some stations belong to one theme
   }, 30 * 60000);
   setTimeout(() => location.reload(), 6 * 3600000); // picks up config changes
 }

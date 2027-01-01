@@ -2,16 +2,17 @@
 
 **Time:** 10 minutes, and as much tweaking as you want later.
 
-![The board in all nine themes, sample data](images/themes.png)
+![The board in all ten themes, sample data](images/themes.png)
 
-The board has nine themes. Each one is a colour palette plus an animated scene drawn in the space around the cards.
+The board has ten themes. Each one is a colour palette plus an animated scene drawn in the space around the cards.
 
-## Nine built-in themes
+## Ten built-in themes
 
 | Theme | The scene | When it fits |
 |---|---|---|
 | `quiet` | Crescent moon, drifting clouds and mist over mountain ridges, with the odd shooting star (default) | Any evening |
 | `snow` | Full moon, snowy hills and pines, with snow falling behind the cards | December and winter |
+| `christmas` | Coloured bulbs along the top, a snowy village with lit windows, a trimmed tree at each side | Whenever you say so. Nothing turns it on for you |
 | `ember` | Flames along the bottom edge with sparks rising off them | January, February, cozy nights |
 | `aurora` | Green and violet curtains over a dark ridge, a lake and pines | Spring nights, northern sky mood |
 | `beach` | Sunset on the horizon, birds, sea glints and slow waves in front | Summer, or escaping winter |
@@ -50,6 +51,16 @@ Set `"theme": "auto"` in `board/config.json` and define your seasonal schedule. 
 ```
 
 Dates use `MM-DD` in your home time zone and can wrap across New Year (`"from": "12-20", "to": "01-05"`).
+
+## Christmas, only when you choose it
+
+The sample December season uses `snow`. For Christmas, pick `"theme": "christmas"`, or give it its own dates **above** the `snow` line, since the first match wins:
+
+```json
+{ "from": "12-10", "to": "12-26", "theme": "christmas" }
+```
+
+The radio follows. The two sample Christmas stations carry `"theme": "christmas"`, so they lead the **Live radio** buttons while the theme is on and are gone the rest of the year. Any station can [belong to a theme](06-channels-radio-webcams.md#stations-for-one-theme) this way.
 
 ## Your house, branded
 

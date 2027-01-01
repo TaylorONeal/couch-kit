@@ -5,7 +5,7 @@
 
 **A guide to calming down an inexpensive Google TV stick, plus a Home board you host yourself for free.**
 
-The guide gets your everyday apps (YouTube, Netflix, Hulu, Disney+, DIRECTV, and Xfinity Stream by casting) into one row and hides the rest without deleting anything. The Home board is a small web page for the TV with your calendar, to-dos, weather, live radio, webcams, countdowns and cards your AI agent can write, over one of nine animated themes.
+The guide gets your everyday apps (YouTube, Netflix, Hulu, Disney+, DIRECTV, and Xfinity Stream by casting) into one row and hides the rest without deleting anything. The Home board is a small web page for the TV with your calendar, to-dos, weather, live radio, webcams, countdowns and cards your AI agent can write, over one of ten animated themes.
 
 ![Illustration: a TV running the Aurora Home board next to a phone showing the Setup Helper, fictional sample data](docs/images/hero-product.png)
 
@@ -42,7 +42,7 @@ Only two optional steps use a computer to change the TV. Each lists its undo com
 
 ## The Home board
 
-![The board in all nine themes, sample data](docs/images/themes.png)
+![The board in all ten themes, sample data](docs/images/themes.png)
 
 - **Plain files.** No build step and no runtime dependencies. A few small Cloudflare Pages Functions read your calendar and handle optional live updates.
 - **Cards from your agent.** Notes, quotes, lists, numbers and pictures take turns on the board, and an alert can sit beside the clock. An AI agent or phone shortcut [sends them with one web request](docs/07-home-board.md#let-an-agent-send-cards-push), no commit needed.

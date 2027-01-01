@@ -17,7 +17,7 @@ A YouTube playlist is a fireplace or snowy cabin channel with nothing extra to i
 Your calendar, to-dos, agent notes, plain-English weather, countdowns, live radio, and places live on one lightweight static web page hosted free on Cloudflare Pages. No database to maintain, no third-party account with us, and every secret (`CALENDAR_ICS_URL`, `BOARD_FEED_URL`, `BOARD_KEY`) stays on Cloudflare and never reaches the TV.
 
 ### 5. Animated themes on a small graphics chip
-A cheap stick has a modest graphics chip. All nine themes (`quiet`, `snow`, `ember`, `aurora`, `beach`, `vinyl`, `arcade`, `tape`, `terminal`) share one half-resolution canvas at 30 frames a second. Soft art is painted once and then only moved, so a frame stays cheap. Cards are nearly opaque and there is no CSS blur.
+A cheap stick has a modest graphics chip. All ten themes (`quiet`, `snow`, `christmas`, `ember`, `aurora`, `beach`, `vinyl`, `arcade`, `tape`, `terminal`) share one half-resolution canvas at 30 frames a second. Soft art is painted once and then only moved, so a frame stays cheap. Cards are nearly opaque and there is no CSS blur.
 
 ### 6. Gentle on the screen
 Subtle pixel drift shifts the board a few pixels every minute to reduce static burn-in risk, and a **Pause sky** button plus automatic reduced-motion support let anyone freeze animations instantly.

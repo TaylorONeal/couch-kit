@@ -1,7 +1,7 @@
 // Rules for anything that reaches the board from outside: a live feed, or an
 // agent's push. Used by the Cloudflare Functions, the setup page and the tests.
 // Nothing here touches the network or the page. Unknown fields are dropped.
-import { safeUrl } from './logic.js';
+import { THEMES, safeUrl } from './logic.js';
 
 export const CARD_TYPES = ['note', 'quote', 'list', 'number', 'picture'];
 export const MAX_CARDS = 6;
@@ -90,6 +90,14 @@ const cleanLink = (extra) => (item) => {
   return compact({ name, [extra]: cleanText(item[extra], 40), url, still: safeUrl(item.still) });
 };
 
+// A station may belong to a theme. A misspelled one would hide it for good, so say so.
+function cleanStation(item) {
+  const out = cleanLink('genre')(item);
+  if (typeof out === 'string' || !item.theme) return out;
+  if (!THEMES.includes(item.theme)) return `theme must be one of ${THEMES.join(', ')}`;
+  return { ...out, theme: item.theme };
+}
+
 function cleanAgent(agent) {
   if (!isObject(agent)) return 'must be an object';
   const out = compact({ name: cleanText(agent.name, 32), note: cleanText(agent.note, 220) });
@@ -115,7 +123,7 @@ const CLEANERS = {
   cards: cleanCard,
   alert: cleanAlert,
   countdowns: cleanCountdown,
-  radio: cleanLink('genre'),
+  radio: cleanStation,
   webcams: cleanLink('place'),
 };
 

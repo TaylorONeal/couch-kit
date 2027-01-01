@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = (name) => `${root}docs/images/${name}.png`;
-const themes = ['quiet', 'snow', 'ember', 'aurora', 'beach', 'vinyl', 'arcade', 'tape', 'terminal'];
+const themes = ['quiet', 'snow', 'christmas', 'ember', 'aurora', 'beach', 'vinyl', 'arcade', 'tape', 'terminal'];
 
 const server = spawn(process.execPath, ['scripts/serve.mjs'], { cwd: root, env: { ...process.env, PORT: '8799' } });
 await new Promise((r) => setTimeout(r, 800));

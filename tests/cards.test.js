@@ -184,3 +184,10 @@ test('a card survives the Setup Helper: card to line and back', () => {
   assert.match(cardFromLine('poem | Hi'), /start with one of/);
   assert.match(cardFromLine('picture | Cat | http://example.com/a.jpg'), /https/);
 });
+
+test('a pushed station keeps its theme, and a misspelled one is refused with a reason', () => {
+  const url = 'https://radio.example.com/live';
+  const { data, problems } = cleanFeed({ radio: [{ name: 'Carols', url, theme: 'christmas' }, { name: 'Jazz', url }, { name: 'Oops', url, theme: 'xmas' }] });
+  assert.deepEqual(data.radio, [{ name: 'Carols', url, theme: 'christmas' }, { name: 'Jazz', url }]);
+  assert.match(problems[0], /^radio 3: theme must be one of/);
+});

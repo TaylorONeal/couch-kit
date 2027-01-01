@@ -19,6 +19,7 @@
 }
 
 .theme-snow { --bg: #0d1a2b; --bg2: #24405f; --accent: #bfe3ff; --accent2: #ff9d9d; --card: rgba(22, 40, 62, 0.94); }
+.theme-christmas { --bg: #0a1a16; --bg2: #14342c; --text: #fbf6ea; --dim: rgba(246, 236, 214, 0.74); --accent: #ffd27a; --accent2: #ff8f86; --rain: rgba(255, 210, 122, 0.48); --card: rgba(16, 42, 34, 0.94); --line: rgba(255, 210, 122, 0.2); }
 .theme-ember { --bg: #170b07; --bg2: #3a1608; --accent: #ffb35c; --accent2: #ffd38a; --rain: rgba(255, 179, 92, 0.45); --card: rgba(40, 18, 10, 0.92); }
 .theme-terminal { --bg: #020a05; --bg2: #04140b; --text: #c9ffdc; --dim: rgba(140, 255, 180, 0.65); --accent: #39ff8b; --accent2: #39ff8b; --rain: rgba(57, 255, 139, 0.45); --card: rgba(3, 18, 9, 0.94); --line: rgba(57, 255, 139, 0.25); --font: "IBM Plex Mono", "Cascadia Mono", Menlo, Consolas, monospace; --radius: 0.2vw; }
 .theme-tape { --bg: #120f1c; --bg2: #2c1f3a; --text: #f8f1ff; --accent: #ff4fa3; --accent2: #4ff0ff; --rain: rgba(79, 240, 255, 0.5); --card: rgba(36, 26, 52, 0.94); --font: "Courier New", Courier, monospace; --radius: 0.3vw; }
@@ -37,6 +38,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.theme-beach { background: linear-gradient(180deg, #ffb27a 0%, #ff8a7a 35%, #6a5fa8 70%, #1f4f7a 100%); }
+body.theme-christmas { background: linear-gradient(180deg, #14213f 0%, #17323a 34%, #0c211b 100%); }
 body.theme-aurora { background: linear-gradient(165deg, #0b1c34 0%, #091326 45%, #050a14 100%); }
 body.theme-arcade { background: linear-gradient(180deg, #160a30 0%, #26104a 52%, #0c071b 100%); }
 body.theme-vinyl { background: linear-gradient(155deg, #2d2018 0%, #1b130e 58%, #120d0a 100%); }
